@@ -2,8 +2,7 @@
 # README.md
 
 ## Overview
-**Worst Buy** is an e-commerce web application.  
-It uses **Express.js** as the server framework, **MySQL** for the database, and includes API routes to interact with the front end.
+**Worst Buy** is an e-commerce full-stack web application.  
 
 ---
 

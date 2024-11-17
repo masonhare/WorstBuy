@@ -8,10 +8,12 @@
 
 ## Site Features
 
-- **Product browsing**: View available products.
-- **User authentication**: Register and login to your account.
+- **Product browsing**: Search for and view available products.
+- **User authentication**: Register and login to your own account.
 - **Shopping cart**: Add and remove items from the cart.
-- **Database integration**: MySQL is used to store user data and products.
+- **Make purchases**: Checkout what's in your cart and receive order confirmation by email
+- **Admin Access**: The admin account can edit items in the shop
+- **Database integration**: MySQL is used to save user accounts and shop items.
 
 ---
 

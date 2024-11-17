@@ -1,8 +1,9 @@
-# Mason-s-Comp-380-project
 ---------------------------------------------------------------------------------------------------------------
+# README.md
 
 ## Overview
-**Worst Buy** is an e-commerce full-stack web application.  
+**Worst Buy** is an e-commerce web application.  
+It uses **Express.js** as the server framework, **MySQL** for the database, and includes API routes to interact with the front end.
 
 ---
 
@@ -34,5 +35,18 @@
 - If **JSDOCS** are missing and you want them generated, go to project root directory (../Comp 380 Project)
   and run this in command prompt: npx jsdoc -c jsdoc.json. 
   They will appear in: (../Comp 380 Project/docs)
+
+## How to run server
+
+- Open command prompt
+- change directory to project root folder (../Comp 380 Project/)
+- run command: node server.js
+ 
+ **IMPORTANT**: 
+ - The on startup the server will check for an existing database named "worstbuy_db" on your machine. 
+ 
+- If the database does not exist, the server will create it and apply the Worst Buy schema. 
+- Otherwise if the database already exists, the server will verify that it contains all required tables. 
+    If any tables are missing, the schema will be applied, resetting the database to its correct configuration.
 
 ---------------------------------------------------------------------------------------------------------------

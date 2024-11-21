@@ -46,8 +46,7 @@
  **IMPORTANT**: 
  - The on startup the server will check for an existing database named "worstbuy_db" on your machine. 
  
-- If the database does not exist, the server will create it and apply the Worst Buy schema. 
-- Otherwise if the database already exists, the server will verify that it contains all required tables. 
-    If any tables are missing, the schema will be applied, resetting the database to its correct configuration.
+- If the database does not exist, the server will create it and apply the Worst Buy schema.
+- Sequelize will sync the models to the database on server run, ensuring the correct tables and columns are present.
 
 ---------------------------------------------------------------------------------------------------------------

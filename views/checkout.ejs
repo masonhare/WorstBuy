@@ -1,0 +1,137 @@
+<!--checkout.ejs-->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+
+<body>
+
+  <!-- Checkout specific header -->
+   <header>
+    <h1><%= siteName %></h1>
+   </header>
+
+  <main>
+    <h1>Checkout</h1>
+
+    <div id="cart-summary">
+      <h2>Your Cart</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Quantity</th>
+            <th>Price</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody id="cart-items">
+          <% if (cartData && cartData.length> 0) { %> <% cartData.forEach(item=> { %>
+              <tr>
+                <td>
+                  <img src="<%= item.image_path %>" alt="<%= item.name %>" width="30" /> <%= item.name %>
+                </td>
+                <td>
+                  <%= item.quantity %>
+                </td>
+                <td>$<%= parseFloat(item.price).toFixed(2) %>
+                </td>
+                <td>
+                  $<%= (item.quantity * parseFloat(item.price)).toFixed(2) %>
+                </td>
+              </tr>
+              <% }) %>
+                <% } else { %>
+                  <tr>
+                    <td colspan="4">No items in the cart.</td>
+                  </tr>
+                  <% } %>
+        </tbody>
+      </table>
+      <p id="total-price">
+        Total Price: $<%= cartData.reduce((sum, item)=> sum + item.quantity *
+          parseFloat(item.price), 0).toFixed(2) %>
+      </p>
+    </div>
+
+    <h2>Shipping Information</h2>
+    <form id="checkout-form">
+      <label for="name">Name:</label>
+      <input type="text" id="name" name="name" value="Alexia" required /><br />
+
+      <label for="address">Address:</label>
+      <input type="text" id="address" name="address" value="209 Redwood Shores Parkway" required /><br />
+
+      <label for="city">City:</label>
+      <input type="text" id="city" name="city" value="Redwood City" required /><br />
+
+      <label for="state">State:</label>
+      <input type="text" id="state" name="state" value="CA" required /><br />
+
+      <label for="zip">Zip Code:</label>
+      <input type="text" id="zip" name="zip" value="94065" required /><br />
+
+      <label for="email">Enter email to receive order status:</label>
+      <input type="email" id="email" name="email" value="example@example.com" required /><br />
+
+      <label for="shipping-method">Shipping Method:</label>
+      <select id="shipping-method" name="shipping-method" required>
+        <option value="ups">UPS</option>
+        <option value="fedex">FedEx</option>
+        <option value="usps">USPS</option>
+      </select><br /><br />
+
+      <label for="payment-method">Payment Method:</label>
+      <select id="payment-method" name="payment-method" required>
+        <option value="">Select Payment Method</option>
+        <option value="credit-card">Credit Card</option>
+        <option value="paypal">PayPal</option>
+        <option value="bank-transfer">Bank Transfer</option>
+      </select><br /><br />
+
+      <div id="payment-fields" style="display: none">
+        <div id="credit-card-fields" style="display: none">
+          <label for="card-number">Card Number:</label>
+          <input type="text" id="card-number" name="card-number" placeholder="XXXX-XXXX-XXXX-XXXX" /><br />
+
+          <label for="card-expiry">Expiry Date:</label>
+          <input type="text" id="card-expiry" name="card-expiry" placeholder="MM/YY" /><br />
+
+          <label for="card-cvc">CVC:</label>
+          <input type="text" id="card-cvc" name="card-cvc" placeholder="CVC" /><br />
+        </div>
+
+        <div id="paypal-fields" style="display: none">
+          <label for="paypal-email">PayPal Email:</label>
+          <input type="email" id="paypal-email" name="paypal-email" placeholder="example@paypal.com" /><br />
+        </div>
+
+        <div id="bank-transfer-fields" style="display: none">
+          <label for="bank-name">Bank Name:</label>
+          <input type="text" id="bank-name" name="bank-name" /><br />
+
+          <label for="account-number">Account Number:</label>
+          <input type="text" id="account-number" name="account-number" /><br />
+
+          <label for="routing-number">Routing Number:</label>
+          <input type="text" id="routing-number" name="routing-number" /><br />
+        </div>
+      </div>
+
+      <button type="submit">Complete Checkout</button>
+    </form>
+
+    <p id="message"></p>
+    <!--message will be populated here dynamically-->
+  </main>
+
+  <script src="/javascript/checkout.js"></script>
+  <script src="/javascript/auth/accessTokenRestart.js"></script>
+</body>
+
+</html>

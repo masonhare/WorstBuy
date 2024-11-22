@@ -1,0 +1,234 @@
+/**
+ * @module cart_rt
+ * @description Router for managing cart operations, including viewing, adding, updating, and clearing cart items.
+ * @requires express
+ * @requires path
+ * @requires jsonwebtoken
+ * @requires cookie-parser
+ * @requires dotenv
+ * @requires ../middleware/verifyCartAccessToken
+ * @requires ../middleware/verifyLogin
+ * @exports router - The cart operations router exported to server.js.
+ */
+
+const express = require("express");
+const path = require("path");
+const jwt = require("jsonwebtoken");
+const cookieParser = require("cookie-parser");
+require("dotenv").config(); // Load environment variables
+
+const verifyCartAccessToken = require("../middleware/verifyCartAccessToken");
+const verifyLogin = require("../middleware/verifyLogin");
+
+const router = express.Router();
+
+/**
+ * Middleware to serve static files and parse cookies.
+ */
+router.use(express.static(path.join(__dirname, "public")));
+router.use(cookieParser());
+
+/**
+ * Generate a cart access token.
+ * @param {Array} cartData - The cart items to include in the token payload.
+ * @description The access token expires in 1 day.
+ * @returns {string} JWT cart access token.
+ */
+const generateCartAccessToken = (cartData) => {
+  return jwt.sign({ cart: cartData }, process.env.CART_ACCESS_TOKEN_SECRET, { expiresIn: "1d" });
+};
+
+/**
+ * Calculate the time remaining for token expiration.
+ * @function calculateTimeRemaining
+ * @description Breaks down the time remaining in seconds into days, hours, minutes, and seconds.
+ * @param {number} timeInSecondsLeft - Time left in seconds.
+ * @returns {Object} Time remaining broken down into days, hours, minutes, and seconds.
+ */
+function calculateTimeRemaining(timeInSecondsLeft) {
+  const days = Math.floor(timeInSecondsLeft / (24 * 60 * 60));
+  const hours = Math.floor((timeInSecondsLeft % (24 * 60 * 60)) / (60 * 60));
+  const minutes = Math.floor((timeInSecondsLeft % (60 * 60)) / 60);
+  const seconds = timeInSecondsLeft % 60;
+  return { days, hours, minutes, seconds };
+}
+
+//* Routes
+
+/**
+ * GET /cart
+ * @function get
+ * @description GET request; Full Route: (/cart). Renders the cart page, displaying cart items and total price.
+ * @param {function} verifyLogin - Middleware to verify user login status.
+ * @param {function} verifyCartAccessToken - Middleware to verify the cart access token.
+ * @param {Request} req - Express Request object.
+ * @param {Response} res - Express Response object.
+ * @returns {void} Renders the cart page with cart details.
+ */
+router.route("/").get(verifyLogin, verifyCartAccessToken, (req, res) => {
+  const cartData = req.cartData || [];
+  const totalItems = cartData.reduce((sum, item) => sum + item.quantity, 0);
+  const totalPrice = cartData.reduce((sum, item) => sum + item.quantity * parseFloat(item.price), 0);
+  const loggedIn = req.isLoggedIn;
+
+  res.render("cart", {
+    cartData,
+    totalItems,
+    totalPrice,
+    loggedIn,
+    siteName: "Worst Buy",
+  });
+});
+
+/**
+ * GET /cart/token_status
+ * @function get
+ * @description  GET request; Full Route: (/cart/token_status). Checks the expiration time of the cart access token.
+ * @param {Request} req - Express Request object.
+ * @param {Response} res - Express Response object.
+ * @returns {Response} JSON object with token expiration details or an error message.
+ */
+router.route("/token_status").get(verifyCartAccessToken, (req, res) => {
+  //* verifyCartAccessToken middleware is used only to generate empty cart token and store in cookie to prevent error in this route
+  const accessToken = req.cookies.cartAccessToken;
+
+  try {
+    const accessTokenPayload = jwt.verify(accessToken, process.env.CART_ACCESS_TOKEN_SECRET, { complete: true });
+    const currentTime = Math.floor(Date.now() / 1000);
+    const accessTokenSecondsLeft = accessTokenPayload.payload.exp ? accessTokenPayload.payload.exp - currentTime : 0;
+    const accessTokenTimeRemaining = calculateTimeRemaining(accessTokenSecondsLeft);
+
+    const accessExpirationText = `Cart Access Token Expires In: ${accessTokenTimeRemaining.days} days ${accessTokenTimeRemaining.hours} hours ${accessTokenTimeRemaining.minutes} minutes ${accessTokenTimeRemaining.seconds} seconds`;
+
+    return res.status(200).json({ accessExpirationText });
+  } catch (err) {
+    console.error("Error checking cart access token status: ", err);
+    return res.status(403).json({ message: "Invalid cart access token. Cannot display time remaining." });
+  }
+});
+
+/**
+ * GET /cart/cartItems
+ * @function get
+ * @description GET request; Full Route: (/cart/cartItems). Returns the cart items as a JSON object.
+ * @param {function} verifyCartAccessToken - Middleware to verify the cart access token.
+ * @param {Request} req - Express Request object.
+ * @param {Response} res - Express Response object.
+ * @returns {Response} JSON object with cart items.
+ */
+router.route("/cartItems").get(verifyCartAccessToken, (req, res) => {
+  try {
+    const cartData = req.cartData || [];
+    res.status(200).json({ cartData}); //return cart items as JSON object
+  } catch (err) {
+    console.error("Error getting cart items: ", err);
+    res.status(400).json({ message: "Error getting cart items: " + err });
+  }
+});
+
+/**
+ * POST /cart/add
+ * @function post
+ * @description POST request; Full Route: (/cart/add). Adds an item to the cart and returns the updated cart.
+ * @param {function} verifyCartAccessToken - Middleware to verify the cart access token.
+ * @param {Request} req - Express Request object.
+ * @param {Response} res - Express Response object.
+ * @returns {Response} JSON object with a success message and the updated cart.
+ */
+router.route("/add").post(verifyCartAccessToken, (req, res) => {
+  const { productId, name, quantity, price, image_path } = req.body;
+  const floatPrice = parseFloat(price);
+  let cartData = req.cartData || [];
+
+  try {
+    const existingItem = cartData.find((item) => item.productId === productId); // Check if item already exists in cart
+    if (existingItem) {
+      existingItem.quantity += quantity; //just update quantity field of existing item in cart array
+    } else {
+      cartData.push({ productId, name, quantity, price: floatPrice, image_path }); //add new item object in cart array
+    }
+
+    const accessToken = generateCartAccessToken(cartData); //generate new token with updated cart data
+    res.cookie("cartAccessToken", accessToken, { httpOnly: true }); //set new token in cookie
+    console.log("Item added to cart successfully");
+    res.status(200).json({ message: "Item added to cart successfully", cartData });
+  } catch (err) {
+    console.error("Error adding item to cart: ", err);
+    res.status(400).json({ message: "Error adding item to cart: " + err });
+  }
+});
+
+/**
+ * PUT /cart/update
+ * @function put
+ * @description PUT request; Full Route: (/cart/update). Updates the quantity of an item in the cart and returns the updated cart.
+ * @param {function} verifyCartAccessToken - Middleware to verify the cart access token
+ * @param {Request} req - Express Request object.
+ * @param {Response} res - Express Response object.
+ * @returns {Response} JSON object with a success message and the updated cart.
+ */
+router.route("/update").put(verifyCartAccessToken, (req, res) => {
+  const { productId, quantity } = req.body;
+  let cartData = req.cartData || [];
+
+  try {
+    const existingItem = cartData.find((item) => item.productId === productId);
+    if (existingItem) {
+      existingItem.quantity = quantity;
+    }
+
+    const accessToken = generateCartAccessToken(cartData);
+    res.cookie("cartAccessToken", accessToken, { httpOnly: true });
+    res.status(200).json({ message: "Cart updated successfully", cartData });
+  } catch (err) {
+    console.error("Error updating cart: ", err);
+    res.status(400).json({ message: "Error updating cart: " + err });
+  }
+});
+
+/**
+ * DELETE /cart/remove
+ * @function delete
+ * @description DELETE request; Full Route: (/cart/remove). Removes an item from the cart and returns the updated cart.
+ * @param {function} verifyCartAccessToken - Middleware to verify the cart access token.
+ * @param {Request} req - Express Request object.
+ * @param {Response} res - Express Response object.
+ * @returns {Response} JSON object with a success message and the updated cart.
+ */
+router.route("/remove").delete(verifyCartAccessToken, (req, res) => {
+  const { productId } = req.body;
+  let cartData = req.cartData || [];
+
+  try {
+    cartData = cartData.filter((item) => item.productId !== productId); //remove item from cartData array
+    const accessToken = generateCartAccessToken(cartData);
+    res.cookie("cartAccessToken", accessToken, { httpOnly: true });
+    res.status(200).json({ message: "Item removed from cart successfully", cartData });
+  } catch (err) {
+    console.error("Error removing item from cart: ",err);
+    res.status(400).json({ message: "Error removing item from cart: " + err });
+  }
+});
+
+/**
+ * DELETE /cart/clear
+ * @function delete
+ * @description DELETE request; Full Route: (/cart/clear). Clears all items from the cart and returns the empty cart.
+ * @param {function} verifyCartAccessToken - Middleware to verify the cart access token.
+ * @param {Request} req - Express Request object.
+ * @param {Response} res - Express Response object.
+ * @returns {Response} JSON object with a success message and the empty cart.
+ */
+router.route("/clear").delete(verifyCartAccessToken, (req, res) => {
+
+  try {
+    const accessToken = generateCartAccessToken([]); //generate new token with empty cart data
+    res.cookie("cartAccessToken", accessToken, { httpOnly: true });
+    res.status(200).json({ message: "Cart cleared successfully", cartData: [] });
+  } catch (err) {
+    console.error("Error clearing cart: ", err);
+    res.status(400).json({ message: "Error clearing cart: " + err });
+  }
+});
+
+module.exports = router;

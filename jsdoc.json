@@ -1,0 +1,39 @@
+{
+  "source": {
+    "include": [
+      "server.js",
+      "config/dbconfig.js",
+      "config/sslConfig.js",
+      "controllers/emailController.js",
+      "middleware/multer.js",
+      "middleware/verifyCartAccessToken.js",
+      "middleware/verifyLogin.js",
+      "public/javascript/auth/auth.js",
+      "public/javascript/auth/accessTokenRestart.js",
+      "public/javascript/cart.js",
+      "public/javascript/cartbutton.js",
+      "public/javascript/checkout.js",
+      "public/javascript/homebutton.js",
+      "public/javascript/myprofile.js",
+      "public/javascript/myprofilebutton.js",
+      "public/javascript/root.js",
+      "public/javascript/search.js",
+      "public/javascript/shop.js",
+      "public/javascript/signin-button.js",
+      "public/javascript/signout-button.js",
+      "routes/auth_rt.js",
+      "routes/cart_rt.js",
+      "routes/checkout_rt.js",
+      "routes/myprofile_rt.js",
+      "routes/root_rt.js",
+      "routes/shop_rt.js",
+      "utils/networkUtils.js"
+    ]
+  },
+  "opts": {
+    "template": "node_modules/jsdoc/templates/default",
+    "destination": "./docs/",
+    "readme": "./README.md"
+  },
+  "plugins": ["plugins/markdown"]
+}

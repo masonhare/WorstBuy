@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: middleware/verifyCartAccessToken.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: middleware/verifyCartAccessToken.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>/**
+ * @module verifyCartAccessToken
+ * @description This middleware module is dedicated to a function that verifies if your cart is valid.
+ * @requires jsonwebtoken
+ * @exports verifyCartAccessToken - A middleware function to verify the cart access token from cookies.
+ */
+
+// Import jsonwebtoken package for JWT verification
+const jwt = require("jsonwebtoken");
+
+/**
+ * Middleware to verify the cart access token from cookies.
+ * @function verifyCartAccessToken
+ * @description This function checks the presence of a `cartAccessToken` in the request cookies, 
+ * verifies it using the secret key stored in `process.env.CART_ACCESS_TOKEN_SECRET`, 
+ * and attaches the cart data to the request object if the token is valid. 
+ * If the token is invalid or expired, it sets the `cart` property to an empty array and logs an error.
+ * @param {object} req - The request object representing the HTTP request.
+ * @param {object} res - The response object representing the HTTP response.
+ * @param {function} next - The callback function to pass control to the next middleware or route handler.
+ */
+const verifyCartAccessToken = (req, res, next) => {
+    const accessToken = req.cookies.cartAccessToken; // Get the cart access token from cookies
+  
+    try {
+      // Verify the access token using JWT and secret key
+      const cartData = jwt.verify(
+        accessToken,
+        process.env.CART_ACCESS_TOKEN_SECRET
+      );
+      req.cart = cartData.cart; // Attach cart data to the request object
+    } catch (err) {
+      req.cart = []; // Set an empty cart if token is invalid or expired
+      console.log("Cart access token is invalid or expired. (Also cart data is set to empty)");
+    }
+  
+    next(); // Proceed to the next middleware or route
+};
+
+// Export the middleware function for use in other modules
+module.exports = verifyCartAccessToken; // Export the middleware function for use in other parts of the application
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-accessTokenRestart.html">accessTokenRestart</a></li><li><a href="module-auth.html">auth</a></li><li><a href="module-auth_rt.html">auth_rt</a></li><li><a href="module-cart.html">cart</a></li><li><a href="module-cart_rt.html">cart_rt</a></li><li><a href="module-cartbutton.html">cartbutton</a></li><li><a href="module-checkout.html">checkout</a></li><li><a href="module-checkout_rt.html">checkout_rt</a></li><li><a href="module-dbconfig.html">dbconfig</a></li><li><a href="module-emailController.html">emailController</a></li><li><a href="module-homebutton.html">homebutton</a></li><li><a href="module-multer.html">multer</a></li><li><a href="module-myprofile.html">myprofile</a></li><li><a href="module-myprofile_rt.html">myprofile_rt</a></li><li><a href="module-myprofilebutton.html">myprofilebutton</a></li><li><a href="module-networkUtils.html">networkUtils</a></li><li><a href="module-root.html">root</a></li><li><a href="module-root_rt.html">root_rt</a></li><li><a href="module-search.html">search</a></li><li><a href="module-shop.html">shop</a></li><li><a href="module-shop_rt.html">shop_rt</a></li><li><a href="module-signin-button.html">signin-button</a></li><li><a href="module-signout-button.html">signout-button</a></li><li><a href="module-sslConfig.html">sslConfig</a></li><li><a href="module-verifyCartAccessToken.html">verifyCartAccessToken</a></li><li><a href="module-verifyLogin.html">verifyLogin</a></li></ul><h3>Events</h3><ul><li><a href="module-cartbutton.html#~event:clickedCartButton">clickedCartButton</a></li><li><a href="module-cart.html#~event:clickedCheckoutCart">clickedCheckoutCart</a></li><li><a href="module-cart.html#~event:clickedClearCart">clickedClearCart</a></li><li><a href="module-homebutton.html#~event:clickedHomeButton">clickedHomeButton</a></li><li><a href="module-auth.html#~event:clickedLoginLink">clickedLoginLink</a></li><li><a href="module-myprofilebutton.html#~event:clickedProfileButton">clickedProfileButton</a></li><li><a href="module-auth.html#~event:clickedRegisterLink">clickedRegisterLink</a></li><li><a href="module-search.html#~event:clickedSearchButton">clickedSearchButton</a></li><li><a href="module-signin-button.html#~event:clickedSigninButton">clickedSigninButton</a></li><li><a href="module-signout-button.html#~event:clickedSignoutButton">clickedSignoutButton</a></li><li><a href="module-accessTokenRestart.html#~event:onWindowLoad">onWindowLoad</a></li><li><a href="module-checkout.html#~event:paymentMethodChange">paymentMethodChange</a></li><li><a href="module-shop.html#~event:submittedAddProduct">submittedAddProduct</a></li><li><a href="module-shop.html#~event:submittedAddToCart">submittedAddToCart</a></li><li><a href="module-checkout.html#~event:submittedCheckout">submittedCheckout</a></li><li><a href="module-shop.html#~event:submittedDeleteProduct">submittedDeleteProduct</a></li><li><a href="module-shop.html#~event:submittedEditProduct">submittedEditProduct</a></li><li><a href="module-auth.html#~event:submittedLogin">submittedLogin</a></li><li><a href="module-cart.html#~event:submittedProductFormInCart">submittedProductFormInCart</a></li><li><a href="module-auth.html#~event:submittedRegistration">submittedRegistration</a></li></ul><h3>Global</h3><ul><li><a href="global.html#launchSite">launchSite</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.4</a> on Sat Nov 16 2024 16:51:54 GMT-0800 (Pacific Standard Time)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

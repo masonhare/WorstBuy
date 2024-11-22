@@ -1,0 +1,112 @@
+/**
+ * @module myprofile_rt
+ * @description Main router for the user's profile backend, including HTML rendering and access/refresh token management.
+ * @requires express
+ * @requires mysql2/promise
+ * @requires cookie-parser
+ * @requires dotenv
+ * @requires ../middleware/verifyCartAccessToken
+ * @requires ../middleware/verifyLogin
+ * @requires ../models
+ * @exports router - The user profile router exported to server.js.
+ */
+
+const express = require("express");
+const cookieParser = require("cookie-parser");
+require("dotenv").config();
+
+const verifyCartAccessToken = require("../middleware/verifyCartAccessToken.js"); // Imported custom middleware
+const verifyLogin = require("../middleware/verifyLogin.js"); // Imported custom middleware
+
+//* import models
+const { User } = require("../models");
+
+// initialize router
+const router = express.Router();
+
+// Middleware setup
+router.use(cookieParser());
+
+//* routes
+
+/**
+ * GET /myprofile
+ * @function get
+ * @description GET request; Full Route: (/myprofile). Renders the user's profile page, including user email, admin status, cart details, and login status.
+ * @param {function} verifyLogin - Middleware to verify the user's login status.
+ * @param {function} verifyCartAccessToken - Middleware to verify the cart access token.
+ * @param {Request} req - Express Request object.
+ * @param {Response} res - Express Response object.
+ * @returns {void} Renders the user's profile page or redirects to the login page if access is invalid.
+ */
+router.route("/").get(verifyLogin, verifyCartAccessToken, async (req, res) => {
+  const loggedIn = req.isLoggedIn; // Get the 'req.isLoggedIn' from middleware  
+
+  // Verify access token
+  if (!loggedIn) {
+    //redirect to login page if access token is invalid
+    console.log("Invalid access token. Redirecting to auth page.");
+    return res.redirect("/auth");
+  }
+
+  //since the user is logged in, we can access the user data from req.user
+  const userData = req.userData; // Get the 'req.userData' from verifyLogin middleware
+
+  // Fetch the user's email from the database
+  try {
+    // Find the user in the database by email
+    const user = await User.findOne({ where: { email: userData.email } });
+
+    if (user) {
+      //** fields needed to be calculated to render the partial header.ejs view
+      const cartData = req.cartData; // Get the 'req.cart' from middleware
+      const totalItems = cartData.reduce((sum, item) => sum + item.quantity, 0); // Calculate total items in cart
+
+      res.render("myprofile", {
+        title: "User Profile",
+        email: user.email, // Pass the email from DB to the EJS template
+        isAdmin: user.is_admin, // Pass the is_admin from DB  to the EJS template
+        loggedIn: loggedIn, //  (header.ejs)
+        totalItems, // (header.ejs)
+        siteName: "Worst Buy", // (header.ejs)
+      });
+    } else {
+      console.error("User in Auth token not found in database. Cannot render profile page. (/myprofile:GET)", error);
+      return res.status(404).json({ message: "User in Auth token not found in db. Cannot render profile page" });
+    }
+  } catch (error) {
+    console.error("Error accessing db (/myprofile:GET):", error);
+    return res.status(500).json({ message: "Error accessing db" });
+  }
+});
+
+/**
+ * POST /myprofile/logout
+ * @function post
+ * @description POST request; Full Route: (/myprofile/logout). Logs out the user by clearing access and refresh cookies.
+ * @param {Request} req - Express Request object.
+ * @param {Response} res - Express Response object.
+ * @returns {Response} JSON object confirming the logout status or error message.
+ */
+router.route("/logout").post((req, res) => {
+  try {
+    // Clear cookies
+    res.clearCookie("userAccessToken", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+    });
+    res.clearCookie("userRefreshToken", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+    });
+    console.log("Logged out and cookies cleared! (/logout:POST) "); // Log to terminal
+    return res.status(200).json({ message: "Logged out and cookies cleared!" });
+  } catch (error) {
+    console.error("Error clearing cookies (/logout:POST):", error);
+    return res
+      .status(400)
+      .json({ message: "Error clearing cookies. Check status of cookies" });
+  }
+});
+
+module.exports = router; // Export the router object

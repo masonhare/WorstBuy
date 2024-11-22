@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: public/javascript/checkout.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: public/javascript/checkout.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>/**
+ * @module checkout
+ * @description Client-side JavaScript for handling the checkout process.
+ */
+document.addEventListener("DOMContentLoaded", () => {
+    
+    const paymentMethodSelect = document.getElementById("payment-method");
+    const paymentFields = document.getElementById("payment-fields");
+    const creditCardFields = document.getElementById("credit-card-fields");
+    const paypalFields = document.getElementById("paypal-fields");
+    const bankTransferFields = document.getElementById("bank-transfer-fields");
+
+    /**
+     * Toggle the visibility of payment fields based on the selected payment method.
+     * @function togglePaymentFields
+     * @description Show or hide payment fields based on the selected payment method.
+     * @listens paymentMethodSelect#change
+     * @param {Event} e - The change event
+     * @returns {void}
+     */
+    const togglePaymentFields = () => {
+        const selectedPaymentMethod = paymentMethodSelect.value;
+
+        // Reset all fields
+        paymentFields.style.display = 'none';
+        creditCardFields.style.display = 'none';
+        paypalFields.style.display = 'none';
+        bankTransferFields.style.display = 'none';
+
+        if (selectedPaymentMethod) {
+            paymentFields.style.display = 'block'; // Show payment fields
+            if (selectedPaymentMethod === "credit-card") {
+                creditCardFields.style.display = 'block';
+            } else if (selectedPaymentMethod === "paypal") {
+                paypalFields.style.display = 'block';
+            } else if (selectedPaymentMethod === "bank-transfer") {
+                bankTransferFields.style.display = 'block';
+            }
+        }
+    };
+
+    /**
+    @event paymentMethodChange
+    @description event listener that listens to a change in payment method then automatically calls togglePaymentFields function
+    @listens paymentMethodSelect#change
+    @param {Event} e - The change event
+    */
+    paymentMethodSelect.addEventListener("change", togglePaymentFields);
+
+    
+    // Existing event listener for checkout form submission
+    /**
+     * @event submittedCheckout
+     * @description Event listener for the checkout form submission.
+     * Collects form data, payment information, and sends a POST request to the server to complete the checkout process.
+     * Displays a success message or an error message based on the server response.
+     * Reloads the page after checkout completion.
+     * @listens checkout-form#submit
+     * @param {Event} e - The submit event
+     */
+    document.getElementById("checkout-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const formData = new FormData(e.target);
+
+        const data = Object.fromEntries(formData.entries()); // Convert form data to object
+        const paymentInfo = {
+            method: data['payment-method'], // data['payment-method'] is the selected payment method because the name attribute of the select element is "payment-method"
+            details: {}  // object to store payment details based on the selected method
+        };
+
+        // Collect input fields based on the selected payment method
+        if (paymentInfo.method === "credit-card") {
+            paymentInfo.details.cardNumber = data['card-number'];
+            paymentInfo.details.cardExpiry = data['card-expiry'];
+            paymentInfo.details.cardCVC = data['card-cvc'];
+        } else if (paymentInfo.method === "paypal") {
+            paymentInfo.details.paypalEmail = data['paypal-email'];
+        } else if (paymentInfo.method === "bank-transfer") {
+            paymentInfo.details.bankName = data['bank-name'];
+            paymentInfo.details.accountNumber = data['account-number'];
+            paymentInfo.details.routingNumber = data['routing-number'];
+        }
+        else {
+            alert("Please select a payment method!");
+            return;
+        }
+
+        // Send a POST request to the server to complete the checkout process
+        try {
+            const response = await fetch("/checkout", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ data, paymentInfo }), // checkout and payment info in the request body
+            });
+
+            const result = await response.json();
+            document.getElementById("message").textContent =
+                result.message || "Checkout completed!";
+
+            if (response.ok) {
+                alert(
+                    `Checkout completed!
+                  Total price: $${result.price}
+                  Order details: ${result.cartData
+                        .map((item) => `${item.name} x ${item.quantity}`)
+                        .join(", ")}
+                  Shipping info:
+                  Name: ${result.checkoutData.name}
+                  Address: ${result.checkoutData.address}
+                  City: ${result.checkoutData.city}
+                  State: ${result.checkoutData.state}
+                  Zip: ${result.checkoutData.zip}
+                  Email: ${result.checkoutData.email}
+                  Shipping method: ${result.checkoutData["shipping-method"]}
+                  Payment method: ${result.paymentData.method}
+                  Payment details: ${JSON.stringify(paymentInfo.details, null, 2)}` //**not from the server
+                );
+            } else {
+                alert("ERROR: " + result.message);
+            }
+
+            // Reload page
+            window.location.reload();
+        } catch (error) {
+            console.error("Error:", error);
+            document.getElementById("message").textContent =
+                "There was an error during checkout.";
+        }
+    });
+});
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-accessTokenRestart.html">accessTokenRestart</a></li><li><a href="module-auth.html">auth</a></li><li><a href="module-auth_rt.html">auth_rt</a></li><li><a href="module-cart.html">cart</a></li><li><a href="module-cart_rt.html">cart_rt</a></li><li><a href="module-cartbutton.html">cartbutton</a></li><li><a href="module-checkout.html">checkout</a></li><li><a href="module-checkout_rt.html">checkout_rt</a></li><li><a href="module-dbconfig.html">dbconfig</a></li><li><a href="module-emailController.html">emailController</a></li><li><a href="module-homebutton.html">homebutton</a></li><li><a href="module-multer.html">multer</a></li><li><a href="module-myprofile.html">myprofile</a></li><li><a href="module-myprofile_rt.html">myprofile_rt</a></li><li><a href="module-myprofilebutton.html">myprofilebutton</a></li><li><a href="module-networkUtils.html">networkUtils</a></li><li><a href="module-root.html">root</a></li><li><a href="module-root_rt.html">root_rt</a></li><li><a href="module-search.html">search</a></li><li><a href="module-shop.html">shop</a></li><li><a href="module-shop_rt.html">shop_rt</a></li><li><a href="module-signin-button.html">signin-button</a></li><li><a href="module-signout-button.html">signout-button</a></li><li><a href="module-sslConfig.html">sslConfig</a></li><li><a href="module-verifyCartAccessToken.html">verifyCartAccessToken</a></li><li><a href="module-verifyLogin.html">verifyLogin</a></li></ul><h3>Events</h3><ul><li><a href="module-cartbutton.html#~event:clickedCartButton">clickedCartButton</a></li><li><a href="module-cart.html#~event:clickedCheckoutCart">clickedCheckoutCart</a></li><li><a href="module-cart.html#~event:clickedClearCart">clickedClearCart</a></li><li><a href="module-homebutton.html#~event:clickedHomeButton">clickedHomeButton</a></li><li><a href="module-auth.html#~event:clickedLoginLink">clickedLoginLink</a></li><li><a href="module-myprofilebutton.html#~event:clickedProfileButton">clickedProfileButton</a></li><li><a href="module-auth.html#~event:clickedRegisterLink">clickedRegisterLink</a></li><li><a href="module-search.html#~event:clickedSearchButton">clickedSearchButton</a></li><li><a href="module-signin-button.html#~event:clickedSigninButton">clickedSigninButton</a></li><li><a href="module-signout-button.html#~event:clickedSignoutButton">clickedSignoutButton</a></li><li><a href="module-accessTokenRestart.html#~event:onWindowLoad">onWindowLoad</a></li><li><a href="module-checkout.html#~event:paymentMethodChange">paymentMethodChange</a></li><li><a href="module-shop.html#~event:submittedAddProduct">submittedAddProduct</a></li><li><a href="module-shop.html#~event:submittedAddToCart">submittedAddToCart</a></li><li><a href="module-checkout.html#~event:submittedCheckout">submittedCheckout</a></li><li><a href="module-shop.html#~event:submittedDeleteProduct">submittedDeleteProduct</a></li><li><a href="module-shop.html#~event:submittedEditProduct">submittedEditProduct</a></li><li><a href="module-auth.html#~event:submittedLogin">submittedLogin</a></li><li><a href="module-cart.html#~event:submittedProductFormInCart">submittedProductFormInCart</a></li><li><a href="module-auth.html#~event:submittedRegistration">submittedRegistration</a></li></ul><h3>Global</h3><ul><li><a href="global.html#launchSite">launchSite</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.4</a> on Sat Nov 16 2024 16:51:54 GMT-0800 (Pacific Standard Time)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

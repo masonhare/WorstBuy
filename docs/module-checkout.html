@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Module: checkout</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Module: checkout</h1>
+
+    
+
+
+
+
+<section>
+
+<header>
+    
+        
+            
+        
+    
+</header>
+
+<article>
+    <div class="container-overview">
+    
+        
+            <div class="description"><p>Client-side JavaScript for handling the checkout process.</p></div>
+        
+
+        
+            
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="public_javascript_checkout.js.html">public/javascript/checkout.js</a>, <a href="public_javascript_checkout.js.html#line1">line 1</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        
+    
+    </div>
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+        <h3 class="subsection-title">Methods</h3>
+
+        
+            
+
+    
+
+    
+    <h4 class="name" id="~togglePaymentFields"><span class="type-signature">(inner) </span>togglePaymentFields<span class="signature">(e)</span><span class="type-signature"> &rarr; {void}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    <p>Show or hide payment fields based on the selected payment method.</p>
+</div>
+
+
+
+
+
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>e</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Event</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last"><p>The change event</p></td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="public_javascript_checkout.js.html">public/javascript/checkout.js</a>, <a href="public_javascript_checkout.js.html#line13">line 13</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+<h5>Listens to Events:</h5>
+<ul>
+    <li>paymentMethodSelect#event:change</li>
+</ul>
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">void</span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+
+        
+    
+
+    
+
+    
+        <h3 class="subsection-title">Events</h3>
+
+        
+            
+
+    
+
+    
+    <h4 class="name" id="~event:paymentMethodChange">paymentMethodChange</h4>
+    
+
+    
+
+
+
+<div class="description">
+    <p>event listener that listens to a change in payment method then automatically calls togglePaymentFields function</p>
+</div>
+
+
+
+
+
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>e</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Event</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last"><p>The change event</p></td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="public_javascript_checkout.js.html">public/javascript/checkout.js</a>, <a href="public_javascript_checkout.js.html#line42">line 42</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+<h5>Listens to Events:</h5>
+<ul>
+    <li>paymentMethodSelect#event:change</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        
+            
+
+    
+
+    
+    <h4 class="name" id="~event:submittedCheckout">submittedCheckout</h4>
+    
+
+    
+
+
+
+<div class="description">
+    <p>Event listener for the checkout form submission.
+Collects form data, payment information, and sends a POST request to the server to complete the checkout process.
+Displays a success message or an error message based on the server response.
+Reloads the page after checkout completion.</p>
+</div>
+
+
+
+
+
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>e</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Event</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last"><p>The submit event</p></td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="public_javascript_checkout.js.html">public/javascript/checkout.js</a>, <a href="public_javascript_checkout.js.html#line52">line 52</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+<h5>Listens to Events:</h5>
+<ul>
+    <li>checkout-form#event:submit</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        
+    
+</article>
+
+</section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-accessTokenRestart.html">accessTokenRestart</a></li><li><a href="module-auth.html">auth</a></li><li><a href="module-auth_rt.html">auth_rt</a></li><li><a href="module-cart.html">cart</a></li><li><a href="module-cart_rt.html">cart_rt</a></li><li><a href="module-cartbutton.html">cartbutton</a></li><li><a href="module-checkout.html">checkout</a></li><li><a href="module-checkout_rt.html">checkout_rt</a></li><li><a href="module-dbconfig.html">dbconfig</a></li><li><a href="module-emailController.html">emailController</a></li><li><a href="module-homebutton.html">homebutton</a></li><li><a href="module-multer.html">multer</a></li><li><a href="module-myprofile.html">myprofile</a></li><li><a href="module-myprofile_rt.html">myprofile_rt</a></li><li><a href="module-myprofilebutton.html">myprofilebutton</a></li><li><a href="module-networkUtils.html">networkUtils</a></li><li><a href="module-root.html">root</a></li><li><a href="module-root_rt.html">root_rt</a></li><li><a href="module-search.html">search</a></li><li><a href="module-shop.html">shop</a></li><li><a href="module-shop_rt.html">shop_rt</a></li><li><a href="module-signin-button.html">signin-button</a></li><li><a href="module-signout-button.html">signout-button</a></li><li><a href="module-sslConfig.html">sslConfig</a></li><li><a href="module-verifyCartAccessToken.html">verifyCartAccessToken</a></li><li><a href="module-verifyLogin.html">verifyLogin</a></li></ul><h3>Events</h3><ul><li><a href="module-cartbutton.html#~event:clickedCartButton">clickedCartButton</a></li><li><a href="module-cart.html#~event:clickedCheckoutCart">clickedCheckoutCart</a></li><li><a href="module-cart.html#~event:clickedClearCart">clickedClearCart</a></li><li><a href="module-homebutton.html#~event:clickedHomeButton">clickedHomeButton</a></li><li><a href="module-auth.html#~event:clickedLoginLink">clickedLoginLink</a></li><li><a href="module-myprofilebutton.html#~event:clickedProfileButton">clickedProfileButton</a></li><li><a href="module-auth.html#~event:clickedRegisterLink">clickedRegisterLink</a></li><li><a href="module-search.html#~event:clickedSearchButton">clickedSearchButton</a></li><li><a href="module-signin-button.html#~event:clickedSigninButton">clickedSigninButton</a></li><li><a href="module-signout-button.html#~event:clickedSignoutButton">clickedSignoutButton</a></li><li><a href="module-accessTokenRestart.html#~event:onWindowLoad">onWindowLoad</a></li><li><a href="module-checkout.html#~event:paymentMethodChange">paymentMethodChange</a></li><li><a href="module-shop.html#~event:submittedAddProduct">submittedAddProduct</a></li><li><a href="module-shop.html#~event:submittedAddToCart">submittedAddToCart</a></li><li><a href="module-checkout.html#~event:submittedCheckout">submittedCheckout</a></li><li><a href="module-shop.html#~event:submittedDeleteProduct">submittedDeleteProduct</a></li><li><a href="module-shop.html#~event:submittedEditProduct">submittedEditProduct</a></li><li><a href="module-auth.html#~event:submittedLogin">submittedLogin</a></li><li><a href="module-cart.html#~event:submittedProductFormInCart">submittedProductFormInCart</a></li><li><a href="module-auth.html#~event:submittedRegistration">submittedRegistration</a></li></ul><h3>Global</h3><ul><li><a href="global.html#launchSite">launchSite</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.4</a> on Sat Nov 16 2024 16:51:54 GMT-0800 (Pacific Standard Time)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

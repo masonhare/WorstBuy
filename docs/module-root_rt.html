@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Module: root_rt</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Module: root_rt</h1>
+
+    
+
+
+
+
+<section>
+
+<header>
+    
+        
+            
+        
+    
+</header>
+
+<article>
+    <div class="container-overview">
+    
+        
+            <div class="description"><p>Main router for the home page backend, including HTML rendering and access/refresh token management.</p></div>
+        
+
+        
+            
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="routes_root_rt.js.html">routes/root_rt.js</a>, <a href="routes_root_rt.js.html#line1">line 1</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        
+    
+    </div>
+
+    
+
+    
+        <h3 class="subsection-title">Requires</h3>
+
+        <ul>
+            <li>module:express</li>
+        
+            <li>module:path</li>
+        
+            <li>module:cookie-parser</li>
+        
+            <li>module:dotenv</li>
+        
+            <li>module:../middleware/verifyCartAccessToken</li>
+        
+            <li>module:../middleware/verifyLogin</li>
+        </ul>
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+        <h3 class="subsection-title">Methods</h3>
+
+        
+            
+
+    
+
+    
+    <h4 class="name" id="~get"><span class="type-signature">(inner) </span>get<span class="signature">(verifyLogin, verifyCartAccessToken, req, res)</span><span class="type-signature"> &rarr; {void}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    <p>GET request; Full Route: (/). Renders the home page with cart details and login status.</p>
+</div>
+
+
+
+
+
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>verifyLogin</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">function</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last"><p>Middleware to verify the user's login status.</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>verifyCartAccessToken</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">function</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last"><p>Middleware to verify the cart access token.</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>req</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Request</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last"><p>Express Request object.</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>res</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Response</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last"><p>Express Response object.</p></td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="routes_root_rt.js.html">routes/root_rt.js</a>, <a href="routes_root_rt.js.html#line31">line 31</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+<div class="param-desc">
+    <p>Renders the home page with the appropriate details.</p>
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">void</span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+
+        
+    
+
+    
+
+    
+</article>
+
+</section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-accessTokenRestart.html">accessTokenRestart</a></li><li><a href="module-auth.html">auth</a></li><li><a href="module-auth_rt.html">auth_rt</a></li><li><a href="module-cart.html">cart</a></li><li><a href="module-cart_rt.html">cart_rt</a></li><li><a href="module-cartbutton.html">cartbutton</a></li><li><a href="module-checkout.html">checkout</a></li><li><a href="module-checkout_rt.html">checkout_rt</a></li><li><a href="module-dbconfig.html">dbconfig</a></li><li><a href="module-emailController.html">emailController</a></li><li><a href="module-homebutton.html">homebutton</a></li><li><a href="module-multer.html">multer</a></li><li><a href="module-myprofile.html">myprofile</a></li><li><a href="module-myprofile_rt.html">myprofile_rt</a></li><li><a href="module-myprofilebutton.html">myprofilebutton</a></li><li><a href="module-networkUtils.html">networkUtils</a></li><li><a href="module-root.html">root</a></li><li><a href="module-root_rt.html">root_rt</a></li><li><a href="module-search.html">search</a></li><li><a href="module-shop.html">shop</a></li><li><a href="module-shop_rt.html">shop_rt</a></li><li><a href="module-signin-button.html">signin-button</a></li><li><a href="module-signout-button.html">signout-button</a></li><li><a href="module-sslConfig.html">sslConfig</a></li><li><a href="module-verifyCartAccessToken.html">verifyCartAccessToken</a></li><li><a href="module-verifyLogin.html">verifyLogin</a></li></ul><h3>Events</h3><ul><li><a href="module-cartbutton.html#~event:clickedCartButton">clickedCartButton</a></li><li><a href="module-cart.html#~event:clickedCheckoutCart">clickedCheckoutCart</a></li><li><a href="module-cart.html#~event:clickedClearCart">clickedClearCart</a></li><li><a href="module-homebutton.html#~event:clickedHomeButton">clickedHomeButton</a></li><li><a href="module-auth.html#~event:clickedLoginLink">clickedLoginLink</a></li><li><a href="module-myprofilebutton.html#~event:clickedProfileButton">clickedProfileButton</a></li><li><a href="module-auth.html#~event:clickedRegisterLink">clickedRegisterLink</a></li><li><a href="module-search.html#~event:clickedSearchButton">clickedSearchButton</a></li><li><a href="module-signin-button.html#~event:clickedSigninButton">clickedSigninButton</a></li><li><a href="module-signout-button.html#~event:clickedSignoutButton">clickedSignoutButton</a></li><li><a href="module-accessTokenRestart.html#~event:onWindowLoad">onWindowLoad</a></li><li><a href="module-checkout.html#~event:paymentMethodChange">paymentMethodChange</a></li><li><a href="module-shop.html#~event:submittedAddProduct">submittedAddProduct</a></li><li><a href="module-shop.html#~event:submittedAddToCart">submittedAddToCart</a></li><li><a href="module-checkout.html#~event:submittedCheckout">submittedCheckout</a></li><li><a href="module-shop.html#~event:submittedDeleteProduct">submittedDeleteProduct</a></li><li><a href="module-shop.html#~event:submittedEditProduct">submittedEditProduct</a></li><li><a href="module-auth.html#~event:submittedLogin">submittedLogin</a></li><li><a href="module-cart.html#~event:submittedProductFormInCart">submittedProductFormInCart</a></li><li><a href="module-auth.html#~event:submittedRegistration">submittedRegistration</a></li></ul><h3>Global</h3><ul><li><a href="global.html#launchSite">launchSite</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.4</a> on Sat Nov 16 2024 16:51:54 GMT-0800 (Pacific Standard Time)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

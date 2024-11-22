@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/css/style.css">
+  <title>
+    <%= title %>
+  </title>
+</head>
+
+<body>
+
+  <%- include('partials/header') %> <!-- Include the header partial -->
+
+    <main>
+      <!-- Display Error if any -->
+      <% if (error != null) { %>
+        <p>
+          <%= error %>
+        </p>
+        <% } else { %>
+          <h2>Search Results for: <%= searchTerm %>
+          </h2>
+
+          <ul>
+            <% if (products.length> 0) { %>
+              <% products.forEach(product=> { %>
+                <li>
+                  <div class="product">
+                    <h3>
+                      <%= product.name %>
+                    </h3>
+                    <img src="<%= product.image_path %>" alt="<%= product.name %>" width="100">
+                    <p>Price: $<%= product.price %>
+                    </p>
+                    <p>Description: <%= product.description %>
+                    </p>
+                   
+                    <form class = "add-to-cart-form">
+                      <label for="quantity-<%= product.id %>">Set the quantity you want of this item in your cart:</label>
+                      <input type="number" class="quantity-input" value= "1"  id="quantity-<%= product.id %>" step="1" min="1">
+                      <button type="submit" class="add-to-cart-button" data-name="<%= product.name %>" data-product-id="<%= product.id %>"
+                      data-price="<%= product.price %>" data-image_path="<%= product.image_path %>">
+                      Add to Cart
+                      </button>
+                    </form>
+                      
+
+                    <% if (isAdmin) { %>
+                      <!-- Form for editing the product -->
+                      <form class="edit-product-form" enctype="multipart/form-data">
+                        <h3>ADMIN FIELDS</h3>
+                        <label>Current Product ID:</label>
+                        <input type="number" class="current-product-id" value="<%= product.id %>" readonly>
+                        <br>
+                        <label>Update Product ID:</label>
+                        <input type="number" class="updated-product-id" value="<%= product.id %>" step="1" min="1">
+                        <br>
+                        <label>Edit Product Name:</label>
+                        <input type="text" class="edit-product-name-input" value="<%= product.name %>">
+                        <br>
+                        <label>Edit Product Price:</label>
+                        <input type="number" class="edit-product-price-input" value="<%= product.price %>" step="0.01" min="0">
+                        <br>
+                        <label>Edit Product Description:</label>
+                        <input type="text" class="edit-product-description-input" value="<%= product.description %>">
+                        <br>
+                        <label>Upload New Image:</label>
+                        <input type="file" class="edit-product-image-input" name="productImage" accept="image/*">
+                        <br>
+                        <button type="submit" class="update-product-button">Update Product</button>
+                      </form>
+
+                      <!-- Form for deleting the product -->
+                      <form class="delete-product-form" style="margin-top: 10px;">
+                        <h3>Delete This Product</h3>
+                        <button type="submit" class="delete-product-button" value="<%= product.id %>">Delete
+                          Product</button>
+                      </form>
+                      <% } %>
+                  </div>
+                </li>
+                <% }) %>
+                  <% } else { %>
+                    <p>No products found for your search.</p>
+                    <% } %>
+          </ul>
+
+          <!-- Admin: Add New Product Form -->
+          <% if (isAdmin) { %>
+            <h3>Add a New Product</h3>
+            <form class="add-product-form" enctype="multipart/form-data">
+              <label>New Product ID:</label>
+              <input type="number" class="new-product-id-input" name="id" step="1" min="1">
+              <br>
+              <label>New Product Name:</label>
+              <input type="text" class="new-product-name-input" name="name">
+              <br>
+              <label>New Product Price:</label>
+              <input type="number" class="new-product-price-input" name="price" step="0.01" min="0">
+              <br>
+              <label>New Product Description:</label>
+              <input type="text" class="new-product-description-input" name="description">
+              <br>
+              <label>Upload Product Image:</label>
+              <input type="file" class="new-product-image-input" name="productImage" accept="image/*">
+              <br>
+              <button type="submit" class="add-product-button">Add Product</button>
+            </form>
+            <% } %>
+              <% } %>
+    </main>
+
+    <footer>
+      <p>© 2024 Worst Buy</p>
+    </footer>
+</body>
+
+<script src="/javascript/shop.js"></script>
+<script src="/javascript/auth/accessTokenRestart.js"></script>
+
+
+
+</html>

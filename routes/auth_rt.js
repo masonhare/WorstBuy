@@ -293,8 +293,8 @@ router.route("/register_request")
 
       // Create a user object with the provided data
       const userDetails = {
-        email,
-        password, // Will be hashed in the User model before saving
+        email: email,
+        password: password, // Will be hashed in the User model before saving
         is_admin: false,
         admin_code:  null,
       };

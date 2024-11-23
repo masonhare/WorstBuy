@@ -8,6 +8,7 @@
  * @requires dotenv
  * @requires ../middleware/verifyCartAccessToken
  * @requires ../middleware/verifyLogin
+ * @requires models
  * @exports router - The cart operations router exported to server.js.
  */
 
@@ -20,6 +21,9 @@ require("dotenv").config(); // Load environment variables
 const verifyCartAccessToken = require("../middleware/verifyCartAccessToken");
 const verifyLogin = require("../middleware/verifyLogin");
 
+// Import the Product model
+const { Product } = require("../models");
+
 const router = express.Router();
 
 /**
@@ -27,6 +31,7 @@ const router = express.Router();
  */
 router.use(express.static(path.join(__dirname, "public")));
 router.use(cookieParser());
+
 
 /**
  * Generate a cart access token.
@@ -66,7 +71,13 @@ function calculateTimeRemaining(timeInSecondsLeft) {
  * @returns {void} Renders the cart page with cart details.
  */
 router.route("/").get(verifyLogin, verifyCartAccessToken, (req, res) => {
-  const cartData = req.cartData || [];
+  let cartData = req.cartData || [];
+  //* filter out cart items with quantity 0
+  cartData = cartData.filter((item) => item.quantity > 0);
+  // generate new token with updated cart data
+  const accessToken = generateCartAccessToken(cartData);
+  res.cookie("cartAccessToken", accessToken, { httpOnly: true });
+  
   const totalItems = cartData.reduce((sum, item) => sum + item.quantity, 0);
   const totalPrice = cartData.reduce((sum, item) => sum + item.quantity * parseFloat(item.price), 0);
   const loggedIn = req.isLoggedIn;
@@ -135,17 +146,32 @@ router.route("/cartItems").get(verifyCartAccessToken, (req, res) => {
  * @param {Response} res - Express Response object.
  * @returns {Response} JSON object with a success message and the updated cart.
  */
-router.route("/add").post(verifyCartAccessToken, (req, res) => {
+router.route("/add").post(verifyCartAccessToken, async (req, res) => {
   const { productId, name, quantity, price, image_path } = req.body;
   const floatPrice = parseFloat(price);
   let cartData = req.cartData || [];
 
   try {
     const existingItem = cartData.find((item) => item.productId === productId); // Check if item already exists in cart
+
+    // find the corresponding product in the database to get its stock
+    const product = await Product.findOne({ where: { id: productId } });
+    const stock = product.stock;
+
     if (existingItem) {
-      existingItem.quantity += quantity; //just update quantity field of existing item in cart array
+      const updatedQuantity = existingItem.quantity + quantity; //calculate sum of item quantity in cart and new quantity to add
+      console.log("Stock: ", stock , " UpdatedQuantity: ", updatedQuantity);
+      // Check if updated quantity exceeds stock
+      if (updatedQuantity > stock) {
+        return res.status(400).json({ message: "Quantity in cart exceeds stock" });
+      }
+      existingItem.quantity = updatedQuantity; //just update quantity field of existing item in cart array
     } else {
-      cartData.push({ productId, name, quantity, price: floatPrice, image_path }); //add new item object in cart array
+      // Check if quantity exceeds stock
+      if (quantity > stock) {
+        return res.status(400).json({ message: "Quantity in cart exceeds stock" });
+      }
+      cartData.push({ productId, name, quantity, price: floatPrice, stock, image_path }); //add new item object in cart array
     }
 
     const accessToken = generateCartAccessToken(cartData); //generate new token with updated cart data
@@ -167,11 +193,22 @@ router.route("/add").post(verifyCartAccessToken, (req, res) => {
  * @param {Response} res - Express Response object.
  * @returns {Response} JSON object with a success message and the updated cart.
  */
-router.route("/update").put(verifyCartAccessToken, (req, res) => {
+router.route("/update").put(verifyCartAccessToken, async (req, res) => {
   const { productId, quantity } = req.body;
   let cartData = req.cartData || [];
 
   try {
+    // find the corresponding product in the database to get its stock
+    const product = await Product.findOne({ where: { id: productId } });
+    const stock = product.stock;
+
+
+    console.log("Quantity: ", quantity, " Stock: ", stock);
+    if (quantity > stock) {
+      return res.status(400).json({ message: "Quantity to update exceeds stock" });
+    }
+
+
     const existingItem = cartData.find((item) => item.productId === productId);
     if (existingItem) {
       existingItem.quantity = quantity;

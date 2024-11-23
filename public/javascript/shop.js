@@ -22,6 +22,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const newProductName = document.querySelector(".new-product-name-input").value;
       const newProductPrice = document.querySelector(".new-product-price-input").value;
       const newProductDescription = document.querySelector(".new-product-description-input").value;
+      const newProductStock = document.querySelector(".new-product-stock-input").value;
       const newProductImage = document.querySelector(".new-product-image-input").files[0];
 
       // Create FormData object to hold the form data
@@ -30,6 +31,7 @@ document.addEventListener("DOMContentLoaded", () => {
       formData.append("name", newProductName);
       formData.append("price", newProductPrice);
       formData.append("description", newProductDescription);
+      formData.append("stock", newProductStock);
       formData.append("productImage", newProductImage); // Add the image file
 
       const response = await fetch("/shop/add_product", {
@@ -66,6 +68,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const productName = form.querySelector(".edit-product-name-input").value;
         const productPrice = form.querySelector(".edit-product-price-input").value;
         const productDescription = form.querySelector(".edit-product-description-input").value;
+        const productStock = form.querySelector(".edit-product-stock-input").value;
         const productImage = form.querySelector("input[type='file']").files[0]; // Get new image if uploaded
 
         const formData = new FormData();
@@ -74,6 +77,7 @@ document.addEventListener("DOMContentLoaded", () => {
         formData.append("name", productName);
         formData.append("price", productPrice);
         formData.append("description", productDescription);
+        formData.append("stock", productStock);
         formData.append("productImage", productImage); // Include new image if available to be used by multer
 
         const response = await fetch("/shop/edit_product", {
@@ -139,16 +143,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
   //we know no matter if user is admin or not this must exist, so no check needed
   const addToCartForms = document.querySelectorAll(".add-to-cart-form"); 
-
+  // Loop through each add to cart form
   addToCartForms.forEach((form) => { //multiple add to cart forms, so add event listener to each
     form.addEventListener("submit", async (e) => { //* event listener for a add to cart form
       e.preventDefault(); // Prevent form submission so it listens to this code instead of the form submission
 
       const button = form.querySelector(".add-to-cart-button"); // Get the button that was clicked
-
+      //* get the product details from the add to cart button's data attributes
       const productId = button.dataset.productId; // Get the product ID from the button
       const name = button.dataset.name; // Get the product name from the button
-      const quantity = parseInt(document.querySelector(`#quantity-${productId}`).value);
+      const quantity = parseInt(document.querySelector(`#quantity-${productId}`).value); 
       const price = parseFloat(button.dataset.price);
       const image_path = button.dataset.image_path;
 

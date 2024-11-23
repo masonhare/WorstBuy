@@ -22,7 +22,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (response.status === 200 || response.status === 201) {
         console.log(result); // Log token status
       } else {
-        console.error("Error getting Cart access token status:", result.message);
+        console.error("Unable to get Cart access token status:", result.message);
       }
     } catch (error) {
       console.error("Error checking cart access token status:", error);
@@ -39,8 +39,9 @@ document.addEventListener("DOMContentLoaded", () => {
    * @fires window.location.reload
   */
 
+  //* cart can have multiple product forms, so add event listener to each
   const productForms = document.querySelectorAll(".product-form");
-
+  // Loop through each product form in the cart
   productForms.forEach((form) => { //multiple product forms, so add event listener to each
     form.addEventListener("submit", async (e) => { //* event listener for a product form
       e.preventDefault();
@@ -48,7 +49,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const buttonSubmitChosen = e.submitter; // get the button that was submitted
 
       const productId = buttonSubmitChosen.dataset.productId; // data-product-id attribute of the button
-
+      //* determine if the button clicked was the "update" or "remove" button. Then send the appropriate request to the server.
       if (buttonSubmitChosen.classList.contains("update-cart")) { // if update button was submitted
         const quantity = parseInt(document.querySelector(`#quantity-${productId}`).value);
 
@@ -60,12 +61,12 @@ document.addEventListener("DOMContentLoaded", () => {
             },
             body: JSON.stringify({ productId, quantity }),
           });
-          const result = await response.json();
+          const result = await response.json(); 
 
           if (response.status === 200) {
             window.location.reload();
           } else {
-            alert("Error updating item:", result.message);
+            alert("Unable to update item: " + result.message);
           }
         } catch (error) {
           console.error("Error updating item:", error);
@@ -86,10 +87,10 @@ document.addEventListener("DOMContentLoaded", () => {
           if (response.status === 200) {
             window.location.reload();
           } else {
-            alert("Error removing item:", result.message);
+            alert("Error removing item: " + result.message);
           }
         } catch (error) {
-          alert("Error removing item:", error);
+          alert("Error removing item: " + error);
         }
       }
     });
@@ -119,10 +120,10 @@ document.addEventListener("DOMContentLoaded", () => {
           alert("Cart cleared successfully!");
           window.location.reload(); // Reload the page to update screen after clearing cart
         } else {
-          alert("Error clearing cart:", result.message);
+          alert("Error clearing cart: " + result.message);
         }
       } catch (error) {
-        alert("Error clearing cart:", error);
+        alert("Error clearing cart: " + error);
       }
     });
   }

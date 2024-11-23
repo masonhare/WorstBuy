@@ -119,7 +119,7 @@ document.addEventListener("DOMContentLoaded", () => {
                   Payment details: ${JSON.stringify(paymentInfo.details, null, 2)}` //**not from the server
                 );
             } else {
-                alert("ERROR: " + result.message);
+                alert("Purchase Cancelled: " + result.message);
             }
 
             // Reload page

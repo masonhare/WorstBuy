@@ -16,6 +16,7 @@ const { sequelize } = require("../config/sequelizeConfig");
   * @property {string} name - The product's name.
   * @property {string} description - The product's description.
   * @property {number} price - The product's price.
+  * @property {number} stock - The product's stock quantity.
   * @property {string} image_path - The product's image path.
   * @property {function} addProduct - Adds a new product to the database.
   * @property {function} modifyProduct - Modifies an existing product in the database.
@@ -27,6 +28,9 @@ const Product = sequelize.define(
     id: {
       type: DataTypes.INTEGER,
       primaryKey: true,
+      validate: {
+        min: 0, // Ensures id cannot be negative
+      },
     },
     name: {
       type: DataTypes.STRING,
@@ -39,6 +43,14 @@ const Product = sequelize.define(
     price: {
       type: DataTypes.DECIMAL(10, 2),
       allowNull: false,
+    },
+    stock: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      defaultValue : 0,
+      validate: {
+        min: 0, // Ensures stock cannot be negative
+      },
     },
     image_path: {
       type: DataTypes.STRING,
@@ -65,6 +77,7 @@ const Product = sequelize.define(
  */
 Product.prototype.addProduct = async function (productDetails) {
   try {
+    console.log("Adding product:", productDetails);
     await Product.create(productDetails);
   } catch (error) {
     console.error("Error adding product:", error);
@@ -82,12 +95,15 @@ Product.prototype.addProduct = async function (productDetails) {
  */
 Product.prototype.modifyProduct = async function (productId, updates) {
   try {
+    // Update the product with the given ID. updates is an object with the fields to update. it does not have to contain all fields.
+    console.log("Updating product:", productId, "with updates:", updates);
     const [updated] = await Product.update(updates, {
       where: { id: productId },
     });
     if(updated <= 0){
       console.log("Product was not updated. No changes made!");
     }
+    console.log("Product updated successfully!");
   } catch (error) {
     console.error("Error modifying product:", error);
     throw error;
@@ -103,6 +119,7 @@ Product.prototype.modifyProduct = async function (productId, updates) {
  */
 Product.prototype.deleteProduct = async function (productId) {
   try {
+    console.log("Deleting product:", productId);
     const deleted = await Product.destroy({ where: { id: productId } });
     if(deleted <= 0){
       throw new error("Product could not be deleted.");

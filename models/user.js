@@ -34,6 +34,9 @@ const User = sequelize.define(
             type: DataTypes.INTEGER,
             autoIncrement: true,
             primaryKey: true,
+            validate: {
+                min: 0, // Ensures id cannot be negative
+            },
         },
         email: {
             type: DataTypes.STRING,
@@ -75,6 +78,7 @@ const User = sequelize.define(
 //** instance methods for User model
 User.prototype.addUser = async function (userDetails) {
     try {
+        console.log("Adding user:", userDetails);
         await User.create(userDetails);
 
     } catch (error) {
@@ -85,6 +89,7 @@ User.prototype.addUser = async function (userDetails) {
 
 User.prototype.modifyUser = async function (userId, updates) {
     try {
+        console.log("Modifying user:", updates);
         const [updated] = await User.update(updates, { where: { id: userId } });
         if (updated <= 0) {
             throw new Error("User could not be updated.");
@@ -98,6 +103,7 @@ User.prototype.modifyUser = async function (userId, updates) {
 
 User.prototype.deleteUser = async function (userId) {
     try {
+        console.log("Deleting user:", userId);
         const deleted = await User.destroy({ where: { id: userId } });
         if(deleted <= 0){
             throw new Error("User could not be deleted.");

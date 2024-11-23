@@ -8,6 +8,7 @@
  * @requires dotenv
  * @requires ../controllers/emailController
  * @requires ../middleware/verifyCartAccessToken
+ * @requires models
  * @exports router - The checkout operations router exported to server.js.
  */
 
@@ -21,6 +22,9 @@ require("dotenv").config();
 
 const { send } = require("../controllers/emailController.js");
 const verifyCartAccessToken = require("../middleware/verifyCartAccessToken.js");
+
+// import product model
+const { Product } = require("../models");
 
 // Initialize router
 const router = express.Router();
@@ -66,7 +70,12 @@ const generateCartAccessToken = (cartData) => {
 
 router.route("/")
   .get(verifyCartAccessToken, (req, res) => {
-    const cartData = req.cartData || [];
+    let cartData = req.cartData || [];
+    //* filter out any items in the cart that have a quantity of 0
+    cartData = cartData.filter(item => item.quantity > 0);
+    //generate a new cart access token with updated cart data
+    const accessToken = generateCartAccessToken(cartData);
+    res.cookie("cartAccessToken", accessToken, { httpOnly: true });
 
     if (cartData.length === 0) {
       return res.redirect("/cart"); // Redirect if cart is empty
@@ -83,21 +92,24 @@ router.route("/")
     const checkoutData = req.body.data;
     const paymentData = req.body.paymentInfo;
 
-    if (cartData.length === 0) {
-      return res.status(400).json({ message: "Cart is empty!" });
-    }
+    // checkout process
+    try {
+      // Check if cart is empty
+      if (cartData.length === 0) {
+        return res.status(400).json({ message: "Cart is empty!" });
+      }
 
-    // Calculate total price for checkout; sum is accumulated by multiplying quantity and price of each item and updating the sum
-    const totalPrice = cartData.reduce(
-      (sum, item) => sum + item.quantity * parseFloat(item.price), 0
-    );
+      // Calculate total price for checkout; sum is accumulated by multiplying quantity and price of each item and updating the sum
+      const totalPrice = cartData.reduce(
+        (sum, item) => sum + item.quantity * parseFloat(item.price), 0
+      );
 
-    // Prepare email data
-    const emailData = {
-      sender: process.env.EMAIL_USER,
-      to: [checkoutData.email],
-      subject: 'Worstbuy Checkout Successful!',
-      htmlContent: `
+      // Prepare email data
+      const emailData = {
+        sender: process.env.EMAIL_USER,
+        to: [checkoutData.email],
+        subject: 'Worstbuy Checkout Successful!',
+        htmlContent: `
         <strong>Your checkout was successful!</strong><br>
         Total price: $${totalPrice.toFixed(2)}<br>
         Order details:<br>
@@ -115,16 +127,29 @@ router.route("/")
         Payment method: ${paymentData.method}<br>
         Total Price: $${totalPrice.toFixed(2)}<br>
       `,
-    };
+      };
 
-    // Send the email and handle checkout
-    try {
-      await send(emailData); // Send the email using the email controller
-      console.log("Email sent successfully");
+      // Update stock of products in database after checkout. If a checkout item has insufficient stock, remove the item's overstock from the cart
+      const checkStockResult = await verifyCartItemsStock(cartData);
+      if (!checkStockResult.success) {
+        const updatedCartData = checkStockResult.cartData; // Update cart data with removed quantity/items that have insufficient stock
+        //generate a new cart access token with updated cart data
+        const accessToken = generateCartAccessToken(updatedCartData);
+        res.cookie("cartAccessToken", accessToken, { httpOnly: true });
+        return res.status(400).json({ message: checkStockResult.message });
+      }
+
+      // Log the successful result of the stock check
+      console.log(checkStockResult.message);
+
 
       // Clear the cart after successful checkout
       const accessToken = generateCartAccessToken([]); // Generate a new cart access token with empty cart data
       res.cookie("cartAccessToken", accessToken, { httpOnly: true });
+
+      // Send the email using the email controller
+      await send(emailData);
+      console.log("Email sent successfully");
 
       res.status(200).json({
         message: "Checkout successful!",
@@ -135,10 +160,82 @@ router.route("/")
       });
 
     } catch (error) {
-      console.error("Error sending email: ", error);
-      res.status(500).json({ message: "Error during checkout." });
+      console.error("ERROR DURING CHECKOUT: ", error);
+      return res.status(500).json({ message: "Error during checkout. " });
     }
   });
 
+
+
+//* utility function for verifying that the stock of each product in the cart is sufficient for checkout
+
+async function verifyCartItemsStock(cartData) {
+  try {
+    // Get the product IDs from the cart data to retrieve their respective products from the database
+    // get the quantity of each product in the cart to compare with the stock in the database
+    const productIds = cartData.map(item => item.productId);
+    //console.log("productIds:", productIds);  // Check the array here
+    const quantities = cartData.map(item => item.quantity);
+    //console.log("quantities:", quantities);  // Check the array here
+    const products = await Product.findAll({ where: { id: productIds } }); //* Get all products from db that are in the cart
+    //console.log("products:", products);  // Check the array here
+
+    // check if all product IDs and quantities were retrieved successfully
+    if (productIds.length != quantities.length) {
+      return { message: "Necessary product IDs or quantities of each item from cart failed to be retrieved completely! Checkout ABORTED", success: false };
+    }
+    // check if all products in cart were found in the database
+    if (products.length !== productIds.length) { // Check if all products were found in the database
+      return { message: "One or more products in cart not found in database! Checkout ABORTED", success: false };
+    }
+
+    //* verify if the stock of each product in the cart is sufficient for the quantity to purchase
+    for (let i = 0; i < products.length; i++) {
+      const product = products[i];
+      // check if the stock of this item is less than the quantity to purchase
+      if (product.stock < quantities[i]) {
+        console.error(`Insufficient stock for product ${product.name}. Stock: ${product.stock}, Quantity: ${quantities[i]}`);
+        //calculate difference between stock and quantity (to remove amount from cart)
+        const amountNotAvailableToBuy = quantities[i] - product.stock;
+        console.log(`Amount not available to buy: ${amountNotAvailableToBuy}`);
+        
+        // find the cart item in cartData that corresponds to the product to remove the unavailable amount from the cart
+        const cartItem = cartData.find(item => parseInt(item.productId) === product.id); //* parseInt to ensure intended comparison
+
+        console.log(`Removing ${amountNotAvailableToBuy} from cart for product ID ${product.id}`);
+        cartItem.quantity -= amountNotAvailableToBuy; // Remove the unavailable amount from the cart item
+        console.log(`New quantity for product ID ${product.id}: ${cartItem.quantity}`);
+
+
+        // remove the item from the cart if the quantity is now 0
+        if (cartItem.quantity === 0) {
+          console.log(`Removing product ID ${product.id} from cart because quantity is now 0`);
+          cartData = cartData.filter(item => item.productId !== product.id);
+        }
+
+        // return the object that contains the message, result flag, and the updated cart data
+
+        const message = "Stock is now insufficient for one or more products to purchase! Removing unavailable amount from cart!";
+        return { message: message, success: false, cartData: cartData };
+      }
+    }
+    //* loop through all products used in checkout in db and update their stocks to account for the quantity purchased
+    for (let i = 0; i < products.length; i++) {
+      const product = products[i]; // Get the product
+      const updatedStock = product.stock - quantities[i]; // Calculate the updated stock
+
+      console.log(`Updating stock for product ID ${product.id}. Current stock: ${product.stock}, Quantity to remove: ${quantities[i]}`);
+      // Update the stock of the product in the database
+      await Product.prototype.modifyProduct(product.id, { stock: updatedStock });
+
+      const message = "All products in cart have sufficient stock for purchase! Checkout Process can continue!";
+      return { message: message , success: true };
+
+    }
+  } catch (error) {
+    console.error("Error updating stock:", error);
+    throw error;
+  }
+}
 // Export the router
 module.exports = router;

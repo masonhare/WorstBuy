@@ -9,8 +9,10 @@
 database_README.txt
 github_README.txt
 
-
 # Ignore log files
 *.log
+
+# Ignore this file
+.gitignore.txt
 
 

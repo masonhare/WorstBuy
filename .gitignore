@@ -6,8 +6,8 @@
 .env
 
 # ignore tutorials
-database README.txt
-github repo README.txt
+database_README.txt
+github_README.txt
 
 
 # Ignore log files

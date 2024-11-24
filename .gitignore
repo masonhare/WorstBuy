@@ -13,6 +13,6 @@ github_README.txt
 *.log
 
 # Ignore this file
-.gitignore.txt
+.gitignore
 
 

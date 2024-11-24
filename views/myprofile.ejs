@@ -11,12 +11,12 @@
   <%- include('partials/header') %> <!-- Include the header partial -->
 
   <main>
-    <div id="profile-section">
+    <div id="profile-header">
       <h2>User Profile</h2>
       <p>Email: <%= email %></p> <!-- Display user's email here -->
     </div>
     
-    <div id="admin-access">
+    <div id="profile-data">
 
       <% if (isAdmin) { %> 
 
@@ -29,6 +29,11 @@
 
         
       <% } %>
+
+      <br/>
+      <!-- Delete account button -->
+      <button id="delete-account-button">Delete Account</button>
+
     </div>
     
   </main>
@@ -39,6 +44,7 @@
 
   <script src="/javascript/myprofile.js"></script>
   <script src="/javascript/auth/accessTokenRestart.js"></script>
+  <script src="/javascript/buttons/deleteAccount-button.js"></script>
 
 
 </body>

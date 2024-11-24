@@ -310,8 +310,69 @@ router.route("/register_request")
     }
   });
 
+  /**
+ * POST /auth/logout
+ * @function post
+ * @description POST request; Full Route: (/auth/logout). Logs out the user by clearing access and refresh cookies.
+ * @param {Request} req - Express Request object.
+ * @param {Response} res - Express Response object.
+ * @returns {Response} JSON object confirming the logout status or error message.
+ */
+router.route("/logout").post((req, res) => {
+  try {
+    // Clear cookies
+    res.clearCookie("userAccessToken", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+    });
+    res.clearCookie("userRefreshToken", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+    });
+    console.log("Logged out and cookies cleared! (/logout:POST) "); // Log to terminal
+    return res.status(200).json({ message: "Logged out and cookies cleared!" });
+  } catch (error) {
+    console.error("Error clearing cookies (/logout:POST):", error);
+    return res
+      .status(400)
+      .json({ message: "Error clearing cookies. Check status of cookies" });
+  }
+});
+
+
+// delete account. check if user is logged in, then delete account
+router.route("/delete_account").delete(verifyLogin, async (req, res) => {
+
+  const loggedIn = req.isLoggedIn;
+  if (!loggedIn) {
+    console.log("Auth Access Token Expired or logged out entirely. Cannot delete account. Page should be refreshed. (/delete_account:DELETE)");
+    return res.status(400).json({ message: "Auth Access Token Expired or logged out entirely. Cannot delete account. Page should be refreshed." });
+  }
+
+  try {
+    // get the user id from database using email from access token
+    const user = await User.findOne({ where: { email: req.userData.email } });
+    if (!user) {
+      console.log("User not found in database. Cannot delete account. (/delete_account:DELETE)");
+      return res.status(400).json({ message: "User not found in database. Cannot delete account." });
+    }
+
+    // Delete the user 
+    User.prototype.deleteUser(user.id);
+    console.log("Account deleted successfully. (/delete_account:DELETE)");
+    return res.status(200).json({ message: "Account deleted successfully." });
+
+  }
+  catch (error) {
+    console.error("Error deleting account (/delete_account:DELETE):", error);
+    return res.status(400).json({ message: "Error deleting account" });
+  }
+});
+
+
 
 //TODO: Allow user to change password
+
 
 
 module.exports = router;

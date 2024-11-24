@@ -12,9 +12,8 @@ const jwt = require("jsonwebtoken");
  * Middleware to verify the cart access token from cookies.
  * @function verifyCartAccessToken
  * @description This function checks the presence of a `cartAccessToken` in the request cookies, 
- * verifies it using the secret key stored in `process.env.CART_ACCESS_TOKEN_SECRET`, 
- * and attaches the cart data to the request object if the token is valid. 
- * If the token is invalid or expired, it sets the `cart` property to an empty array and logs an error.
+ * if the token is valid, it attaches the cart data to `req.cartData` to be used.
+ * If the token is missing or invalid, it sets `req.cartData` to an empty array and generates a new empty cart access token.
  * @param {object} req - The request object representing the HTTP request.
  * @param {object} res - The response object representing the HTTP response.
  * @param {function} next - The callback function to pass control to the next middleware or route handler.

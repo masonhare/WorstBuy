@@ -80,33 +80,6 @@ router.route("/").get(verifyLogin, verifyCartAccessToken, async (req, res) => {
   }
 });
 
-/**
- * POST /myprofile/logout
- * @function post
- * @description POST request; Full Route: (/myprofile/logout). Logs out the user by clearing access and refresh cookies.
- * @param {Request} req - Express Request object.
- * @param {Response} res - Express Response object.
- * @returns {Response} JSON object confirming the logout status or error message.
- */
-router.route("/logout").post((req, res) => {
-  try {
-    // Clear cookies
-    res.clearCookie("userAccessToken", {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-    });
-    res.clearCookie("userRefreshToken", {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-    });
-    console.log("Logged out and cookies cleared! (/logout:POST) "); // Log to terminal
-    return res.status(200).json({ message: "Logged out and cookies cleared!" });
-  } catch (error) {
-    console.error("Error clearing cookies (/logout:POST):", error);
-    return res
-      .status(400)
-      .json({ message: "Error clearing cookies. Check status of cookies" });
-  }
-});
+
 
 module.exports = router; // Export the router object

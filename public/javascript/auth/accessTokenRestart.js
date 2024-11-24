@@ -2,6 +2,7 @@
  * @module accessTokenRestart
  * @description Client-side JavaScript for checking the auth access and refresh tokens, refreshing access token if needed, 
  * and logging access and refresh token status.
+ * On page load, this script attempts to refresh the auth access token and logs the token status.
  */
 
 document.addEventListener("DOMContentLoaded", () => {

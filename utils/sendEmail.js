@@ -1,5 +1,5 @@
 /**
- * @module emailController
+ * @module sendEmail
  * @description This module handles sending emails using Nodemailer.
  * It exports the `send` function which sends transactional emails via SMTP.
  * @requires nodemailer

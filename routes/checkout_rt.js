@@ -20,7 +20,7 @@ const jwt = require("jsonwebtoken");
 const cookieParser = require("cookie-parser");
 require("dotenv").config();
 
-const { send } = require("../controllers/emailController.js");
+const { send } = require("../utils/sendEmail.js");
 const verifyCartAccessToken = require("../middleware/verifyCartAccessToken.js");
 
 // import product model

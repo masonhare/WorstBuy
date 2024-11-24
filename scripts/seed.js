@@ -1,6 +1,6 @@
 /**
  * @module seed
- * @description This module is used to seed the database with default data.
+ * @description This module is used to seed the database with default data if no data is found.
  * @requires User
  * @requires Product
  * @exports seed - A function to seed the database with default data.
@@ -13,7 +13,7 @@ const { User, Product } = require('../models');
 
 async function seed() {
     try {
-        // Seed the database with default data
+        // Seed the database with default data if no data is found
         await seedUsers();
         await seedProducts();
     } catch (error) {

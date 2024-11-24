@@ -54,7 +54,7 @@ async function verifyDatabase() {
     // Check sequelize connection to database
     await checkConnectionToDB(); // from sequelizeConfig.js
     await syncModels(); // from sequelizeConfig.js
-    await seed(); // from seed.js
+    await seed(); //* from seed.js (fill empty tables with default data)
 
 
 

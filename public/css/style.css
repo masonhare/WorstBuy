@@ -154,12 +154,31 @@ main, .content {
 
 /* Media queries for mobile screens (adjusting button sizes and positioning for smaller screens) */
 @media (max-width: 600px) {
-  #signin-button,
+  #signin-button {
+    padding: 8px 12px; /* Reduce padding for smaller screens */
+    font-size: 0.7em; /* Decrease font size for better fit */
+    right: 20px; /* Align buttons closer to the edge for smaller screens */
+  }
+
   #myprofile-button {
     padding: 8px 12px; /* Reduce padding for smaller screens */
-    font-size: 0.8em; /* Decrease font size for better fit */
-    right: 0px; /* Align buttons closer to the edge for smaller screens */
+    font-size: 0.7em; /* Decrease font size for better fit */
+    right: 60px; /* Align buttons closer to the edge for smaller screens */
   }
+
+  #signout-button {
+    padding: 8px 12px; /* Reduce padding for smaller screens */
+    font-size: 0.7em; /* Decrease font size for better fit */
+    right: 10px; /* Align buttons closer to the edge for smaller screens */
+  }
+
+  #cart-button {
+    padding: 8px 12px;
+    font-size: 0.7em;
+    right: 110px; /* Adjust position for smaller screens */
+
+  }
+
   #home-button {
     width: 30px; /* Adjust button size */
     height: 40px;
@@ -168,12 +187,7 @@ main, .content {
     
   }
 
-  #cart-button {
-    padding: 8px 12px;
-    font-size: 0.8em;
-    right: 90px; /* Adjust position for smaller screens */
 
-  }
 
   #searchbar {
     width: 90%; /* Ensure the search bar fits the mobile screen width */

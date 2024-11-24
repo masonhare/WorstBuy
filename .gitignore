@@ -8,6 +8,14 @@
 # Ignore node_modules directory
 node_modules/
 
+# ignore tutorials
+"database README.txt"
+"github repo README.txt"
+
+
 # Ignore log files
 *.log
- 
+
+# Ignore this file
+.gitignore
+

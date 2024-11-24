@@ -6,12 +6,10 @@ bigbutt40
 mysql -u root -p
 bigbutt40
 
-//commands to access and display db
+//commands to display tables in worstbuy_db
 
 USE worstbuy_db;
 
 SELECT * FROM users;
 SELECT * FROM products;
 
-how to run schema: 
-mysql> source schema.sql; (be in the schema's directory)

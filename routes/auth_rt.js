@@ -436,7 +436,7 @@ router.route("/reset_password").post(verifyLogin, async (req, res) => {
       htmlContent: `
         <h2>Reset Your Password</h2>
         <p>
-        Click the link below to reset your password.
+        Click the link below to reset your password.<br>
         It expires in five minutes.
         </p>
 

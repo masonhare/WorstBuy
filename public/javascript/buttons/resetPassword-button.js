@@ -5,6 +5,7 @@ document.addEventListener("DOMContentLoaded", () => {
     resetPasswordButton.addEventListener("click", async () => {
         // Disable the button to prevent spamming
         resetPasswordButton.disabled = true;
+        const originalButtonText = resetPasswordButton.textContent; // Store the original button text
         resetPasswordButton.textContent = "Please wait..."; // Change button text to indicate processing
 
         try {
@@ -35,7 +36,7 @@ document.addEventListener("DOMContentLoaded", () => {
         } finally {
             // Re-enable the button after request completes or fails
             resetPasswordButton.disabled = false;
-            resetPasswordButton.textContent = "Reset Password"; // Reset button text
+            resetPasswordButton.textContent = originalButtonText; // Reset button text
         }
     });
 });

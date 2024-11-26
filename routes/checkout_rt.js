@@ -6,7 +6,7 @@
  * @requires jsonwebtoken
  * @requires cookie-parser
  * @requires dotenv
- * @requires ../controllers/emailController
+ * @requires ../utils/sendEmail
  * @requires ../middleware/verifyCartAccessToken
  * @requires models
  * @exports router - The checkout operations router exported to server.js.
@@ -71,8 +71,7 @@ const generateCartAccessToken = (cartData) => {
 router.route("/")
   .get(verifyCartAccessToken, (req, res) => {
     let cartData = req.cartData || [];
-    //* filter out any items in the cart that have a quantity of 0
-    cartData = cartData.filter(item => item.quantity > 0);
+
     //generate a new cart access token with updated cart data
     const accessToken = generateCartAccessToken(cartData);
     res.cookie("cartAccessToken", accessToken, { httpOnly: true });
@@ -210,7 +209,7 @@ async function verifyCartItemsStock(cartData) {
         // remove the item from the cart if the quantity is now 0
         if (cartItem.quantity === 0) {
           console.log(`Removing product ID ${product.id} from cart because quantity is now 0`);
-          cartData = cartData.filter(item => item.productId !== product.id);
+          cartData = cartData.filter(item => parseInt(item.productId) != product.id); //* parseInt to ensure intended comparison
         }
 
         // return the object that contains the message, result flag, and the updated cart data

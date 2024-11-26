@@ -72,8 +72,7 @@ function calculateTimeRemaining(timeInSecondsLeft) {
  */
 router.route("/").get(verifyLogin, verifyCartAccessToken, (req, res) => {
   let cartData = req.cartData || [];
-  //* filter out cart items with quantity 0
-  cartData = cartData.filter((item) => item.quantity > 0);
+
   // generate new token with updated cart data
   const accessToken = generateCartAccessToken(cartData);
   res.cookie("cartAccessToken", accessToken, { httpOnly: true });
@@ -81,12 +80,14 @@ router.route("/").get(verifyLogin, verifyCartAccessToken, (req, res) => {
   const totalItems = cartData.reduce((sum, item) => sum + item.quantity, 0);
   const totalPrice = cartData.reduce((sum, item) => sum + item.quantity * parseFloat(item.price), 0);
   const loggedIn = req.isLoggedIn;
+  const email = req.userData ? req.userData.email : "email undefined";
 
   res.render("cart", {
     cartData,
     totalItems,
     totalPrice,
     loggedIn,
+    email,
     siteName: "Worst Buy",
   });
 });
@@ -237,7 +238,7 @@ router.route("/remove").delete(verifyCartAccessToken, (req, res) => {
   let cartData = req.cartData || [];
 
   try {
-    cartData = cartData.filter((item) => item.productId !== productId); //remove item from cartData array
+    cartData = cartData.filter((item) => item.productId != productId); //remove item from cartData array
     const accessToken = generateCartAccessToken(cartData);
     res.cookie("cartAccessToken", accessToken, { httpOnly: true });
     res.status(200).json({ message: "Item removed from cart successfully", cartData });

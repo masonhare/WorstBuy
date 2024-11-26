@@ -43,10 +43,13 @@ router.route("/").get(verifyLogin, verifyCartAccessToken, (req, res) => {
   const cartData = req.cartData; // Get the 'req.cart' from middleware
   const totalItems = cartData.reduce((sum, item) => sum + item.quantity, 0); // Calculate total items in cart
 
+  const email = req.userData ? req.userData.email : "email undefined";
+
   res.render("root", {
     title: "Home",
     siteName: "Worst Buy", // (header.ejs)
     loggedIn, // (header.ejs)
+    email, // (header.ejs)
     totalItems, // (header.ejs)
   });
 });

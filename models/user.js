@@ -19,11 +19,11 @@ const { sequelize } = require("../config/sequelizeConfig");
  * @property {string} email - The user's email.
  * @property {string} password - The user's password.
  * @property {boolean} is_admin - The user's admin status.
- * @property {string} admin_code - The admin code for the user.
+ * @property {string} reset_password_code - The user's reset password code.
+ * @property {Date} reset_link_expires - The expiration date of the reset link.
  * @property {function} addUser - Adds a new user to the database.
  * @property {function} modifyUser - Modifies an existing user in the database.
  * @property {function} deleteUser - Deletes a user from the database.
- * @property {function} validatePassword - Validates the user's password.
  * @property {function} beforeSave - Hashes the user's password before saving.
  */
 
@@ -51,8 +51,12 @@ const User = sequelize.define(
             type: DataTypes.BOOLEAN,
             defaultValue: false,
         },
-        admin_code: {
+        reset_password_code: {
             type: DataTypes.STRING,
+            allowNull: true,
+        },
+        reset_link_expires: {
+            type: DataTypes.DATE,
             allowNull: true,
         },
     },
@@ -76,6 +80,7 @@ const User = sequelize.define(
 );
 
 //** instance methods for User model
+
 User.prototype.addUser = async function (userDetails) {
     try {
         console.log("Adding user:", userDetails);
@@ -90,6 +95,12 @@ User.prototype.addUser = async function (userDetails) {
 User.prototype.modifyUser = async function (userId, updates) {
     try {
         console.log("Modifying user:", updates);
+
+        //** User.update() does not trigger instance hooks!!!! manually encrypt password if edited!!! */
+        //* Check if password is being updated and hash it if necessary
+        if (updates.password) {
+            updates.password = await bcrypt.hash(updates.password, 10);
+        }
         const [updated] = await User.update(updates, { where: { id: userId } });
         if (updated <= 0) {
             throw new Error("User could not be updated.");
@@ -105,7 +116,7 @@ User.prototype.deleteUser = async function (userId) {
     try {
         console.log("Deleting user:", userId);
         const deleted = await User.destroy({ where: { id: userId } });
-        if(deleted <= 0){
+        if (deleted <= 0) {
             throw new Error("User could not be deleted.");
         }
     } catch (error) {

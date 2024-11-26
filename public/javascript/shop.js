@@ -141,14 +141,14 @@ document.addEventListener("DOMContentLoaded", () => {
    * @param {Event} e - The click event.
    */
 
-  //we know no matter if user is admin or not this must exist, so no check needed
+  // querySelectorAll returns all elements that match the selector, so we get all add to cart forms
   const addToCartForms = document.querySelectorAll(".add-to-cart-form"); 
   // Loop through each add to cart form
   addToCartForms.forEach((form) => { //multiple add to cart forms, so add event listener to each
     form.addEventListener("submit", async (e) => { //* event listener for a add to cart form
       e.preventDefault(); // Prevent form submission so it listens to this code instead of the form submission
 
-      const button = form.querySelector(".add-to-cart-button"); // Get the button that was clicked
+      const button = form.querySelector(".add-to-cart-button"); // return the add to cart button from the current form in the loop
       //* get the product details from the add to cart button's data attributes
       const productId = button.dataset.productId; // Get the product ID from the button
       const name = button.dataset.name; // Get the product name from the button

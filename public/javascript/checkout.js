@@ -61,9 +61,10 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("checkout-form").addEventListener("submit", async (e) => {
         e.preventDefault();
 
-        const formData = new FormData(e.target);
+        const formData = new FormData(e.target); // Get form data (e.target is the form element)
 
         const data = Object.fromEntries(formData.entries()); // Convert form data to object
+        // make paymentInfo object which will store payment details based on the selected method
         const paymentInfo = {
             method: data['payment-method'], // data['payment-method'] is the selected payment method because the name attribute of the select element is "payment-method"
             details: {}  // object to store payment details based on the selected method

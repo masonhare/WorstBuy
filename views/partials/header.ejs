@@ -6,18 +6,11 @@
         <button id="search-button">Search</button>
       </searchbar>
       <% if (loggedIn) { %>
-        <button id="myprofile-button"class= "myprofile-button">Profile</button>
-        <!-- hidden signin button -->
-        <button id="signin-button" class="hidden">Login or Register</button>
-        <!-- signout button -->
+        <button id="myprofile-button"class= "myprofile-button"><%= email %></button>
         <button id="signout-button" class="signout-button">Logout</button>
 
       <% } else { %>
         <button id="signin-button" class="signin-button">Login or Register</button>
-        <!-- Button to login or register -->
-        <button id="myprofile-button" class="hidden">Profile</button>
-        <!-- hidden signout button -->
-        <button id="signout-button" class="hidden">Logout</button>
 
       <% } %>
       <button id="home-button" class="home-button"></button>

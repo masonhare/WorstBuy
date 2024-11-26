@@ -1,0 +1,50 @@
+<!-- This is the view for the root page. It contains the home page content. -->
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <title>
+        <%= title %>
+    </title>
+</head>
+
+<body>
+
+    <%- include('partials/header') %> <!-- Include the header partial -->
+
+        <main>
+
+            <div id="profile-header">
+                <h1>Account Manager</h1>
+            </div>
+
+            <div id="profile-data">
+                <h2>Account Settings</h2>
+
+
+                <h3>Reset password</h3>
+                <button id="reset-password-button">Change Password</button>
+
+                <h3>Delete your account.</h3>
+                <button id="delete-account-button">Delete Account</button>
+            </div>
+        </main>
+
+        <footer>
+            <p>© 2024 Worst Buy</p>
+        </footer>
+
+
+
+        <script src="/javascript/auth/accessTokenRestart.js"></script>
+        <script src="/javascript/buttons/deleteAccount-button.js"></script>
+        <script src="/javascript/buttons/resetPassword-button.js"></script>
+
+
+</body>
+
+</html>

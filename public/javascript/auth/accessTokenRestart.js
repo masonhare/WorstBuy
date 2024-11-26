@@ -18,7 +18,7 @@ document.addEventListener("DOMContentLoaded", () => {
    */
   async function refreshAccessToken() {
     try {
-      const response = await fetch("auth/restart_token", {
+      const response = await fetch("/auth/restart_token", {
         method: "PUT",
         credentials: "include", // Include cookies for authentication
       });
@@ -34,7 +34,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         try {
           // Fetch the user object stored in the new access token
-          const userObjResponse = await fetch("auth/restart_token", {
+          const userObjResponse = await fetch("/auth/restart_token", {
             method: "GET",
             credentials: "include",
           });
@@ -68,7 +68,7 @@ document.addEventListener("DOMContentLoaded", () => {
    */
   async function logTokenStatus() {
     try {
-      const response = await fetch("auth/token_status", {
+      const response = await fetch("/auth/token_status", {
         method: "GET",
         credentials: "include", // Include cookies for authentication
       });

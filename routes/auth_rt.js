@@ -8,9 +8,13 @@
  * @requires cookie-parser
  * @requires bcrypt
  * @requires dotenv
+ * @requires bcrypt
+ * @requires sequelize
  * @requires ../middleware/verifyLogin
  * @requires ../middleware/verifyCartAccessToken
+ * @requires ../middleware/verifyResetPasswordToken
  * @requires ../models
+ * @requires ../utils/sendEmail
  * @exports router - The authentication router exported to server.js.
  */
 
@@ -21,12 +25,17 @@ const jwt = require("jsonwebtoken");
 const cookieParser = require("cookie-parser");
 const bcrypt = require("bcrypt");
 require("dotenv").config();
+const crypto = require("crypto");
 
 const verifyLogin = require("../middleware/verifyLogin");
 const verifyCartAccessToken = require("../middleware/verifyCartAccessToken");
+const verifyResetPasswordToken = require("../middleware/verifyResetPasswordToken");
 
 //* import models
 const { User } = require("../models");
+
+//* import sendEmail (for password reset)
+const { send } = require("../utils/sendEmail");
 
 
 // initialize the router
@@ -100,6 +109,7 @@ router.route("/")
     }
 
     const loggedIn = req.isLoggedIn;
+    const email = req.userData ? req.userData.email : "email undefined";
     const cartData = req.cartData || [];
     const totalItems = cartData.reduce((sum, item) => sum + item.quantity, 0);
 
@@ -107,6 +117,7 @@ router.route("/")
       title: "Login/Register",
       siteName: "Worst Buy",
       loggedIn,
+      email, // (header.ejs)
       totalItems,
     });
   });
@@ -239,7 +250,7 @@ router.route("/login_request")
         return res.status(201).json({ message: "Account not registered" });
       }
 
-      const correctPassword = await bcrypt.compare(password, user.password); 
+      const correctPassword = await bcrypt.compare(password, user.password);
       if (!correctPassword) {
         return res.status(202).json({ message: "Wrong password" });
       }
@@ -296,7 +307,7 @@ router.route("/register_request")
         email: email,
         password: password, // Will be hashed in the User model before saving
         is_admin: false,
-        admin_code:  null,
+        admin_code: null,
       };
 
       // Use the addUser method from the User model to add the user
@@ -310,14 +321,14 @@ router.route("/register_request")
     }
   });
 
-  /**
- * POST /auth/logout
- * @function post
- * @description POST request; Full Route: (/auth/logout). Logs out the user by clearing access and refresh cookies.
- * @param {Request} req - Express Request object.
- * @param {Response} res - Express Response object.
- * @returns {Response} JSON object confirming the logout status or error message.
- */
+/**
+* POST /auth/logout
+* @function post
+* @description POST request; Full Route: (/auth/logout). Logs out the user by clearing access and refresh cookies.
+* @param {Request} req - Express Request object.
+* @param {Response} res - Express Response object.
+* @returns {Response} JSON object confirming the logout status or error message.
+*/
 router.route("/logout").post((req, res) => {
   try {
     // Clear cookies
@@ -338,6 +349,8 @@ router.route("/logout").post((req, res) => {
       .json({ message: "Error clearing cookies. Check status of cookies" });
   }
 });
+
+
 
 
 // delete account. check if user is logged in, then delete account
@@ -371,7 +384,155 @@ router.route("/delete_account").delete(verifyLogin, async (req, res) => {
 
 
 
-//TODO: Allow user to change password
+//* reset password
+
+//* POST request to initiate password reset (reset password button) (POST /auth/reset_password)
+router.route("/reset_password").post(verifyLogin, async (req, res) => {
+  const loggedIn = req.isLoggedIn;
+  if (!loggedIn) {
+    console.log("Auth Access Token Expired or logged out entirely. Cannot change password. Page should be refreshed. (/reset_password:POST)");
+    return res.status(400).json({ message: "Auth Access Token Expired or logged out entirely. Cannot change password. Page should be refreshed." });
+  }
+  const email = req.userData.email;
+  if (!email) {
+    return res.status(400).json({ message: "Email not found in access token. Cannot change password." });
+  }
+
+  try {
+    // Find user by email
+    const user = await User.findOne({ where: { email } });
+    if (!user) {
+      return res.status(404).json({ message: "User not found In database! Cannot change password!" });
+    }
+
+    // Generate a reset token and expiry
+    const resetToken = crypto.randomBytes(32).toString("hex"); // 32 random hex characters
+    const expiryTime = new Date();
+    expiryTime.setMinutes(expiryTime.getMinutes() + 5); // 5 minutes from now
+
+
+
+    // get user id
+    const userId = user.id;
+
+    // Update user with token and expiry
+    User.prototype.modifyUser(userId, { reset_password_code: resetToken, reset_link_expires: expiryTime });
+
+    // Generate reset link (this should be sent via email)
+    const frontendUrl = req.headers.origin;
+    if (!frontendUrl) {
+      return res.status(400).json({ message: "Frontend URL not found in request headers. Cannot change password." });
+    }
+
+    const resetLink = `${frontendUrl}/auth/reset_password?token=${encodeURIComponent(resetToken)}`;
+
+    console.log(`Reset Link: ${resetLink}`); // Replace with email logic in production
+
+    // Prepare email data to send to the account email
+    const emailData = {
+      sender: process.env.EMAIL_USER,
+      to: [email],
+      subject: 'Reset Your Password',
+      htmlContent: `
+        <h2>Reset Your Password</h2>
+        <p>
+        Click the link below to reset your password.
+        It expires in five minutes.
+        </p>
+
+        <a href="${resetLink}"> Click Here </a>
+        `,
+    };
+
+    // Send the email
+    await send(emailData);
+
+    res.status(200).json({ message: "Password reset initiated. Check your account's email for the link." });
+  } catch (error) {
+    console.error("Error initiating password reset: ", error);
+    res.status(500).json({ message: "Error initiating password reset." });
+  }
+})
+  //* actual password reset (GET /auth/reset_password) and (PUT /auth/reset_password) 
+  // render the reset password page
+  .get(verifyResetPasswordToken, async (req, res) => {
+
+    const resetTokenValid = req.resetTokenValid; // use for the ejs rendering
+
+    try {
+
+      //render the reset password page
+      res.render("resetPassword", {
+        title: "Reset Password",
+        resetTokenValid
+      });
+
+    } catch (error) {
+      console.error("Error: ", error);
+      res.status(500).json({ message: "An error occurred with rendering the reset password page." });
+    }
+  })
+  // put request to update the password of the account if the reset token is valid
+  .put(verifyResetPasswordToken, async (req, res) => {
+
+    try {
+      const resetTokenValid = req.resetTokenValid; // used to check if the reset token is valid
+
+      if (!resetTokenValid) {
+        console.log("Invalid reset token. Cannot update password. (/reset_password:PUT)");
+        return res.status(400).json({ message: "Invalid reset token. Cannot update password." });
+      }
+
+      //* this user object is the one we are changing the password for. It is used in this route only if the reset token is valid
+      const user = req.user; // get the user model object from the verifyResetPasswordToken middleware
+
+      const { currentPassword, newPassword, confirmPassword } = req.body; // get the current password, new password, and confirm password from the request body
+
+      // check if the current password is correct
+
+      //bcrypt.compare: first parameter is the password from the request body, second parameter is the encrypted password from the database
+
+      const correctPassword = await bcrypt.compare(currentPassword, user.password);
+      if (!correctPassword) {
+        console.log("Current password is incorrect. Cannot update password. (/reset_password:PUT)");
+        return res.status(400).json({ message: "Current password is incorrect. Cannot update password." });
+      }
+
+      // check if the new password and confirm password match
+      if (newPassword != confirmPassword) {
+        console.log("New password and confirm password do not match. Cannot update password. (/reset_password:PUT)");
+        return res.status(400).json({ message: "New password and confirm password do not match. Cannot update password." });
+      }
+
+      //check if the new password is the same as the current password
+      const samePassword = await bcrypt.compare(newPassword, user.password);
+      if (samePassword) {
+        console.log("New password is the same as the current password. Cannot update password. (/reset_password:PUT)");
+        return res.status(400).json({ message: "New password is the same as the current password. Not updating password." });
+      }
+
+
+      // Update user's password and clear reset token
+      User.prototype.modifyUser(user.id, { password: newPassword, reset_password_code: null, reset_link_expires: null });
+
+      res.status(200).json({ message: "Password updated successfully." });
+    } catch (error) {
+      console.error("Error completing password reset: ", error);
+      res.status(500).json({ message: "An error occurred." });
+    }
+  });
+
+//route to display success page after password reset
+router.route("/reset_password_success").get((req, res) => {
+  // Send the static HTML file directly
+  //"../public/html/resetPasswordSuccess.html"
+  res.sendFile(path.join(__dirname, "..", "public", "html", "resetPasswordSuccess.html"));
+  
+});
+
+
+
+
 
 
 

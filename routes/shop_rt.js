@@ -51,6 +51,9 @@ router.route("/").get(verifyLogin, verifyCartAccessToken, async (req, res) => {
   const cartData = req.cartData || [];
   const totalItems = cartData.reduce((sum, item) => sum + item.quantity, 0); // Calculate total items in cart
 
+  // Get the user's email address
+  const email = req.userData ? req.userData.email : "email undefined";
+
   // isAdmin determines whether the ejs renders the admin data on the profile page or not
   let isAdmin;
 
@@ -90,7 +93,8 @@ router.route("/").get(verifyLogin, verifyCartAccessToken, async (req, res) => {
       products: filteredProducts,
       searchTerm,
       isAdmin,
-      loggedIn,
+      loggedIn, // (header.ejs)
+      email, // (header.ejs)
       totalItems,
       error: null,
     });
@@ -193,10 +197,10 @@ router.route("/edit_product").put(upload.single("productImage"), async (req, res
     }
     else {
       console.log('existingProduct.id: ', existingProduct.id, 'product_id: ', productID);
-      if(existingProduct.id === productID){
+      if (existingProduct.id === productID) {
         console.log("The existing product in database is the one we are editing. Proceeding with update.");
       }
-      else{
+      else {
         console.error("Product ID already exists and it's not the one we are editing. Not updating product. (/edit_product:PUT)");
         return res.status(400).json({ message: "Product ID already exists and it's not the one we are editing. Not updating product." });
       }

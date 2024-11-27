@@ -18,11 +18,11 @@ const jwt = require("jsonwebtoken");
 const cookieParser = require("cookie-parser");
 require("dotenv").config(); // Load environment variables
 
-const verifyCartAccessToken = require("../middleware/verifyCartAccessToken");
-const verifyLogin = require("../middleware/verifyLogin");
+const verifyCartAccessToken = require("../../middleware/verifyCartAccessToken");
+const verifyLogin = require("../../middleware/verifyLogin");
 
 // Import the Product model
-const { Product } = require("../models");
+const { Product } = require("../../models");
 
 const router = express.Router();
 
@@ -82,7 +82,7 @@ router.route("/").get(verifyLogin, verifyCartAccessToken, (req, res) => {
   const loggedIn = req.isLoggedIn;
   const email = req.userData ? req.userData.email : "email undefined";
 
-  res.render("cart", {
+  res.render("shopping/cart", {
     cartData,
     totalItems,
     totalPrice,
@@ -159,18 +159,21 @@ router.route("/add").post(verifyCartAccessToken, async (req, res) => {
     const product = await Product.findOne({ where: { id: productId } });
     const stock = product.stock;
 
+    // Check if item already exists in cart
     if (existingItem) {
       const updatedQuantity = existingItem.quantity + quantity; //calculate sum of item quantity in cart and new quantity to add
       console.log("Stock: ", stock , " UpdatedQuantity: ", updatedQuantity);
       // Check if updated quantity exceeds stock
       if (updatedQuantity > stock) {
-        return res.status(400).json({ message: "Quantity in cart exceeds stock" });
+        return res.status(400).json({ message: "Can't add to cart: The quantity of this item in the cart would exceed the stock!" });
       }
       existingItem.quantity = updatedQuantity; //just update quantity field of existing item in cart array
-    } else {
+    } 
+    // If item does not exist in cart
+    else {
       // Check if quantity exceeds stock
       if (quantity > stock) {
-        return res.status(400).json({ message: "Quantity in cart exceeds stock" });
+        return res.status(400).json({ message: "Can't add to cart: The quantity of this item in the cart would exceed the stock!" });
       }
       cartData.push({ productId, name, quantity, price: floatPrice, stock, image_path }); //add new item object in cart array
     }
@@ -206,7 +209,7 @@ router.route("/update").put(verifyCartAccessToken, async (req, res) => {
 
     console.log("Quantity: ", quantity, " Stock: ", stock);
     if (quantity > stock) {
-      return res.status(400).json({ message: "Quantity to update exceeds stock" });
+      return res.status(400).json({ message: "Quantity to update to exceeds stock" });
     }
 
 

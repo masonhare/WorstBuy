@@ -15,11 +15,11 @@ const express = require("express");
 const cookieParser = require("cookie-parser");
 require("dotenv").config();
 
-const verifyCartAccessToken = require("../middleware/verifyCartAccessToken.js"); // Imported custom middleware
-const verifyLogin = require("../middleware/verifyLogin.js"); // Imported custom middleware
+const verifyCartAccessToken = require("../../middleware/verifyCartAccessToken.js"); // Imported custom middleware
+const verifyLogin = require("../../middleware/verifyLogin.js"); // Imported custom middleware
 
 //* import models
-const { User } = require("../models");
+const { User } = require("../../models/index.js");
 
 // initialize router
 const router = express.Router();
@@ -62,7 +62,7 @@ router.route("/").get(verifyLogin, verifyCartAccessToken, async (req, res) => {
       const cartData = req.cartData; // Get the 'req.cart' from middleware
       const totalItems = cartData.reduce((sum, item) => sum + item.quantity, 0); // Calculate total items in cart
 
-      res.render("myprofile", {
+      res.render("account/myprofile", {
         title: "User Profile",
         email: user.email, // Pass the email from DB to the EJS template
         isAdmin: user.is_admin, // Pass the is_admin from DB  to the EJS template
@@ -106,7 +106,7 @@ router.route("/account_manager").get(verifyLogin, verifyCartAccessToken, async (
        const cartData = req.cartData; // Get the 'req.cart' from middleware
        const totalItems = cartData.reduce((sum, item) => sum + item.quantity, 0); // Calculate total items in cart
 
-      res.render("accountManager", {
+      res.render("account/accountManager", {
         title: "Account Manager",
         email: user.email, // Pass the email from DB to the EJS template
         loggedIn: loggedIn, //  (header.ejs)

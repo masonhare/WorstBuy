@@ -11,8 +11,9 @@
 - **Product browsing**: Search for and view available products.
 - **User authentication**: Register and login to your own account.
 - **Shopping cart**: Add and remove items from the cart.
-- **Make purchases**: Checkout what's in your cart and receive order confirmation by email
-- **Admin Access**: The admin account can edit items in the shop
+- **Make purchases**: Checkout what's in your cart and receive order confirmation by email.
+- **Admin Access**: The admin account can edit items in the shop and users on the database.
+- **Manage your Account**: Be able to change your account password and delete it.
 - **Database integration**: MySQL is used to save user accounts and shop items.
 
 ---

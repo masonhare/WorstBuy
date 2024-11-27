@@ -14,11 +14,11 @@
  * @requires ./config/dbconfig.js
  * @requires ./config/sslConfig.js
  * @requires ./routes/root_rt      - (/)
- * @requires ./routes/auth_rt      - (/auth/*)
- * @requires ./routes/shop_rt      - (/shop/*)
- * @requires ./routes/cart_rt      - (/cart/*)
- * @requires ./routes/checkout_rt  - (/checkout/*)
- * @requires ./routes/myprofile_rt - (/myprofile/*)
+ * @requires ./routes/account/auth_rt      - (/auth/*)
+ * @requires ./routes/account/myprofile_rt - (/myprofile/*)
+ * @requires ./routes/shopping/shop_rt      - (/shop/*)
+ * @requires ./routes/shopping/cart_rt      - (/cart/*)
+ * @requires ./routes/shopping/checkout_rt  - (/checkout/*)
  */
 
 // Core modules
@@ -42,7 +42,7 @@ app.use(helmet());
 app.use(express.static(path.join(__dirname, "public")));
 
 // Set up EJS as the view engine
-app.set("views", path.join(__dirname, "views"));
+app.set("views", path.join(__dirname, "views")); // Set the views directory
 app.set("view engine", "ejs");
 
 // Custom utilities
@@ -56,11 +56,11 @@ const getSSL = require("./config/sslConfig.js");
 
 // Routers
 const rootRouter = require("./routes/root_rt");
-const authRouter = require("./routes/auth_rt");
-const shopRouter = require("./routes/shop_rt");
-const cartRouter = require("./routes/cart_rt");
-const checkoutRouter = require("./routes/checkout_rt");
-const myprofileRouter = require("./routes/myprofile_rt");
+const authRouter = require("./routes/account/auth_rt");
+const myprofileRouter = require("./routes/account/myprofile_rt");
+const shopRouter = require("./routes/shopping/shop_rt");
+const cartRouter = require("./routes/shopping/cart_rt");
+const checkoutRouter = require("./routes/shopping/checkout_rt");
 
 // Use routers in the app
 app.use("/", rootRouter);

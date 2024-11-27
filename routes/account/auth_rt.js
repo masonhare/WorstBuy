@@ -27,15 +27,15 @@ const bcrypt = require("bcrypt");
 require("dotenv").config();
 const crypto = require("crypto");
 
-const verifyLogin = require("../middleware/verifyLogin");
-const verifyCartAccessToken = require("../middleware/verifyCartAccessToken");
-const verifyResetPasswordToken = require("../middleware/verifyResetPasswordToken");
+const verifyLogin = require("../../middleware/verifyLogin");
+const verifyCartAccessToken = require("../../middleware/verifyCartAccessToken");
+const verifyResetPasswordToken = require("../../middleware/verifyResetPasswordToken");
 
 //* import models
-const { User } = require("../models");
+const { User } = require("../../models");
 
 //* import sendEmail (for password reset)
-const { send } = require("../utils/sendEmail");
+const { send } = require("../../utils/sendEmail");
 
 
 // initialize the router
@@ -113,7 +113,7 @@ router.route("/")
     const cartData = req.cartData || [];
     const totalItems = cartData.reduce((sum, item) => sum + item.quantity, 0);
 
-    res.render("auth", {
+    res.render("account/auth", {
       title: "Login/Register",
       siteName: "Worst Buy",
       loggedIn,
@@ -462,7 +462,7 @@ router.route("/reset_password").post(verifyLogin, async (req, res) => {
     try {
 
       //render the reset password page
-      res.render("resetPassword", {
+      res.render("account/resetPassword", {
         title: "Reset Password",
         resetTokenValid
       });
@@ -525,8 +525,8 @@ router.route("/reset_password").post(verifyLogin, async (req, res) => {
 //route to display success page after password reset
 router.route("/reset_password_success").get((req, res) => {
   // Send the static HTML file directly
-  //"../public/html/resetPasswordSuccess.html"
-  res.sendFile(path.join(__dirname, "..", "public", "html", "resetPasswordSuccess.html"));
+  //"../../public/html/resetPasswordSuccess.html"
+  res.sendFile(path.join(__dirname, "..", "..", "public", "html", "resetPasswordSuccess.html"));
   
 });
 

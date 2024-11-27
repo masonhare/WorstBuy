@@ -16,14 +16,14 @@
 const express = require("express");
 const path = require("path");
 const cookieParser = require("cookie-parser");
-const upload = require("../middleware/multer.js"); // Multer config for file upload
+const upload = require("../../middleware/multer.js"); // Multer config for file upload
 require("dotenv").config();
 
-const verifyCartAccessToken = require("../middleware/verifyCartAccessToken.js");
-const verifyLogin = require("../middleware/verifyLogin.js");
+const verifyCartAccessToken = require("../../middleware/verifyCartAccessToken.js");
+const verifyLogin = require("../../middleware/verifyLogin.js");
 
 //* Import models
-const { User, Product } = require("../models");
+const { User, Product } = require("../../models/index.js");
 const e = require("express");
 
 // initialize router
@@ -87,7 +87,7 @@ router.route("/").get(verifyLogin, verifyCartAccessToken, async (req, res) => {
     }
 
     // Render shop page with relevant data
-    res.render("shop", {
+    res.render("shopping/shop", {
       title: "Shop",
       siteName: "Worst Buy",
       products: filteredProducts,
@@ -100,7 +100,7 @@ router.route("/").get(verifyLogin, verifyCartAccessToken, async (req, res) => {
     });
   } catch (error) {
     console.error("Error fetching products:", error);
-    res.render("shop", {
+    res.render("shopping/shop", {
       title: "Shop",
       siteName: "Worst Buy",
       products: [],
@@ -146,7 +146,7 @@ router.route("/add_product").post(upload.single("productImage"), async (req, res
     }
 
     console.log("Unparsed image path:", image_path);
-    const relativeImagePath = "/" + path.relative(path.join(__dirname, "../public"), image_path).replace(/\\/g, "/");
+    const relativeImagePath = "/" + path.relative(path.join(__dirname, "../../public"), image_path).replace(/\\/g, "/");
     console.log("Relative image path:", relativeImagePath);
 
     // Add product using ORM method
@@ -214,7 +214,7 @@ router.route("/edit_product").put(upload.single("productImage"), async (req, res
 
     // if req.file is defined, use the new image path, otherwise use the existing image path
     const image_path = req.file ? req.file.path : product.image_path;
-    const relativeImagePath = path.relative(path.join(__dirname, "../public"), image_path).replace(/\\/g, "/");
+    const relativeImagePath = path.relative(path.join(__dirname, "../../public"), image_path).replace(/\\/g, "/");
 
     // Update product using ORM method
     await Product.prototype.modifyProduct(product_id, {

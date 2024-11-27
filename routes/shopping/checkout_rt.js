@@ -20,11 +20,11 @@ const jwt = require("jsonwebtoken");
 const cookieParser = require("cookie-parser");
 require("dotenv").config();
 
-const { send } = require("../utils/sendEmail.js");
-const verifyCartAccessToken = require("../middleware/verifyCartAccessToken.js");
+const { send } = require("../../utils/sendEmail.js");
+const verifyCartAccessToken = require("../../middleware/verifyCartAccessToken.js");
 
 // import product model
-const { Product } = require("../models");
+const { Product } = require("../../models/index.js");
 
 // Initialize router
 const router = express.Router();
@@ -80,7 +80,7 @@ router.route("/")
       return res.redirect("/cart"); // Redirect if cart is empty
     }
 
-    res.render("checkout", {
+    res.render("shopping/checkout", {
       cartData,
       siteName: "Worst Buy",
     });
@@ -171,14 +171,13 @@ router.route("/")
 async function verifyCartItemsStock(cartData) {
   try {
     // Get the product IDs from the cart data to retrieve their respective products from the database
-    // get the quantity of each product in the cart to compare with the stock in the database
     const productIds = cartData.map(item => item.productId);
-    //console.log("productIds:", productIds);  // Check the array here
+    // get the quantity of each product in the cart to compare with the stock in the database
     const quantities = cartData.map(item => item.quantity);
-    //console.log("quantities:", quantities);  // Check the array here
-    const products = await Product.findAll({ where: { id: productIds } }); //* Get all products from db that are in the cart
-    //console.log("products:", products);  // Check the array here
+     //* Get all products from db that are in the cart
+    const products = await Product.findAll({ where: { id: productIds } });
 
+    //*these two checks ensure that the products and quantities are parallel arrays and that all products in the cart are found in the database
     // check if all product IDs and quantities were retrieved successfully
     if (productIds.length != quantities.length) {
       return { message: "Necessary product IDs or quantities of each item from cart failed to be retrieved completely! Checkout ABORTED", success: false };
@@ -189,6 +188,7 @@ async function verifyCartItemsStock(cartData) {
     }
 
     //* verify if the stock of each product in the cart is sufficient for the quantity to purchase
+    //* this is where we use the parallel arrays of products in db and quantities in cart
     for (let i = 0; i < products.length; i++) {
       const product = products[i];
       // check if the stock of this item is less than the quantity to purchase
@@ -197,7 +197,7 @@ async function verifyCartItemsStock(cartData) {
         //calculate difference between stock and quantity (to remove amount from cart)
         const amountNotAvailableToBuy = quantities[i] - product.stock;
         console.log(`Amount not available to buy: ${amountNotAvailableToBuy}`);
-        
+
         // find the cart item in cartData that corresponds to the product to remove the unavailable amount from the cart
         const cartItem = cartData.find(item => parseInt(item.productId) === product.id); //* parseInt to ensure intended comparison
 
@@ -227,10 +227,12 @@ async function verifyCartItemsStock(cartData) {
       // Update the stock of the product in the database
       await Product.prototype.modifyProduct(product.id, { stock: updatedStock });
 
-      const message = "All products in cart have sufficient stock for purchase! Checkout Process can continue!";
-      return { message: message , success: true };
-
     }
+    
+    // Return the object that contains the message and result flag
+    const message = "All products in cart have sufficient stock for purchase! Checkout Process can continue!";
+    return { message: message, success: true };
+
   } catch (error) {
     console.error("Error updating stock:", error);
     throw error;

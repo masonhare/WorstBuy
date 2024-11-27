@@ -1,3 +1,4 @@
+// code for resetPassword.ejs
 document.addEventListener("DOMContentLoaded", () => {
 
     // Get the form element with the class "reset-password" and add an event listener to it

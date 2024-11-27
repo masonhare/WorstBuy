@@ -1,0 +1,5 @@
+Folders in public/javascript are organized by what broad role on the website they serve.
+For example, auth.js, myprofile.js, and accessTokenRefresh.js contribute to the account functionality so
+they are placed in public/javascript/account. Also, they serve as frontend code for
+the .ejs in views/account and send/fetch http requests to the routers
+in the routers/account folder.

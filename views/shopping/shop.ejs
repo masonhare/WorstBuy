@@ -12,7 +12,7 @@
 
 <body>
 
-  <%- include('partials/header') %> <!-- Include the header partial -->
+  <%- include('../partials/header.ejs') %> <!-- Include the header partial -->
 
     <main>
       <!-- Display Error if any -->
@@ -45,8 +45,7 @@
                         <p>Stock: <%= product.stock %>
                         </p>
                         <form class="add-to-cart-form">
-                          <label for="quantity-<%= product.id %>">Set the quantity you want of this item in your
-                            cart:</label>
+                          <label for="quantity-<%= product.id %>">Set the quantity you want to add:</label>
                           <input type="number" class="quantity-input" value="1" id="quantity-<%= product.id %>" step="1"
                             min="1">
                           <button type="submit" class="add-to-cart-button" data-name="<%= product.name %>"
@@ -137,8 +136,8 @@
     </footer>
 </body>
 
-<script src="/javascript/shop.js"></script>
-<script src="/javascript/auth/accessTokenRestart.js"></script>
+<script src="/javascript/shopping/shop.js"></script>
+<script src="/javascript/account/accessTokenRestart.js"></script>
 
 
 

@@ -9,7 +9,7 @@
   <title><%= title %></title>
 </head>
 <body>
-    <%- include('partials/header') %> <!-- Include the header partial -->
+    <%- include('../partials/header.ejs') %> <!-- Include the header partial -->
     <!-- set sign in button to hidden because already on auth page-->
 
     <main>
@@ -42,8 +42,8 @@
 
 
     </main>
-    <script src="/javascript/auth/auth.js"></script>
-    <script src="/javascript/auth/accessTokenRestart.js"></script> <!-- Script to verify token and update profile/login button to be updated when the user is logged in or not-->
+    <script src="/javascript/account/auth.js"></script>
+    <script src="/javascript/account/accessTokenRestart.js"></script> <!-- Script to verify token and update profile/login button to be updated when the user is logged in or not-->
 
 </body>
 </html>

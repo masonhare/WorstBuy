@@ -8,7 +8,7 @@
 </head>
 <body>
 
-  <%- include('partials/header') %> <!-- Include the header partial -->
+  <%- include('../partials/header.ejs') %> <!-- Include the header partial -->
 
   <main>
     <div id="profile-header">
@@ -20,8 +20,10 @@
 
       <% if (isAdmin) { %> 
 
-
+        <!--admin UI-->
         <h2>Congratulations, you are an admin!</h2>
+
+        <!--
         
       <% } else { %>
         <!--client UI-->
@@ -44,8 +46,8 @@
     <p>© 2024 Worst Buy</p>
   </footer>
 
-  <script src="/javascript/myprofile.js"></script>
-  <script src="/javascript/auth/accessTokenRestart.js"></script>
+  <script src="/javascript/account/myprofile.js"></script>
+  <script src="/javascript/account/accessTokenRestart.js"></script>
 
 
 </body>

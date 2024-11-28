@@ -116,9 +116,9 @@ router.route("/")
     res.render("account/auth", {
       title: "Login/Register",
       siteName: "Worst Buy",
-      loggedIn,
+      loggedIn, // (header.ejs)
       email, // (header.ejs)
-      totalItems,
+      totalItems, // (header.ejs)
     });
   });
 
@@ -353,7 +353,8 @@ router.route("/logout").post((req, res) => {
 
 
 
-// delete account. check if user is logged in, then delete account
+// delete account. check if user is logged in, then delete account 
+//* (used for delete account button only)
 router.route("/delete_account").delete(verifyLogin, async (req, res) => {
 
   const loggedIn = req.isLoggedIn;
@@ -366,10 +367,9 @@ router.route("/delete_account").delete(verifyLogin, async (req, res) => {
     // get the user id from database using email from access token
     const user = await User.findOne({ where: { email: req.userData.email } });
     if (!user) {
-      console.log("User not found in database. Cannot delete account. (/delete_account:DELETE)");
-      return res.status(400).json({ message: "User not found in database. Cannot delete account." });
+      console.error("User currently logged in does not exist in the database anymore. (/delete_account:DELETE)");
+      return res.status(403).json({ message: "User currently logged in does not exist in the database anymore." });
     }
-
     // Delete the user 
     User.prototype.deleteUser(user.id);
     console.log("Account deleted successfully. (/delete_account:DELETE)");
@@ -381,8 +381,6 @@ router.route("/delete_account").delete(verifyLogin, async (req, res) => {
     return res.status(400).json({ message: "Error deleting account" });
   }
 });
-
-
 
 //* reset password
 
@@ -402,7 +400,8 @@ router.route("/reset_password").post(verifyLogin, async (req, res) => {
     // Find user by email
     const user = await User.findOne({ where: { email } });
     if (!user) {
-      return res.status(404).json({ message: "User not found In database! Cannot change password!" });
+      console.error("User currently logged in does not exist in the database anymore. (/reset_password:POST)");
+      return res.status(403).json({ message: "User currently logged in does not exist in the database anymore." });
     }
 
     // Generate a reset token and expiry

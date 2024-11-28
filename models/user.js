@@ -84,7 +84,7 @@ const User = sequelize.define(
 User.prototype.addUser = async function (userDetails) {
     try {
         console.log("Adding user:", userDetails);
-        await User.create(userDetails);
+        await User.create(userDetails); //* create is a save method, so it will trigger beforeSave hook to hash password
 
     } catch (error) {
         console.error("Error adding user:", error);

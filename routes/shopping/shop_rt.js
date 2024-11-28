@@ -50,10 +50,13 @@ router.route("/").get(verifyLogin, verifyCartAccessToken, async (req, res) => {
   const loggedIn = req.isLoggedIn;
   const cartData = req.cartData || [];
   const totalItems = cartData.reduce((sum, item) => sum + item.quantity, 0); // Calculate total items in cart
+  let email;
 
   // Get the user's email address
-  const email = req.userData ? req.userData.email : "email undefined";
-
+  if(loggedIn){
+    email = req.userData.email;
+  }
+  
   // isAdmin determines whether the ejs renders the admin data on the profile page or not
   let isAdmin;
 
@@ -95,7 +98,7 @@ router.route("/").get(verifyLogin, verifyCartAccessToken, async (req, res) => {
       isAdmin,
       loggedIn, // (header.ejs)
       email, // (header.ejs)
-      totalItems,
+      totalItems, // (header.ejs)
       error: null,
     });
   } catch (error) {
@@ -114,7 +117,7 @@ router.route("/").get(verifyLogin, verifyCartAccessToken, async (req, res) => {
 });
 
 /**
- * POST /shop/add_product
+ * POST /shop/admin/add_product
  * @function post
  * @description POST request; Full Route: (/shop/add_product). Adds a new product to the database.
  * @param {function} upload.single - Multer middleware to upload a single file.
@@ -124,7 +127,7 @@ router.route("/").get(verifyLogin, verifyCartAccessToken, async (req, res) => {
  * @throws {Error} Image upload failed, please try again.
  * @throws {Error} Error adding product.
  */
-router.route("/add_product").post(upload.single("productImage"), async (req, res) => {
+router.route("/admin/add_product").post(upload.single("productImage"), async (req, res) => {
   const { product_id, name, price, stock, description } = req.body;
   const image_path = req.file ? req.file.path : null;
 
@@ -168,7 +171,7 @@ router.route("/add_product").post(upload.single("productImage"), async (req, res
 });
 
 /**
- * PUT /shop/edit_product
+ * PUT /shop/admin/edit_product
  * @function put
  * @description PUT request; Full Route: (/shop/edit_product). Edits an existing product in the database.
  * @param {function} upload.single - Multer middleware to upload a single file.
@@ -178,34 +181,25 @@ router.route("/add_product").post(upload.single("productImage"), async (req, res
  * @throws {Error} Product to update not found in database.
  * @throws {Error} Product could not update.
  */
-router.route("/edit_product").put(upload.single("productImage"), async (req, res) => {
+router.route("/admin/edit_product").put(upload.single("productImage"), async (req, res) => {
   const { product_id, new_id, name, price, stock, description } = req.body; //dont include image_path here, multer will handle it
 
   //** CRUCIAL */
   const productID = parseInt(product_id); //convert to integer for comparison
 
   try {
-    //check if product with the new ID exists already
+    //check if a product with the new ID exists already
     const existingProduct = await Product.findOne({
       where: { id: new_id },
       raw: true,
     });
 
-    // If no product exists with the new ID (proceed with update)
-    if (!existingProduct) {
-      console.log("No conflicts with new ID in database. Proceeding with update.");
-    }
-    else {
-      console.log('existingProduct.id: ', existingProduct.id, 'product_id: ', productID);
-      if (existingProduct.id === productID) {
-        console.log("The existing product in database is the one we are editing. Proceeding with update.");
-      }
-      else {
-        console.error("Product ID already exists and it's not the one we are editing. Not updating product. (/edit_product:PUT)");
-        return res.status(400).json({ message: "Product ID already exists and it's not the one we are editing. Not updating product." });
-      }
-    }
 
+     // check if id to update to already is used by another product other than the one we are editing
+    if (existingProduct && existingProduct.id != productID) {
+      console.error("Product ID already exists. Not updating product. (/edit_product:PUT)");
+      return res.status(400).json({ message: "Product ID already exists. Not updating product." });
+    }
 
 
     // get the product we want the current image path from
@@ -235,7 +229,7 @@ router.route("/edit_product").put(upload.single("productImage"), async (req, res
 });
 
 /**
- * DELETE /shop/delete_product
+ * DELETE /shop/admin/delete_product
  * @function delete
  * @description DELETE request; Full Route: (/shop/delete_product). Deletes an existing product from the database.
  * @param {Request} req - Express Request object.
@@ -244,7 +238,7 @@ router.route("/edit_product").put(upload.single("productImage"), async (req, res
  * @throws {Error} Product to delete does not exist in DB.
  * @throws {Error} Error deleting product.
  */
-router.route("/delete_product").delete(async (req, res) => {
+router.route("/admin/delete_product").delete(async (req, res) => {
   const { product_id } = req.body;
 
   try {

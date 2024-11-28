@@ -157,6 +157,10 @@ router.route("/add").post(verifyCartAccessToken, async (req, res) => {
 
     // find the corresponding product in the database to get its stock
     const product = await Product.findOne({ where: { id: productId } });
+    if (!product) {
+      console.error("Product to add to cart does not exist in database anymore! (productId: ", productId, ")");
+      return res.status(400).json({ message: "Product does not exist in database anymore!" });
+    }
     const stock = product.stock;
 
     // Check if item already exists in cart
@@ -204,6 +208,10 @@ router.route("/update").put(verifyCartAccessToken, async (req, res) => {
   try {
     // find the corresponding product in the database to get its stock
     const product = await Product.findOne({ where: { id: productId } });
+    if (!product) {
+      console.error("Product in cart to update quantity for does not exist in database anymore! (productId: ", productId, ")");
+      return res.status(400).json({ message: "Product in cart does not exist in database anymore!" });
+    }
     const stock = product.stock;
 
 

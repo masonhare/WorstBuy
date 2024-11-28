@@ -34,7 +34,7 @@ document.addEventListener("DOMContentLoaded", () => {
       formData.append("stock", newProductStock);
       formData.append("productImage", newProductImage); // Add the image file
 
-      const response = await fetch("/shop/add_product", {
+      const response = await fetch("/shop/admin/add_product", {
         method: "POST",
         body: formData, // Send FormData directly
       });
@@ -71,6 +71,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const productStock = form.querySelector(".edit-product-stock-input").value;
         const productImage = form.querySelector("input[type='file']").files[0]; // Get new image if uploaded
 
+        // Create FormData object for multipart/form-data request that multer can parse
         const formData = new FormData();
         formData.append("product_id", productId); // ID you're updating
         formData.append("new_id", newProductId); // New ID to set
@@ -80,7 +81,7 @@ document.addEventListener("DOMContentLoaded", () => {
         formData.append("stock", productStock);
         formData.append("productImage", productImage); // Include new image if available to be used by multer
 
-        const response = await fetch("/shop/edit_product", {
+        const response = await fetch("/shop/admin/edit_product", {
           method: "PUT",
           body: formData, // Send FormData directly
         });
@@ -112,7 +113,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const productId = form.querySelector(".delete-product-button").value;
 
-        const response = await fetch("/shop/delete_product", {
+        const response = await fetch("/shop/admin/delete_product", {
           method: "DELETE",
           headers: {
             "Content-Type": "application/json",

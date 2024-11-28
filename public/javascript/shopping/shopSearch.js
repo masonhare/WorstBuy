@@ -5,8 +5,8 @@
  */
 document.addEventListener('DOMContentLoaded', () => {
 
-  const searchButton = document.getElementById('search-button'); // Link to products section
-  const search = document.getElementById('search-bar'); // Search input
+  const searchButton = document.getElementById('shop-search-button'); // Link to products section
+  const search = document.getElementById('shop-search-bar'); // Search input
 
   /**
    * Add a click event listener to the search button

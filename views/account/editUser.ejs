@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <title>Edit User</title>
+</head>
+
+<body>
+    <%- include('../partials/header.ejs') %> <!-- Include the header partial -->
+
+        <main>
+            <% if (!isAdmin) { %>
+                <h1>Access Denied</h1>
+                <p>Only Worst Buy administrators can view this page.</p>
+                <% } else if (!user) { %>
+                    <h1>User Not Found</h1>
+                    <p>The user ID specified in the URL was not found.</p>
+                    <a href="/myprofile/admin/view_users">Back to Users</a>
+
+                <% } else { %>
+                    <h1>Edit User</h1>
+                    <form class="edit-user-form">
+                        <!-- Hidden input to store the current ID -->
+                        <input type="hidden" id="id" class="id" name="id" value="<%= user.id %>" readonly />
+                        
+                        <label for="id">ID:</label>
+                        <input type="number" id="newId" class="newId" name="newId" value="<%= user.id %>" step="1" min="1" required />
+
+                        <label for="email">Email:</label>
+                        <input type="email" id="email" class="email" name="email" value="<%= user.email %>" required />
+
+                        <label for="password">Password:</label>
+                        <input type="password" id="password" class="password" name="password" placeholder="Enter new password (Required)"
+                            required />
+
+
+                        <label for="role">Role:</label>
+                        <select id="role" class="is_admin" name="is_admin">
+                            <option value="0">Client</option>
+                            <option value="1">Admin</option>
+                        </select>
+
+                        <button type="submit">Save Changes</button>
+
+                        <a href="/myprofile/admin/view_users" class="cancel-btn">Cancel</a>
+
+                    </form>
+                    <% } %>
+        </main>
+
+        <footer>
+            <p>© 2024 Worst Buy</p>
+        </footer>
+</body>
+<script src="/javascript/account/accessTokenRestart.js"></script>
+<script src="/javascript/account/editUser.js"></script>
+
+
+
+</html>

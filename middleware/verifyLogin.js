@@ -24,6 +24,7 @@ const verifyLogin = (req, res, next) => {
     
     // Check if the user is logged in by verifying the presence of the access token in cookies
     if (!req.cookies.userAccessToken) { // If there is no access token in the cookies
+      console.error("No access token found. (verifyLogin middleware)"); // Log a message indicating no access token was found
       req.isLoggedIn = false; // Mark the user as not logged in
       return next(); // Proceed to the next middleware or route handler
     }
@@ -31,6 +32,7 @@ const verifyLogin = (req, res, next) => {
     // Verify the access token using jsonwebtoken's verify function
     jwt.verify(req.cookies.userAccessToken, process.env.ACCESS_TOKEN_SECRET, (err, userData) => {
       if (err) {
+        console.error("Access token verification failed. (verifyLogin middleware)"); // Log a message indicating token verification failed
         req.isLoggedIn = false; // If token verification fails, mark the user as not logged in
       } else {
         req.isLoggedIn = true; // If the token is valid, mark the user as logged in

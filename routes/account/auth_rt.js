@@ -406,7 +406,7 @@ router.route("/reset_password").post(verifyLogin, async (req, res) => {
 
     // Generate a reset token and expiry
     const resetToken = crypto.randomBytes(32).toString("hex"); // 32 random hex characters
-    const expiryTime = new Date();
+    const expiryTime = new Date(); // current date and time
     expiryTime.setMinutes(expiryTime.getMinutes() + 5); // 5 minutes from now
 
 
@@ -425,7 +425,7 @@ router.route("/reset_password").post(verifyLogin, async (req, res) => {
 
     const resetLink = `${frontendUrl}/auth/reset_password?token=${encodeURIComponent(resetToken)}`;
 
-    console.log(`Reset Link: ${resetLink}`); // Replace with email logic in production
+    console.log(`Reset Link: ${resetLink}`); 
 
     // Prepare email data to send to the account email
     const emailData = {
@@ -452,8 +452,8 @@ router.route("/reset_password").post(verifyLogin, async (req, res) => {
     res.status(500).json({ message: "Error initiating password reset." });
   }
 })
-  //* actual password reset (GET /auth/reset_password) and (PUT /auth/reset_password) 
-  // render the reset password page
+  //* main password reset functionality (GET /auth/reset_password) and (PUT /auth/reset_password) 
+  // render the reset password page which is accessed by the reset link sent to the user's email
   .get(verifyResetPasswordToken, async (req, res) => {
 
     const resetTokenValid = req.resetTokenValid; // use for the ejs rendering

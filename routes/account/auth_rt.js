@@ -189,12 +189,13 @@ router.route("/restart_token")
     const loggedIn = req.isLoggedIn;
 
     try { // Try to verify the refresh token
-      const userData = jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET); // Verify the refresh token
 
-      if(!userData) {
+      if(!refreshToken) {
         console.log("Re-login required to refresh Auth access token. (/restart_token:POST)");
         return res.status(201).json({ message: "Re-login required to refresh Auth access token." });
       }
+
+      const userData = jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET); // Verify the refresh token
 
       if (loggedIn) { // verify the access token
         console.log("Auth Access token is still valid, no action taken. (/restart_token:PUT)");

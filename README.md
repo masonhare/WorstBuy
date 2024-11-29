@@ -45,7 +45,7 @@
 - run command: node server.js
  
  **IMPORTANT**: 
- - The on startup the server will check for an existing database named "worstbuy_db" on your machine. 
+ - On startup the server will check for an existing database named "worstbuy_db" on your machine. 
  
 - If the database does not exist, the server will create it and apply the Worst Buy schema.
 - Sequelize will sync the models to the database on server run, ensuring the correct tables and columns are present.

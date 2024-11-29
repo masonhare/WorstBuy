@@ -6,7 +6,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Your Cart</title>
-  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/assets/css/style.css" />
 </head>
 
 <body>
@@ -14,53 +14,64 @@
     <!-- Include the header partial -->
 
     <main>
+      <a href="/shop">Return to Shop</a>
+      <br />
       <h1>Your Cart</h1>
 
       <% if (cartData.length===0) { %>
         <p>Your cart is empty.</p>
         <% } else { %>
-          <ul>
-            <% cartData.forEach(item=> { %> <!--** loop through each item in the cart-->
-              <form class="product-form">
-                <%= item.name %>
-                  <br />
-                  <img src="<%= item.image_path %>" alt="<%= item.name %>" width="50" />
-                  <br />
-                  <!--** update product quantity in cart-->
-                  Quantity:
-                  <input type="number" id="quantity-<%= item.productId %>" value="<%= item.quantity %>" min="1"
-                    step="1" />
-                  <button type="submit" class="update-cart" data-product-id="<%= item.productId %>">
-                    Update
-                  </button>
+          <table>
+            <tbody <% cartData.forEach(item=> { %> <!--** loop through each item in the cart-->
+              <tr>
+                <td>
+                  <form class="product-form">
+                    <%= item.name %>
+                      <br />
+                      <img src="<%= item.image_path %>" alt="<%= item.name %>" width="50" />
+                      <br />
+                      <!--** update product quantity in cart-->
+                      Quantity:
+                      <input type="number" id="quantity-<%= item.productId %>" value="<%= item.quantity %>" min="1"
+                        step="1" />
+                      <button type="submit" class="update-cart" data-product-id="<%= item.productId %>">
+                        Update
+                      </button>
 
-                  <br />
-                  Price per item: $<%= parseFloat(item.price).toFixed(2) %>
-                    <br />
+                      <br />
+                      Price per item: $<%= parseFloat(item.price).toFixed(2) %>
+                        <br />
 
-                    <!--** remove all of specific product from cart-->
-                    <button type="submit" class="remove-from-cart" data-product-id="<%= item.productId %>">
-                      Remove All
-                    </button>
-                    <br /><br />
+                        <!--** remove all of specific product from cart-->
+                        <button type="submit" class="remove-from-cart" data-product-id="<%= item.productId %>">
+                          Remove All
+                        </button>
+                        <br /><br />
 
-              </form>
+                  </form>
+                </td>
+              </tr>
               <% }) %>
-          </ul>
+            </tbody>
+          </table>
+
+
+          <br>
+          <button type="button" class="clear-cart-button">Clear Cart</button>
+
+
           <p>Total $<%= totalPrice ? totalPrice.toFixed(2) : 0 %>
           </p>
 
           <!--** checkoutbutton-->
-          <button class="checkout-cart">Proceed to Checkout</button>
 
-          <button class="clear-cart">Clear Cart</button>
+          <a href="/checkout">Proceed to Checkout</a>
           <% } %>
 
-            <a href="/shop">Go to Shop</a>
     </main>
 
-    <script src="/javascript/shopping/cart.js"></script>
-    <script src="/javascript/account/accessTokenRestart.js"></script>
+    <script src="/assets/js/shopping/cart.js"></script>
+    <script src="/assets/js/shared/authTokenManager.js"></script>
 </body>
 
 </html>

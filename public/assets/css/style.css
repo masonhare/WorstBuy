@@ -1,0 +1,252 @@
+/* Hide elements with the 'hidden' class */
+.hidden {
+  display: none;
+}
+
+/* Show elements with the 'show' class */
+.show {
+  display: block;
+}
+
+/**************************************************************************************************/
+
+/** font styles */
+@font-face {
+  font-family: 'WorstBuyFont';
+  src: url('/assets/fonts/worstbuy/futura.ttf') format('truetype'); /* Adjust the path if necessary */
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'WorstBuyFont';
+  src: url('/assets/fonts/worstbuy/futura-extra-bold.ttf') format('truetype'); /* Adjust the path if necessary */
+  font-weight: bold;
+  font-style: normal;
+}
+
+
+/** Styles of all .ejs elements */
+
+
+/** Error messages */
+.error {
+  color: red;
+  font-size: 0.9em;
+}
+
+/** Product section styles */
+.product {
+  border: 3px solid #ddd;
+  margin: 10px;
+  padding: 10px;
+}
+
+/** table style */
+
+table { /* this gives the table a border */
+  border-collapse: collapse;
+  width: 100%;
+  margin-top: 20px;
+}
+
+th,
+td {
+  border: 1px solid #ddd;
+  padding: 8px;
+  text-align: left;
+}
+
+th {
+  background-color: #f4f4f4;
+}
+
+tr:nth-child(even) {
+  background-color: #f9f9f9;
+}
+
+tr:hover {
+  background-color: #f1f1f1;
+}
+
+
+
+/** Product list image size */
+
+#products-list img {
+  width: 100px;
+  height: 100px;
+}
+
+
+/** header-container */
+
+
+/** top-fluid-container */
+.top-fluid-container {
+  /* Header section that contains the title of the page and the login/register button */
+  background-color: #bc1212;
+  color: white;
+  position: fixed;
+  width: 100%;
+  top: 0; /* Ensure it's at the top of the viewport */
+  left: 0px; /* Ensure its left touches the left of the screen */
+  height:70px; /* Set a fixed height for the top header (ensure it ends x pixels below top) */
+  z-index: 1000; /* Make sure it stays on top */
+  border-bottom: 1px solid white; /* Adds a white border between top and bottom containers */
+
+
+}
+
+/* Home button that is a square with an image of a home logo */
+#home-button {
+  position: absolute;
+  /* image properties */
+  background-image: url('/assets/images/home_icon.png');
+  background-repeat: no-repeat;
+  /* image size */
+  background-size: 100%;
+  /* image position */
+  background-position: center;
+  
+
+  width: 70px;
+  height: 70px;
+
+  /*position the button */
+  left: 15px;
+  top: 0px;
+
+  padding: 0; /* Remove padding to prevent overflow */
+
+}
+
+/* Search bar within the header */
+#shop-search-bar {
+  position: absolute;
+  /* Keeps the search bar fixed in the header */
+  top: 15px;
+  left: 100px;
+
+  width: 400px; /* Change this value to adjust the width */
+  height: 35px; /* Change this value to adjust the height */
+
+
+}
+
+#shop-search-button {
+  background-color: #ffffff;
+  color: black;
+  height: 40px;
+  width: 50px;
+  position: absolute;
+  top: 15px;
+  left: 510px;
+  padding: 0; /* Remove padding to prevent text overflow */
+
+}
+
+#cart-button {
+  background-color: #ffffff;
+  color: black;
+  position: absolute;
+  top: 15px;
+  height: 40px;
+  width: 50px;
+  
+  right: 30px;
+  padding: 0; /* Remove padding to prevent text overflow */
+
+
+}
+
+/* Number of items in the cart which is relative to the cartbutton*/
+#cart-count { 
+  /* Circle that displays the number of items in the cart */
+  position: absolute;
+  /* Position the circle absolutely */
+  top: -5px;
+  
+  right: -10px;
+  
+  background-color: yellow;
+  /* Circle color */
+  color: black;
+  /* Circle text color */
+  border-radius: 50%;
+  /* Make it a circle */
+  width: 20px;
+  /* Circle width */
+  height: 20px;
+  /* Circle height */
+  display: flex;
+  /* Center the number */
+  justify-content: center;
+  /* Center the number horizontally */
+  align-items: center;
+  /* Center the number vertically */
+  font-weight: bold;
+  /* Make the number bold */
+}
+
+/** bottom-fluid-container */
+.bottom-fluid-container {
+  /* Header section that contains the navigation bar */
+  background-color: #bc1212;
+  color: white;
+  position: absolute;
+  width: 100%;
+  top: 70px; /* Pushes the bottom header below the top header, adjust as needed */
+  left: 0px; /* Ensure its left touches the left of the screen */
+  height: 40px; /* Set a fixed height for the bottom header */
+  z-index: 999; /* Slightly lower than .top-header to stay below it */
+
+}
+
+
+
+/* Login/Register Button and sign out button */
+#signin-button,
+#signout-button {
+  position: absolute;  
+
+  top: 5px;
+  right: 10px;  
+  height: 30px;
+  width: 60px;
+  
+  padding: 0; /* Remove padding to prevent text overflow */
+
+  overflow: hidden;    /* Hide any overflowed content if text is too long */
+
+  background-color: white;
+  color: black;
+}
+
+#myprofile-button { 
+  position: absolute;  
+
+  top: 5px;
+  right: 75px;
+  height: 30px;
+  width: 75px;
+  
+  overflow: hidden;    /* Hide any overflowed content if text is too long */
+
+  background-color: white;
+  color: black;
+
+
+}
+
+
+/** force main content to be below the header before scrolling */
+main {
+  margin-top: 130px; 
+}
+
+
+/* Media queries for mobile screens (adjusting button sizes and positioning for smaller screens) */
+@media (max-width: 600px) {
+
+}

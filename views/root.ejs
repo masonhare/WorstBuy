@@ -2,15 +2,19 @@
 
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="/css/style.css" />
-    <title><%= title %></title>
-  </head>
-  <body>
 
-    <%- include('partials/header') %> <!-- Include the header partial -->
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="/assets/css/style.css" />
+  <title>
+    <%= title %>
+  </title>
+</head>
+
+<body>
+
+  <%- include('partials/header') %> <!-- Include the header partial -->
 
     <main>
       <!-- Home Section -->
@@ -21,21 +25,21 @@
 
       <!-- Featured (on sale) Products Section -->
 
-      <!-- Contact Section -->
-      <section id="contact" class="show">
-        <h2>Contact Us</h2>
-        <p>
-          jasonclone@masonworstbuy.com
-        </p>
-      </section>
-    </main>
+
+
 
     <footer>
+      <!-- Contact Section -->
+       <h4>Contact Us</h4> 
+       <p>jasonclone@masonworstbuy.com</p>
+
       <p>© 2024 Worst Buy</p>
     </footer>
+  </main>
 
-    <script src="/javascript/root.js"></script>
-    <script src="/javascript/account/accessTokenRestart.js"></script>
+    <script src="/assets/js/root.js"></script>
+    <script src="/assets/js/shared/authTokenManager.js"></script>
 
-  </body>
+</body>
+
 </html>

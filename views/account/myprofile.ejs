@@ -1,58 +1,60 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="/css/style.css">
-  <title><%= title %></title>
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <title>
+    <%= title %>
+  </title>
 </head>
+
 <body>
 
   <%- include('../partials/header.ejs') %> <!-- Include the header partial -->
 
-  <main>
-    <div id="profile-header">
-      <h2>User Profile</h2>
-      <p>Email: <%= email %></p> <!-- Display user's email here -->
-    </div>
-    
-    <div id="profile-data">
+    <main>
+      <div id="profile-header">
+        <h2>User Profile</h2>
+        <p>Email: <%= email %>
+        </p> <!-- Display user's email here -->
+      </div>
 
-      <% if (isAdmin) { %> 
+      <div id="profile-data">
 
-        <!--admin UI-->
-        <h2>Congratulations, you are an admin!</h2>
+        <% if (isAdmin) { %>
 
-        <!--view users button-->
-        <button id="view-users-button">Manage Worst Buy Users</button>
-        <br/>
-        
-        
-      <% } else { %>
-        <!--client UI-->
-        <h2>Client Specific Profile Data Goes here</h2>
+          <!--admin UI-->
+          <h2>Congratulations, you are an admin!</h2>
 
-        
-      <% } %>
-
-      <br/>
-      <!-- account manager link-->
-      <a href="myprofile/account_manager">Account Manager</a>
+          <!--view users button-->
+          <a href="/myprofile/admin/view_users">Manage Worst Buy Users</a>
+          <br />
 
 
+          <% } else { %>
+            <!--client UI-->
+            <h2>Client Specific Profile Data Goes here</h2>
 
-    </div>
-    
-  </main>
 
-  <footer>
-    <p>© 2024 Worst Buy</p>
-  </footer>
+            <% } %>
 
-  <script src="/javascript/account/myprofile.js"></script>
-  <script src="/javascript/account/accessTokenRestart.js"></script>
-  <script src="/javascript/account/buttons/viewUsersButton.js"></script>
+              <br />
+              <!-- account manager link-->
+              <a href="myprofile/account_manager">Account Manager</a>
+
+      </div>
+
+      <footer>
+        <p>© 2024 Worst Buy</p>
+      </footer>
+    </main>
+
+    <script src="/assets/js/account/myprofile.js"></script>
+    <script src="/assets/js/shared/authTokenManager.js"></script>
 
 
 </body>
+
 </html>

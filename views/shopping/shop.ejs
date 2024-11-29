@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/assets/css/style.css">
   <title>
     <%= title %>
   </title>
@@ -38,10 +38,10 @@
                     <p>Description: <%= product.description %>
                     </p>
 
-                    <% if(product.stock === 0) { %> <!-- If out of stock -->
+                    <% if(product.stock===0) { %> <!-- If out of stock -->
                       <p style="color: red;">Out of Stock</p>
 
-                    <% } else { %> <!-- If in stock, display the add to cart form -->
+                      <% } else { %> <!-- If in stock, display the add to cart form -->
                         <p>Stock: <%= product.stock %>
                         </p>
                         <form class="add-to-cart-form">
@@ -108,19 +108,19 @@
             <h3>Add a New Product</h3>
             <form class="add-product-form" enctype="multipart/form-data">
               <label>New Product ID:</label>
-              <input type="number" class="new-product-id-input" name="id" step="1" min="1">
+              <input type="number" class="new-product-id-input" name="id" step="1" min="1" required>
               <br>
               <label>New Product Name:</label>
-              <input type="text" class="new-product-name-input" name="name">
+              <input type="text" class="new-product-name-input" name="name" required>
               <br>
               <label>New Product Price:</label>
-              <input type="number" class="new-product-price-input" name="price" step="0.01" min="0">
+              <input type="number" class="new-product-price-input" name="price" step="0.01" min="0" required>
               <br>
               <label>New Product Description:</label>
               <input type="text" class="new-product-description-input" name="description">
               <br>
               <label>Stock:</label>
-              <input type="number" class="new-product-stock-input" name="stock" step="1" min="0">
+              <input type="number" class="new-product-stock-input" name="stock" step="1" min="0" required>
               <br>
               <label>Upload Product Image:</label>
               <input type="file" class="new-product-image-input" name="productImage" accept="image/*">
@@ -129,15 +129,16 @@
             </form>
             <% } %>
               <% } %>
-    </main>
 
-    <footer>
-      <p>© 2024 Worst Buy</p>
-    </footer>
+
+                <footer>
+                  <p>© 2024 Worst Buy</p>
+                </footer>
+    </main>
 </body>
 
-<script src="/javascript/shopping/shop.js"></script>
-<script src="/javascript/account/accessTokenRestart.js"></script>
+<script src="/assets/js/shopping/shop.js"></script>
+<script src="/assets/js/shared/authTokenManager.js"></script>
 
 
 

@@ -53,10 +53,10 @@ router.route("/").get(verifyLogin, verifyCartAccessToken, async (req, res) => {
   let email;
 
   // Get the user's email address
-  if(loggedIn){
+  if (loggedIn) {
     email = req.userData.email;
   }
-  
+
   // isAdmin determines whether the ejs renders the admin data on the profile page or not
   let isAdmin;
 
@@ -142,15 +142,20 @@ router.route("/admin/add_product").post(upload.single("productImage"), async (re
       return res.status(400).json({ message: "Product ID already exists. Not adding product." });
     }
 
-    // Check if image was uploaded successfully
-    if (!image_path) {
-      console.error("Image upload failed, did not get image path (/add_product:POST)");
-      return res.status(400).json({ message: "Image upload failed, did not get image path" });
-    }
+    // the final parsed result of the image path which will be stored in the database
+    let relativeImagePath;
 
-    console.log("Unparsed image path:", image_path);
-    const relativeImagePath = "/" + path.relative(path.join(__dirname, "../../public"), image_path).replace(/\\/g, "/");
-    console.log("Relative image path:", relativeImagePath);
+    // Check if image was uploaded successfully. If not, use default image
+    if (!image_path) {
+      console.error("Did not get image path from upload button or user did not upload image! (/add_product:POST)");
+      relativeImagePath = "../../assets/uploads/default_image.png";
+    }
+    else {
+      console.log("Unparsed image path:", image_path);
+
+      relativeImagePath = path.relative(path.join(__dirname, "../../assets"), image_path).replace(/\\/g, "/");
+      console.log("Relative image path:", relativeImagePath);
+    }
 
     // Add product using ORM method
     await Product.prototype.addProduct({
@@ -164,6 +169,7 @@ router.route("/admin/add_product").post(upload.single("productImage"), async (re
 
     console.log("Product added successfully!");
     res.status(200).json({ message: "Product added successfully!" });
+
   } catch (error) {
     console.error("Error adding product:", error);
     res.status(500).json({ message: error.message + " (/add_product:POST)" });
@@ -195,7 +201,7 @@ router.route("/admin/edit_product").put(upload.single("productImage"), async (re
     });
 
 
-     // check if id to update to already is used by another product other than the one we are editing
+    // check if id to update to already is used by another product other than the one we are editing
     if (existingProduct && existingProduct.id != productID) {
       console.error("Product ID already exists. Not updating product. (/edit_product:PUT)");
       return res.status(400).json({ message: "Product ID already exists. Not updating product." });
@@ -208,7 +214,7 @@ router.route("/admin/edit_product").put(upload.single("productImage"), async (re
 
     // if req.file is defined, use the new image path, otherwise use the existing image path
     const image_path = req.file ? req.file.path : product.image_path;
-    const relativeImagePath = path.relative(path.join(__dirname, "../../public"), image_path).replace(/\\/g, "/");
+    const relativeImagePath = path.relative(path.join(__dirname, "../../assets"), image_path).replace(/\\/g, "/");
 
     // Update product using ORM method
     await Product.prototype.modifyProduct(product_id, {

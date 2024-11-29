@@ -8,7 +8,9 @@
 document.addEventListener("DOMContentLoaded", () => {
   /**
    * Refresh the access token by making a PUT request to the server.
-   * If the token is successfully refreshed (HTTP 202), the page reloads.
+   * the token doesnt need refreshing (HTTP 200)
+   * the token cannot be refreshed but because refresh token expired (HTTP 201)
+   * the token is successfully refreshed (HTTP 202)
    * Also fetches and logs the user object if the token remains valid.
    * 
    * @async
@@ -25,35 +27,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const result = await response.json();
 
-      if (response.status === 200 || response.status === 202) {
+      if (response.status === 200 || response.status === 201 || response.status === 202) {
+        console.log(result.message);
+        //refresh page only if the access token was refreshed
         if (response.status === 202) {
-          // If access token was refreshed, reload the page
           window.location.reload();
         }
-        console.log(result.message);
 
-        try {
-          // Fetch the user object stored in the new access token
-          const userObjResponse = await fetch("/auth/restart_token", {
-            method: "GET",
-            credentials: "include",
-          });
-
-          const userObjResult = await userObjResponse.json();
-
-          if (userObjResponse.ok) {
-            console.log(userObjResult); // Log the user object
-          } else {
-            console.log(userObjResult.message); // Log the error message
-          }
-        } catch (error) {
-          console.error("Error fetching user object:", error);
-        }
       } else {
-        console.log(result.message); // Log the error message
+        throw new Error(result.message);
       }
+
     } catch (error) {
-      console.error("Error during token refresh:", error);
+      console.error("Error during auth token refresh:", error);
     }
   }
 
@@ -75,13 +61,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const result = await response.json();
 
-      if (response.status === 200) {
+      if (response.status === 200 || response.status === 201) {
         console.log(result); // Log the token status
       } else {
-        console.log(result.message); // Log the error message
+        throw new Error(result.message);
       }
     } catch (error) {
-      console.error("Error during token status check:", error);
+      console.error("Error during auth token status check:", error);
     }
   }
 

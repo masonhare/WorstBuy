@@ -24,7 +24,7 @@ const path = require("path");
 //cb is a callback function that multer uses to pass control back to Express after the file is saved.
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, path.join(__dirname, "../public/uploads")); // Set the upload destination
+    cb(null, path.join(__dirname, "../public/assets/uploads")); // Set the upload destination
   },
   filename: (req, file, cb) => {
     // Save file with a unique name

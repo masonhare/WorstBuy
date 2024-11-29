@@ -28,7 +28,7 @@ async function seedUsers() {
         const userCount = await User.count();
 
         if (userCount === 0) {
-            console.log("No users found, adding default admin and client...");
+            console.log("No users found, adding default admin and client... (seeding)");
 
             // Default Admin User
             await User.create({
@@ -58,7 +58,7 @@ async function seedProducts() {
       const productCount = await Product.count();
   
       if (productCount === 0) {
-        console.log("No products found, adding default products...");
+        console.log("No products found, adding default products... (seeding)");
   
         // Default Product
         await Product.create({
@@ -67,7 +67,7 @@ async function seedProducts() {
           description: 'This product has been generated automatically by the server.',
           price: 6999.99,
           stock: 10,
-          image_path: 'uploads/jasonclone.png',
+          image_path: '/assets/uploads/default_image.png',
         });
   
       }

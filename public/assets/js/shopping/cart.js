@@ -46,7 +46,14 @@ document.addEventListener("DOMContentLoaded", () => {
     form.addEventListener("submit", async (e) => { //* event listener for a product form
       e.preventDefault();
 
+
       const buttonSubmitChosen = e.submitter; // get the button that was submitted
+
+      // Disable the button to prevent spamming
+      buttonSubmitChosen.disabled = true;
+      const originalButtonText = buttonSubmitChosen.textContent; // Store the original button text
+      buttonSubmitChosen.textContent = "Please wait..."; // Change button text to indicate processing
+
 
       const productId = buttonSubmitChosen.dataset.productId; // data-product-id attribute of the button
       //* determine if the button clicked was the "update" or "remove" button. Then send the appropriate request to the server.
@@ -61,7 +68,7 @@ document.addEventListener("DOMContentLoaded", () => {
             },
             body: JSON.stringify({ productId, quantity }),
           });
-          const result = await response.json(); 
+          const result = await response.json();
 
           if (response.status === 200) {
             window.location.reload();
@@ -70,6 +77,10 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         } catch (error) {
           console.error("Error updating item:", error);
+        } finally {
+          // Re-enable the button after request completes or fails
+          buttonSubmitChosen.disabled = false;
+          buttonSubmitChosen.textContent = originalButtonText; // Reset button text
         }
       }
       else if (buttonSubmitChosen.classList.contains("remove-from-cart")) { // otherwise if remove button was submitted
@@ -91,6 +102,10 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         } catch (error) {
           alert("Error removing item: " + error);
+        } finally {
+          // Re-enable the button after request completes or fails
+          buttonSubmitChosen.disabled = false;
+          buttonSubmitChosen.textContent = originalButtonText; // Reset button text
         }
       }
     });
@@ -106,44 +121,51 @@ document.addEventListener("DOMContentLoaded", () => {
    * @listens button.clear-cart#click
    */
 
-  if (document.querySelector(".clear-cart")) { // check if the button exists first (because won't exist on checkout page)
-    document.querySelector(".clear-cart").addEventListener("click", async (e) => {
-      e.preventDefault();
+  const clearCartButton = document.querySelector(".clear-cart-button");
+  if (clearCartButton) { // check if the button exists first
+    console.log('Clear cart button Event listener attached')
+    clearCartButton.addEventListener("click", async (e) => {
+      e.preventDefault(); // Prevent the form submission if the button is in a form
+      console.log('Clear cart Button clicked');
+      // disable the button to prevent spamming
+      clearCartButton.disabled = true;
+      const originalButtonText = clearCartButton.textContent; // Store the original button text
+      clearCartButton.textContent = "Please wait...";
 
       try {
+
         const response = await fetch("/cart/clear", {
           method: "DELETE",
         });
+        
+        console.warn("delete request to clear cart sent from cart.js");
+        
         const result = await response.json();
 
         if (response.status === 200) {
-          alert("Cart cleared successfully!");
-          window.location.reload(); // Reload the page to update screen after clearing cart
+          console.log("Cart cleared: " + result.message);
+          alert("Success: " + result.message);
         } else {
           alert("Error clearing cart: " + result.message);
         }
       } catch (error) {
         alert("Error clearing cart: " + error);
+      } finally {
+        // Re-enable the button after request completes or fails
+        clearCartButton.disabled = false;
+        clearCartButton.textContent = originalButtonText; // Reset button text
+        //redirect to cart page
+        window.location.reload();
+
+
       }
     });
   }
 
 
-  /**
-   * Add an event listener to the "checkout" button to proceed to the checkout page.
-   * @event clickedCheckoutCart
-   * @description This event listener redirects the user to the checkout page. 
-   * The cart data is stored in the access token, so this is not a form submission but a redirection.
-   * @listens button.checkout-cart#click
-   */
-  document.querySelector(".checkout-cart")?.addEventListener("click", (e) => {
-    e.preventDefault();
-    window.location.href = "/checkout"; // Redirect to checkout page
-  });
 
 
 
-
-  // Check the token status when the page loads
+  //******* Check the token status when the page loads
   checkTokenStatus();
 });

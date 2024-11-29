@@ -138,6 +138,12 @@ router.route("/token_status")
     const accessToken = req.cookies.userAccessToken;
     const refreshToken = req.cookies.userRefreshToken;
 
+    if (!accessToken || !refreshToken) {
+      console.log("Auth access or Refresh token does not exist. Cannot check token statuses. (/token_status:GET)");
+      return res.status(201).json({ message: "Auth access or Refresh token does not exist. Cannot check token statuses." });
+    }
+
+
     try {
       const accessTokenPayload = jwt.verify(accessToken, process.env.ACCESS_TOKEN_SECRET, { complete: true });
       const refreshTokenPayload = jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET, { complete: true });
@@ -159,8 +165,8 @@ router.route("/token_status")
         refreshExpiration: refreshExpirationText,
       });
     } catch (err) {
-      console.log("Invalid Auth token(s). Cannot check token status. (/token_status:GET)");
-      res.status(201).json({ message: "Invalid Auth token(s). Cannot check token status." });
+      console.error("Error while logging auth token statuses. (/token_status:GET)", err);
+      res.status(400).json({ message: "Error while logging auth token statuses. " + err.message });
     }
   });
 
@@ -176,17 +182,6 @@ router.route("/token_status")
  * @returns {Response} JSON object with a message if the refresh token is invalid.
  * 
  */
-/**
- *  GET /auth/restart_token
- * @function get
- * @description GET request; Full Route: (/auth/restart_token). Retrieves the user data from the access token.
- * @param {function} verifyLogin - Middleware to verify user login.
- * @param {Request} req - Express Request object
- * @param {Response} res - Express Response object
- * @returns {Response} JSON object with the user data from the access token.
- * @returns {Response} JSON object with a message if the user is not logged in.
- * 
- */
 
 router.route("/restart_token")
   .put(verifyLogin, async (req, res) => {
@@ -196,9 +191,14 @@ router.route("/restart_token")
     try { // Try to verify the refresh token
       const userData = jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET); // Verify the refresh token
 
+      if(!userData) {
+        console.log("Re-login required to refresh Auth access token. (/restart_token:POST)");
+        return res.status(201).json({ message: "Re-login required to refresh Auth access token." });
+      }
+
       if (loggedIn) { // verify the access token
         console.log("Auth Access token is still valid, no action taken. (/restart_token:PUT)");
-        return res.status(200).json({ message: "Auth Access token is still valid." }); // Access token is still valid
+        return res.status(200).json({ message: "Auth Access token is still valid, no action taken." }); // Access token is still valid
       }
       // If access token is invalid
       const newAccessToken = generateAccessToken({ email: userData.email });
@@ -212,18 +212,8 @@ router.route("/restart_token")
       res.status(202).json({ message: "Auth Access token refreshed." });
 
     } catch (err) { // If refresh token is invalid
-      console.log("Invalid Auth refresh token. Cannot refresh access token.(/restart_token:POST)");
-      res.status(203).json({ message: "Re-login required to refresh Auth access token." });
-    }
-  })
-  .get(verifyLogin, (req, res) => {
-    if (req.isLoggedIn) {
-      const accessToken = req.cookies.userAccessToken;
-      console.log("User data retrieved.");
-      res.status(200).json({ userData: jwt.decode(accessToken) }); // Send the user data from the access token
-    } else {
-      console.log("No valid Auth access token. Cannot receive user data. (/restart_token:GET)");
-      res.status(201).json({ message: "Not logged in. Cannot receive user data." });
+      console.log("Error occurred while verifying auth token for restart: (/restart_token:PUT) ", err);
+      res.status(400).json({ message: "Error occurred while verifying auth token for restart: " + err.message });
     }
   });
 

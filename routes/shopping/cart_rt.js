@@ -273,10 +273,11 @@ router.route("/clear").delete(verifyCartAccessToken, (req, res) => {
   try {
     const accessToken = generateCartAccessToken([]); //generate new token with empty cart data
     res.cookie("cartAccessToken", accessToken, { httpOnly: true });
-    res.status(200).json({ message: "Cart cleared successfully", cartData: [] });
+    console.log("Cart cleared successfully (/cart/clear)");
+    return res.status(200).json({ message: "Cart cleared successfully" });
   } catch (err) {
     console.error("Error clearing cart: ", err);
-    res.status(400).json({ message: "Error clearing cart: " + err });
+    return res.status(400).json({ message: "Error clearing cart: " + err });
   }
 });
 

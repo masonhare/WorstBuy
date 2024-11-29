@@ -32,7 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   });
 
-  //* add user functionality
+  //* add user functionality (add user button is the submit button in the form)
   const addUserForm = document.querySelector('.add-user-form');
 
   addUserForm.addEventListener('submit', async (e) => {
@@ -79,7 +79,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  //* delete user functionality
+  //* buttons: they are supposed to be used only in viewUsers.ejs, so they are here and not in buttons folder
+
+  //* delete user button
   const deleteUserButtons = document.querySelectorAll('.delete-user-button');
   /**
    * Add a click event listener to each delete user button
@@ -117,7 +119,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  //* edit user functionality
+  //* edit user button
 
   const editUserButtons = document.querySelectorAll('.edit-user-button');
 

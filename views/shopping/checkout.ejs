@@ -6,17 +6,27 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Checkout</title>
-  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/assets/css/style.css" />
 </head>
 
 <body>
 
-  <!-- Checkout specific header -->
-   <header>
-    <h1><%= siteName %></h1>
-   </header>
+  <!-- custom header for checkout page specifically or make partials/checkoutHeader.ejs-->
+  <header>
 
+  </header>
+
+  
   <main>
+
+    <!-- Checkout specific header -->
+    <header>
+      <h1>
+        <%= siteName %>
+      </h1>
+    </header>
+
+
     <h1>Checkout</h1>
 
     <div id="cart-summary">
@@ -31,10 +41,12 @@
           </tr>
         </thead>
         <tbody id="cart-items">
-          <% if (cartData && cartData.length> 0) { %> <% cartData.forEach(item=> { %>
+          <% if (cartData && cartData.length> 0) { %>
+            <% cartData.forEach(item=> { %>
               <tr>
                 <td>
-                  <img src="<%= item.image_path %>" alt="<%= item.name %>" width="30" /> <%= item.name %>
+                  <img src="<%= item.image_path %>" alt="<%= item.name %>" width="30" />
+                  <%= item.name %>
                 </td>
                 <td>
                   <%= item.quantity %>
@@ -130,8 +142,8 @@
     <!--message will be populated here dynamically-->
   </main>
 
-  <script src="/javascript/shopping/checkout.js"></script>
-  <script src="/javascript/account/accessTokenRestart.js"></script>
+  <script src="/assets/js/shopping/checkout.js"></script>
+  <script src="/assets/js/shared/authTokenManager.js"></script>
 </body>
 
 </html>

@@ -6,11 +6,4 @@
 document.addEventListener("DOMContentLoaded", () => {
 
 
-
-
-
-
-
-
-  
 });

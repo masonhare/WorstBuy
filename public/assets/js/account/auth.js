@@ -18,9 +18,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const loginErrorMessage = document.getElementById("login-error-message"); // Error message for login
   const registerErrorMessage = document.getElementById("register-error-message"); // Error message for registration
 
-  // Automatically hide the sign-in button from header.ejs because it's already on the auth page
-  const loginButton = document.getElementById("signin-button");
-  loginButton.classList.add("hidden");
+  //* hide the bottom fluid container of the header since it is not needed in the auth page
+  document.querySelector('.bottom-fluid-container').classList.add('hidden');
+
+
 
   /**
    * Switch to Register form when the register link is clicked.

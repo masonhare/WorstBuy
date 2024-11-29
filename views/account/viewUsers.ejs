@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/assets/css/style.css" />
     <title>
         <%= title %>
     </title>
@@ -71,14 +71,23 @@
                                             <%= user.id %>
                                         </td>
                                         <td>
-                                            <%= user.email %>
+                                            <!-- if this user in table is you show "you" next to email-->
+                                            <% if(user.email === email) { %>
+                                                <strong>
+                                                    <%= user.email %> (You)
+                                                </strong>
+                                                <% } else { %>
+                                                    <%= user.email %>
+                                                <% } %>
                                         </td>
                                         <td>
                                             <%= user.is_admin ? 'Admin' : 'Client' %>
                                         </td>
                                         <td>
-                                            <button type="click" class="edit-user-button" value="<%= user.id %>"> Edit</button>
-                                            <button type="click" class="delete-user-button" value="<%= user.id %>"> Delete</button>
+                                            <button type="click" class="edit-user-button" value="<%= user.id %>">
+                                                Edit</button>
+                                            <button type="click" class="delete-user-button" value="<%= user.id %>">
+                                                Delete</button>
 
                                         </td>
                                     </tr>
@@ -91,14 +100,15 @@
                         </tbody>
                     </table>
                     <% } %>
+
+
+                        <footer>
+                            <p>© 2024 Worst Buy</p>
+                        </footer>
         </main>
 
-        <footer>
-            <p>© 2024 Worst Buy</p>
-        </footer>
-
-        <script src="/javascript/account/accessTokenRestart.js"></script>
-        <script src="/javascript/account/viewUsers.js"></script>
+        <script src="/assets/js/shared/authTokenManager.js"></script>
+        <script src="/assets/js/account/viewUsers.js"></script>
 </body>
 
 

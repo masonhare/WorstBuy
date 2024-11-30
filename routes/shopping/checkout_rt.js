@@ -128,18 +128,22 @@ router.route("/")
       `,
       };
 
-      // Update stock of products in database after checkout. If a checkout item has insufficient stock, remove the item's overstock from the cart
-      const checkStockResult = await verifyCartItemsStock(cartData);
-      if (!checkStockResult.success) {
-        const updatedCartData = checkStockResult.cartData; // Update cart data with removed quantity/items that have insufficient stock
+      // Process the order (which includes checking stock and updating the database)
+      const orderResult = await processOrder(cartData);
+      
+      // if !orderResult.success is returned, then the stock must have been insufficient. 
+      // any other error would have been thrown and caught in the catch block
+      // either way, the checkout process is aborted
+      if (!orderResult.success) {
+        const updatedCartData = orderResult.cartData; // Update cart data with removed quantity/items that have insufficient stock
         //generate a new cart access token with updated cart data
         const accessToken = generateCartAccessToken(updatedCartData);
         res.cookie("cartAccessToken", accessToken, { httpOnly: true });
-        return res.status(400).json({ message: checkStockResult.message });
+        return res.status(400).json({ message: orderResult.message });
       }
 
       // Log the successful result of the stock check
-      console.log(checkStockResult.message);
+      console.log(orderResult.message);
 
 
       // Clear the cart after successful checkout
@@ -166,9 +170,8 @@ router.route("/")
 
 
 
-//* utility function for verifying that the stock of each product in the cart is sufficient for checkout
-
-async function verifyCartItemsStock(cartData) {
+//* utility function for verifying integrity of cart items and their corresponding status in the database
+async function processOrder(cartData) {
   try {
     // Get the product IDs from the cart data to retrieve their respective products from the database
     const productIds = cartData.map(item => item.productId);
@@ -206,7 +209,7 @@ async function verifyCartItemsStock(cartData) {
         console.log(`New quantity for product ID ${product.id}: ${cartItem.quantity}`);
 
 
-        // remove the item from the cart if the quantity is now 0
+        // remove the item from the cart if the quantity is now 0 after buying the available stock
         if (cartItem.quantity === 0) {
           console.log(`Removing product ID ${product.id} from cart because quantity is now 0`);
           cartData = cartData.filter(item => parseInt(item.productId) != product.id); //* parseInt to ensure intended comparison
@@ -219,22 +222,24 @@ async function verifyCartItemsStock(cartData) {
       }
     }
     //* loop through all products used in checkout in db and update their stocks to account for the quantity purchased
+    //* also update the bought_count of each product, which is the total amount of the product bought by all customers
     for (let i = 0; i < products.length; i++) {
       const product = products[i]; // Get the product
       const updatedStock = product.stock - quantities[i]; // Calculate the updated stock
+      const updatedBoughtCount = product.bought_count + quantities[i]; // Calculate the updated amount this product has been bought by all customers
 
       console.log(`Updating stock for product ID ${product.id}. Current stock: ${product.stock}, Quantity to remove: ${quantities[i]}`);
       // Update the stock of the product in the database
-      await Product.prototype.modifyProduct(product.id, { stock: updatedStock });
+      await Product.prototype.modifyProduct(product.id, { stock: updatedStock, bought_count: updatedBoughtCount });
 
     }
     
-    // Return the object that contains the message and result flag
-    const message = "All products in cart have sufficient stock for purchase! Checkout Process can continue!";
-    return { message: message, success: true };
+    // Return the object that contains the message and the result flag
+    const message = "Products in database updated to account for your order!";
+    return { message, success: true};
 
   } catch (error) {
-    console.error("Error updating stock:", error);
+    console.error("Error processing order:", error);
     throw error;
   }
 }

@@ -64,7 +64,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (response.status === 200 || response.status === 201) {
         console.log(result); // Log the token status
       } else {
-        throw new Error(result.message);
+        console.error(result.message);
       }
     } catch (error) {
       console.error("Error during auth token status check:", error);

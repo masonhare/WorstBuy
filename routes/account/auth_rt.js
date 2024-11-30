@@ -143,6 +143,8 @@ router.route("/token_status")
       return res.status(201).json({ message: "Auth access or Refresh token does not exist. Cannot check token statuses." });
     }
 
+    
+
 
     try {
       const accessTokenPayload = jwt.verify(accessToken, process.env.ACCESS_TOKEN_SECRET, { complete: true });

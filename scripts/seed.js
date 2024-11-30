@@ -66,7 +66,8 @@ async function seedProducts() {
           name: 'Sample Product',
           description: 'This product has been generated automatically by the server.',
           price: 6999.99,
-          stock: 10,
+          sale_price: 5999.99,
+          stock: 100,
           image_path: '/assets/uploads/default_image.png',
         });
   

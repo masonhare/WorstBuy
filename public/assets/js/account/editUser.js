@@ -4,6 +4,13 @@
  */
 document.addEventListener('DOMContentLoaded', () => {
 
+    //on page load, ensure role dropdown menu has option selected based on value from database
+    function setRoleDropdown() {
+    const roleDropdown = document.querySelector('.is_admin');
+    
+    }
+
+
     const editUserForm = document.querySelector('.edit-user-form');
 
     editUserForm.addEventListener('submit', async (e) => {

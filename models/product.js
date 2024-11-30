@@ -44,6 +44,13 @@ const Product = sequelize.define(
       type: DataTypes.DECIMAL(10, 2),
       allowNull: false,
     },
+    sale_price: {
+      type: DataTypes.DECIMAL(10, 2),
+      allowNull: true,
+      validate: {
+        min: 0, // Ensures sale_price cannot be negative
+      },
+    },
     stock: {
       type: DataTypes.INTEGER,
       allowNull: false,
@@ -56,9 +63,13 @@ const Product = sequelize.define(
       type: DataTypes.STRING,
       allowNull: true,
     },
-    created_at: {
-      type: DataTypes.DATE,
-      defaultValue: DataTypes.NOW,
+    bought_count: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      defaultValue: 0,
+      validate: {
+        min: 0, // Ensures bought_count cannot be negative
+      },
     },
   },
   {

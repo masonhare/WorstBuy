@@ -4,6 +4,26 @@
  */
 document.addEventListener('DOMContentLoaded', () => {
 
+    // Function to get query parameters from the URL
+    function getQueryParam(param) {
+      const urlParams = new URLSearchParams(window.location.search);
+      return urlParams.get(param);
+    }
+  
+    //set search value as current search input
+    function setSearchValue() {
+      //get search term from view_users?search= URL query string
+      const searchTerm = getQueryParam('userSearch');
+  
+      if (searchTerm) {
+        console.log(`Search Term from URL: ${searchTerm}`); // For debugging
+  
+        // Dynamically update the search bar value if needed
+        const searchBar = document.getElementById('user-search-bar');
+        if (searchBar) searchBar.value = searchTerm;
+      }
+    }
+
 
   //* search bar functionality
 
@@ -24,7 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
       // send http request to server
 
       //**  Redirect to view_users page with search query so that the view_users page can filter users
-      window.location.href = `/myprofile/admin/view_users?search=${search.value}`; // Redirect to view_users page with search query
+      window.location.href = `/myprofile/admin/view_users?userSearch=${search.value}`; // Redirect to view_users page with search query
     } catch (error) {
       console.error('Error searching users:', error);
       alert('Failed to search users: ' + error.message);
@@ -135,7 +155,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-
+//* on /myprofile/admin/view_users page load, set search value
+setSearchValue();
 
 
 });

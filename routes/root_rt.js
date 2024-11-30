@@ -7,6 +7,7 @@
  * @requires dotenv
  * @requires ../middleware/verifyCartAccessToken
  * @requires ../middleware/verifyLogin
+ * @requires ../models
  * @exports router - The root page router exported to server.js.
  */
 
@@ -17,6 +18,8 @@ require("dotenv").config();
 
 const verifyCartAccessToken = require("../middleware/verifyCartAccessToken.js");
 const verifyLogin = require("../middleware/verifyLogin.js");
+
+const { Product } = require("../models/index.js");
 
 // initialize router
 const router = express.Router();
@@ -38,15 +41,20 @@ router.use(cookieParser());
  * @param {Response} res - Express Response object.
  * @returns {void} Renders the home page with the appropriate details.
  */
-router.route("/").get(verifyLogin, verifyCartAccessToken, (req, res) => {
+router.route("/").get(verifyLogin, verifyCartAccessToken, async(req, res) => {
   const loggedIn = req.isLoggedIn; // Get the 'req.isLoggedIn' from middleware
   const cartData = req.cartData; // Get the 'req.cart' from middleware
   const totalItems = cartData.reduce((sum, item) => sum + item.quantity, 0); // Calculate total items in cart
 
   const email = req.userData ? req.userData.email : "email undefined";
 
+  // we want to get all products to be used for our home page ui, such as recommended products/ on sale products
+
+  const products = await Product.findAll();
+
   res.render("root", {
     title: "Home",
+    products,
     siteName: "Worst Buy", // (header.ejs)
     loggedIn, // (header.ejs)
     email, // (header.ejs)

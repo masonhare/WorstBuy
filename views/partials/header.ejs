@@ -1,14 +1,19 @@
 <!-- Top Header (Fixed) -->
 <div class="header-container">
 
+  <head>
+    <!-- Add FontAwesome CDN link for search button icon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+  </head>
+
   <header>
     <div class="top-fluid-container">
 
 
-        <searchbar>
-          <input type="text" id="shop-search-bar" placeholder="Search..." />
-          <a id="shop-search-button">Search</a>
-        </searchbar>
+        <shop-search>
+          <input type="text" id="shop-search-bar" placeholder="Search everything at Worst Buy" />
+          <i id="shop-search-button" class="fas fa-search" ></i>
+        </shop-search>
 
         <!--* text-decoration: none; removes the underline from the link -->
         <a id="home-button" href="/" style="text-decoration: none;"></a>

@@ -6,6 +6,27 @@
 */
 document.addEventListener("DOMContentLoaded", () => {
 
+  //* utility function to validate the sale price. If its greater than or equal to the retail price, return false and display an error message on ejs
+  function validateSalePrice(retailPrice, salePrice, errorMessage) {
+
+    // case where no sale price is entered so we assume the product is not on sale
+    if (salePrice === "") {
+      return 0;
+    }
+    // parse the prices to float for correct comparison
+    salePrice = parseFloat(salePrice);
+    retailPrice = parseFloat(retailPrice);
+
+    // case where sale price is greater than or equal to retail price
+    if (salePrice >= retailPrice) {
+      errorMessage.style.display = 'block'; // Show the error message
+      return 1;
+    }
+    // case where sale price is less than retail price. (Valid input, and price will be on sale now)
+    errorMessage.style.display = 'none'; // Hide the error message
+    return 2;
+  }
+
   /**
    * Handles the submission of the "Add Product" form and sends the product details to the server.
    * @event submittedAddProduct
@@ -21,15 +42,43 @@ document.addEventListener("DOMContentLoaded", () => {
       const newProductId = document.querySelector(".new-product-id-input").value;
       const newProductName = document.querySelector(".new-product-name-input").value;
       const newProductPrice = document.querySelector(".new-product-price-input").value;
+      let newProductSalePrice = document.querySelector(".new-product-sale-price-input").value;
       const newProductDescription = document.querySelector(".new-product-description-input").value;
       const newProductStock = document.querySelector(".new-product-stock-input").value;
       const newProductImage = document.querySelector(".new-product-image-input").files[0];
+
+      //validate the sale price
+      //get error message element
+      const errorMessage = document.getElementById('new-product-sale-price-error');
+      const validationResult = validateSalePrice(newProductPrice, newProductSalePrice, errorMessage);
+
+      switch (validationResult) {
+        case 0: {
+          newProductSalePrice = newProductPrice; //* Not on sale, so the same as retail price
+          console.log("No sale price entered. Assuming product is not on sale.");
+          break; // prevent switch case fall through
+        }
+        case 1: {
+          console.log("ERROR: Sale price must be less than retail price.");
+          return;
+        }
+        case 2: {
+          console.log("Sale price is valid. Product is on sale now.");
+          break;
+        }
+        default: {
+          console.log("ERROR: Sale price validation failed.");
+          return;
+        }
+      }
+
 
       // Create FormData object to hold the form data
       const formData = new FormData();
       formData.append("product_id", newProductId);
       formData.append("name", newProductName);
       formData.append("price", newProductPrice);
+      formData.append("sale_price", newProductSalePrice);
       formData.append("description", newProductDescription);
       formData.append("stock", newProductStock);
       formData.append("productImage", newProductImage); // Add the image file
@@ -59,6 +108,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (document.querySelector(".edit-product-form") !== null) { // Check if the form exists because only admins can see it
     const editProductForms = document.querySelectorAll(".edit-product-form");
 
+
     editProductForms.forEach((form) => { //multiple edit forms, so add event listener to each
       form.addEventListener("submit", async (e) => { //* event listener for a edit product form
         e.preventDefault();
@@ -67,9 +117,35 @@ document.addEventListener("DOMContentLoaded", () => {
         const newProductId = form.querySelector(".updated-product-id").value; // New ID
         const productName = form.querySelector(".edit-product-name-input").value;
         const productPrice = form.querySelector(".edit-product-price-input").value;
+        let productSalePrice = form.querySelector(".edit-product-sale-price-input").value;
         const productDescription = form.querySelector(".edit-product-description-input").value;
         const productStock = form.querySelector(".edit-product-stock-input").value;
         const productImage = form.querySelector("input[type='file']").files[0]; // Get new image if uploaded
+
+        //validate the sale price
+        //get error message element
+        const errorMessage = document.getElementById('edit-product-sale-price-error');
+        const validationResult = validateSalePrice(productPrice, productSalePrice, errorMessage);
+
+        switch (validationResult) {
+          case 0: {
+            productSalePrice = productPrice; //* Not on sale, so the same as retail price
+            console.log("No sale price entered. Assuming product is not on sale.");
+            break; // prevent switch case fall through
+          }
+          case 1: {
+            console.log("ERROR: Sale price must be less than retail price.");
+            return;
+          }
+          case 2: {
+            console.log("Sale price is valid. Product is on sale now.");
+            break;
+          }
+          default: {
+            console.log("ERROR: Sale price validation failed.");
+            return;
+          }
+        }
 
         // Create FormData object for multipart/form-data request that multer can parse
         const formData = new FormData();
@@ -77,6 +153,7 @@ document.addEventListener("DOMContentLoaded", () => {
         formData.append("new_id", newProductId); // New ID to set
         formData.append("name", productName);
         formData.append("price", productPrice);
+        formData.append("sale_price", productSalePrice);
         formData.append("description", productDescription);
         formData.append("stock", productStock);
         formData.append("productImage", productImage); // Include new image if available to be used by multer
@@ -143,7 +220,7 @@ document.addEventListener("DOMContentLoaded", () => {
    */
 
   // querySelectorAll returns all elements that match the selector, so we get all add to cart forms
-  const addToCartForms = document.querySelectorAll(".add-to-cart-form"); 
+  const addToCartForms = document.querySelectorAll(".add-to-cart-form");
   // Loop through each add to cart form
   addToCartForms.forEach((form) => { //multiple add to cart forms, so add event listener to each
     form.addEventListener("submit", async (e) => { //* event listener for a add to cart form
@@ -153,7 +230,7 @@ document.addEventListener("DOMContentLoaded", () => {
       //* get the product details from the add to cart button's data attributes
       const productId = button.dataset.productId; // Get the product ID from the button
       const name = button.dataset.name; // Get the product name from the button
-      const quantity = parseInt(document.querySelector(`#quantity-${productId}`).value); 
+      const quantity = parseInt(document.querySelector(`#quantity-${productId}`).value);
       const price = parseFloat(button.dataset.price);
       const image_path = button.dataset.image_path;
 
@@ -176,4 +253,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   });
+
+
+
 });

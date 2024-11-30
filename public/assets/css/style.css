@@ -79,7 +79,22 @@ tr:hover {
 }
 
 
-/** header-container */
+/** header.ejs */
+
+/* if header is hovered, the search bar will appear */
+header:hover {
+  shop-search {
+    width: 350px;
+    cursor: pointer;
+  }
+  #shop-search-bar {
+    display: block; /* Show the search bar when the search button is hovered */
+  }
+  #shop-search-button {
+    background-color: #bc1212;
+    color: white;
+  }
+}
 
 
 /** top-fluid-container */
@@ -97,6 +112,7 @@ tr:hover {
 
 
 }
+
 
 /* Home button that is a square with an image of a home logo */
 #home-button {
@@ -121,28 +137,52 @@ tr:hover {
 
 }
 
-/* Search bar within the header */
-#shop-search-bar {
+
+shop-search {
   position: absolute;
-  /* Keeps the search bar fixed in the header */
-  top: 15px;
-  left: 100px;
-
-  width: 400px; /* Change this value to adjust the width */
-  height: 35px; /* Change this value to adjust the height */
-
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  transition: all 0.5s;
+  width: 50px;
+  height: 50px;
+  background:white;
+  box-sizing: border-box;
+  border-radius: 25px;
+  border: 4px solid white;
+  padding: 5px;
 
 }
 
-#shop-search-button {
-  background-color: #ffffff;
-  color: black;
-  height: 40px;
-  width: 50px;
+/* Search bar within the header */
+#shop-search-bar {
   position: absolute;
-  top: 15px;
-  left: 510px;
-  padding: 0; /* Remove padding to prevent text overflow */
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  line-height: 30px;
+  outline: 0;
+  border: 0;
+  display: none;
+  font-size: 1em;
+  border-radius:20px ;
+}
+
+#shop-search-button {
+  box-sizing: border-box;
+  padding: 10px;
+  width: 42.5px;
+  height: 42.5px;
+  position: absolute;
+  top: 0;
+  right: 0;
+  border-radius: 50%;
+  color: rgb(0, 0, 0);
+  text-align: center;
+  font-size: 1.2em;
+  transform: all 0.5s;
+  transition: all 0.5s;
 
 }
 
@@ -238,6 +278,14 @@ tr:hover {
 
 
 }
+
+/**root.ejs
+
+
+
+
+
+
 
 
 /** force main content to be below the header before scrolling */

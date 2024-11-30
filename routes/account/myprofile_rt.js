@@ -153,7 +153,7 @@ router.route("/admin/view_users").get(verifyLogin, verifyCartAccessToken, async 
     const cartData = req.cartData; // Cart data for header
     const totalItems = cartData.reduce((sum, item) => sum + item.quantity, 0);
 
-    const search = req.query.search || ""; // get Search query from URL
+    const search = req.query.userSearch || ""; // get Search query from URL
     let users;
 
     // Fetch no users if no search query

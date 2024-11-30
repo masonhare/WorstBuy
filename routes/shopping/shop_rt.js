@@ -24,7 +24,6 @@ const verifyLogin = require("../../middleware/verifyLogin.js");
 
 //* Import models
 const { User, Product } = require("../../models/index.js");
-const e = require("express");
 
 // initialize router
 const router = express.Router();
@@ -46,11 +45,11 @@ router.use(cookieParser());
  * @returns {void} Renders the shop page with filtered products, cart information, and admin status.
  */
 router.route("/").get(verifyLogin, verifyCartAccessToken, async (req, res) => {
-  let searchTerm = req.query.search || ""; // Get search term
   const loggedIn = req.isLoggedIn;
   const cartData = req.cartData || [];
   const totalItems = cartData.reduce((sum, item) => sum + item.quantity, 0); // Calculate total items in cart
-  let email;
+  let email; // User's email address
+
 
   // Get the user's email address
   if (loggedIn) {
@@ -60,6 +59,10 @@ router.route("/").get(verifyLogin, verifyCartAccessToken, async (req, res) => {
   // isAdmin determines whether the ejs renders the admin data on the profile page or not
   let isAdmin;
 
+  // Get the search term from the query string
+  const searchTerm = req.query.shopSearch || "";
+  //put new search term in the search bar
+  
   try {
     // Fetch products from database
     //orm code
@@ -93,23 +96,25 @@ router.route("/").get(verifyLogin, verifyCartAccessToken, async (req, res) => {
     res.render("shopping/shop", {
       title: "Shop",
       siteName: "Worst Buy",
-      products: filteredProducts,
+      filteredProducts,
       searchTerm,
       isAdmin,
       loggedIn, // (header.ejs)
       email, // (header.ejs)
       totalItems, // (header.ejs)
       error: null,
-    });
+      searchTerm,
+    })
   } catch (error) {
     console.error("Error fetching products:", error);
     res.render("shopping/shop", {
       title: "Shop",
       siteName: "Worst Buy",
-      products: [],
+      filteredProducts: [],
       searchTerm,
       isAdmin,
       loggedIn,
+      email,
       totalItems,
       error: "Error fetching products from the database.",
     });
@@ -128,7 +133,7 @@ router.route("/").get(verifyLogin, verifyCartAccessToken, async (req, res) => {
  * @throws {Error} Error adding product.
  */
 router.route("/admin/add_product").post(upload.single("productImage"), async (req, res) => {
-  const { product_id, name, price, stock, description } = req.body;
+  const { product_id, name, price, sale_price, stock, description } = req.body;
   const image_path = req.file ? req.file.path : null;
 
   try {
@@ -148,22 +153,23 @@ router.route("/admin/add_product").post(upload.single("productImage"), async (re
     // Check if image was uploaded successfully. If not, use default image
     if (!image_path) {
       console.error("Did not get image path from upload button or user did not upload image! (/add_product:POST)");
-      relativeImagePath = "../../assets/uploads/default_image.png";
+      relativeImagePath = "/assets/uploads/default_image.png";
     }
     else {
       console.log("Unparsed image path:", image_path);
 
-      relativeImagePath = path.relative(path.join(__dirname, "../../assets"), image_path).replace(/\\/g, "/");
+      relativeImagePath = path.relative(path.join(__dirname, "../../public"), image_path).replace(/\\/g, "/");
       console.log("Relative image path:", relativeImagePath);
     }
 
     // Add product using ORM method
     await Product.prototype.addProduct({
       id: product_id,
-      name: name,
-      price: price,
-      description: description,
-      stock: stock,
+      name,
+      price,
+      sale_price,
+      description,
+      stock,
       image_path: relativeImagePath,
     });
 
@@ -188,7 +194,7 @@ router.route("/admin/add_product").post(upload.single("productImage"), async (re
  * @throws {Error} Product could not update.
  */
 router.route("/admin/edit_product").put(upload.single("productImage"), async (req, res) => {
-  const { product_id, new_id, name, price, stock, description } = req.body; //dont include image_path here, multer will handle it
+  const { product_id, new_id, name, price, sale_price, stock, description } = req.body; //dont include image_path here, multer will handle it
 
   //** CRUCIAL */
   const productID = parseInt(product_id); //convert to integer for comparison
@@ -214,15 +220,16 @@ router.route("/admin/edit_product").put(upload.single("productImage"), async (re
 
     // if req.file is defined, use the new image path, otherwise use the existing image path
     const image_path = req.file ? req.file.path : product.image_path;
-    const relativeImagePath = path.relative(path.join(__dirname, "../../assets"), image_path).replace(/\\/g, "/");
+    const relativeImagePath = path.relative(path.join(__dirname, "../../public"), image_path).replace(/\\/g, "/");
 
     // Update product using ORM method
     await Product.prototype.modifyProduct(product_id, {
       id: new_id,
-      name: name,
-      price: price,
-      description: description,
-      stock: stock,
+      name,
+      price,
+      sale_price,
+      description,
+      stock,
       image_path: relativeImagePath,
     });
 

@@ -73,10 +73,11 @@ function calculateTimeRemaining(timeInSecondsLeft) {
 router.route("/").get(verifyLogin, verifyCartAccessToken, (req, res) => {
   let cartData = req.cartData || [];
 
+
   // generate new token with updated cart data
   const accessToken = generateCartAccessToken(cartData);
   res.cookie("cartAccessToken", accessToken, { httpOnly: true });
-  
+
   const totalItems = cartData.reduce((sum, item) => sum + item.quantity, 0);
   const totalPrice = cartData.reduce((sum, item) => sum + item.quantity * parseFloat(item.price), 0);
   const loggedIn = req.isLoggedIn;
@@ -131,7 +132,7 @@ router.route("/token_status").get(verifyCartAccessToken, (req, res) => {
 router.route("/cartItems").get(verifyCartAccessToken, (req, res) => {
   try {
     const cartData = req.cartData || [];
-    res.status(200).json({ cartData}); //return cart items as JSON object
+    res.status(200).json({ cartData }); //return cart items as JSON object
   } catch (err) {
     console.error("Error getting cart items: ", err);
     res.status(400).json({ message: "Error getting cart items: " + err });
@@ -166,20 +167,20 @@ router.route("/add").post(verifyCartAccessToken, async (req, res) => {
     // Check if item already exists in cart
     if (existingItem) {
       const updatedQuantity = existingItem.quantity + quantity; //calculate sum of item quantity in cart and new quantity to add
-      console.log("Stock: ", stock , " UpdatedQuantity: ", updatedQuantity);
+      console.log("Stock: ", stock, " UpdatedQuantity: ", updatedQuantity);
       // Check if updated quantity exceeds stock
       if (updatedQuantity > stock) {
         return res.status(400).json({ message: "Can't add to cart: The quantity of this item in the cart would exceed the stock!" });
       }
       existingItem.quantity = updatedQuantity; //just update quantity field of existing item in cart array
-    } 
+    }
     // If item does not exist in cart
     else {
       // Check if quantity exceeds stock
       if (quantity > stock) {
         return res.status(400).json({ message: "Can't add to cart: The quantity of this item in the cart would exceed the stock!" });
       }
-      cartData.push({ productId, name, quantity, price: floatPrice, stock, image_path }); //add new item object in cart array
+      cartData.push({ productId, name, quantity, price: floatPrice, image_path }); //* removed stock field
     }
 
     const accessToken = generateCartAccessToken(cartData); //generate new token with updated cart data
@@ -254,7 +255,7 @@ router.route("/remove").delete(verifyCartAccessToken, (req, res) => {
     res.cookie("cartAccessToken", accessToken, { httpOnly: true });
     res.status(200).json({ message: "Item removed from cart successfully", cartData });
   } catch (err) {
-    console.error("Error removing item from cart: ",err);
+    console.error("Error removing item from cart: ", err);
     res.status(400).json({ message: "Error removing item from cart: " + err });
   }
 });

@@ -138,17 +138,24 @@ router.route("/token_status")
     const accessToken = req.cookies.userAccessToken;
     const refreshToken = req.cookies.userRefreshToken;
 
+    // Check if the tokens exist
     if (!accessToken || !refreshToken) {
       console.log("Auth access or Refresh token does not exist. Cannot check token statuses. (/token_status:GET)");
       return res.status(201).json({ message: "Auth access or Refresh token does not exist. Cannot check token statuses." });
     }
 
-    
-
-
     try {
-      const accessTokenPayload = jwt.verify(accessToken, process.env.ACCESS_TOKEN_SECRET, { complete: true });
-      const refreshTokenPayload = jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET, { complete: true });
+      //gets the payload of the access token
+      let accessTokenPayload;
+      let refreshTokenPayload;
+      try {
+      accessTokenPayload = jwt.verify(accessToken, process.env.ACCESS_TOKEN_SECRET, { complete: true });
+      refreshTokenPayload = jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET, { complete: true });
+      } catch (err) {
+        console.error("Auth refresh or access token expired. Cannot display token statuses (/token_status:GET)", err);
+        return res.status(201).json({ message: "Auth refresh or access token expired. Cannot display token statuses." });
+      }
+      
       const currentTime = Math.floor(Date.now() / 1000);
       const accessTokenSecondsLeft = accessTokenPayload.payload.exp ? accessTokenPayload.payload.exp - currentTime : 0;
       const refreshTokenSecondsLeft = refreshTokenPayload.payload.exp ? refreshTokenPayload.payload.exp - currentTime : 0;

@@ -48,13 +48,23 @@ router.route("/").get(verifyLogin, verifyCartAccessToken, async(req, res) => {
 
   const email = req.userData ? req.userData.email : "email undefined";
 
-  // we want to get all products to be used for our home page ui, such as recommended products/ on sale products
 
   const products = await Product.findAll();
 
+  //* get on sale products by filtering if the sale price is less than the original price
+  const onSaleProducts = products.filter((product) => product.sale_price < product.price);
+
+  //* get at most top 30 products that have have the highest bought_count
+  // sort by bought_count in descending order
+  products.sort((a, b) => b.bought_count - a.bought_count);
+  // get the top 30 products (or less if < 30 products)
+  const hotProducts = products.slice(0, 30);
+
+
   res.render("root", {
     title: "Home",
-    products,
+    onSaleProducts,
+    hotProducts,
     siteName: "Worst Buy", // (header.ejs)
     loggedIn, // (header.ejs)
     email, // (header.ejs)

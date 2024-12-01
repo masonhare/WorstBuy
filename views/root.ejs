@@ -17,27 +17,114 @@
   <%- include('partials/header') %> <!-- Include the header partial -->
 
     <main>
-      <!-- Home Section -->
+      <!--* Home Section -->
       <section id="home" class="visible">
         <h2>Welcome to Worst Buy</h2>
         <p>Your one-stop shop for all things you don't need.</p>
       </section>
 
-      <!-- Featured (on sale) Products Section -->
+      <!--* On sale Products Section -->
+      <h2>On Sale</h2>
+      <section class="product-slider-container" id="sale-product-slider-container">
 
-      <!-- feature hot products (ones that have been bought the most)-->
+        <!-- Navigation Buttons -->
+        <button class="product-slider-prev-btn" id="sale-product-slider-prev-btn"></button>
+        <button class="product-slider-next-btn" id="sale-product-slider-next-btn"></button>
+
+        <!-- Slider Content -->
+        <div class="product-slider" id="sale-product-slider">
+          <% if (onSaleProducts.length> 0) { %>
+            <% onSaleProducts.forEach(product=> { %>
+              <div class="product-in-slider" id="sale-product-in-slider">
+
+                <img src="<%= product.image_path %>" alt="<%= product.name %>" width="40%" />
+                <h1>
+                  <%= product.name %>
+                </h1>
+
+                <strong>
+                  $<%= product.sale_price %>
+                </strong>
+                <p>
+                  Was $<%= product.price %>
+                </p>
+                <br>
+                
+                <button type="button" class="add-to-cart-btn" data-name="<%= product.name %>"
+                  data-product-id="<%= product.id %>" data-price="<%= product.price %>"
+                  data-image_path="<%= product.image_path %>">
+                  Add to Cart
+                </button>
+
+              </div>
+
+              <% }) %>
+                <% } else { %>
+                  <p>No products found</p>
+                  <% } %>
+        </div>
+      </section>
+
+      <!--* feature hot products (ones that have been bought the most)-->
+
+      <h2>Hot Products</h2>
+      <section class="product-slider-container" id="hot-product-slider-container">
+
+        <!-- Navigation Buttons -->
+        <button class="product-slider-prev-btn" id="hot-product-slider-prev-btn"></button>
+        <button class="product-slider-next-btn" id="hot-product-slider-next-btn"></button>
+
+        <!-- Slider Content -->
+        <div class="product-slider" id="hot-product-slider">
+          <% if (hotProducts.length> 0) { %>
+            <% hotProducts.forEach(product=> { %>
+              <div class="product-in-slider" id="hot-product-in-slider">
+
+                <img src="<%= product.image_path %>" alt="<%= product.name %>" width="40%" />
+                <h1>
+                  <%= product.name %>
+                </h1>
+
+
+                <%if(product.sale_price < product.price) { %>
+                  <strong>
+                    $<%= product.sale_price %>
+                  </strong>
+                  <p>
+                    Was $<%= product.price %>
+                  </p>
+                  <% } else { %>
+                    <strong>
+                      $<%= product.price %>
+                    </strong>
+                    <% } %>
+
+                    <br>
+                    <button type="click" class="add-to-cart-btn" data-name="<%= product.name %>"
+                      data-product-id="<%= product.id %>" data-price="<%= product.price %>"
+                      data-image_path="<%= product.image_path %>">
+                      Add to Cart
+                    </button>
+              </div>
+
+              <% }) %>
+                <% } else { %>
+                  <p>No products found</p>
+                  <% } %>
+        </div>
+      </section>
 
 
 
 
-    <footer>
-      <!-- Contact Section -->
-       <h4>Contact Us</h4> 
-       <p>jasonclone@masonworstbuy.com</p>
+      <footer>
+        <!-- Contact Section -->
+        <h4>Contact Us</h4>
+        <p>jasonclone@masonworstbuy.com</p>
 
-      <p>© 2024 Worst Buy</p>
-    </footer>
-  </main>
+        <p>© 2024 Worst Buy</p>
+      </footer>
+    </main>
 
     <script src="/assets/js/root.js"></script>
     <script src="/assets/js/shared/authTokenManager.js"></script>

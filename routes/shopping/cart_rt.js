@@ -78,6 +78,7 @@ router.route("/").get(verifyLogin, verifyCartAccessToken, (req, res) => {
   const accessToken = generateCartAccessToken(cartData);
   res.cookie("cartAccessToken", accessToken, { httpOnly: true });
 
+  
   const totalItems = cartData.reduce((sum, item) => sum + item.quantity, 0);
   const totalPrice = cartData.reduce((sum, item) => sum + item.quantity * parseFloat(item.price), 0);
   const loggedIn = req.isLoggedIn;

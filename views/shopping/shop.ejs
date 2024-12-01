@@ -77,7 +77,7 @@
                               </form>
                               <% } %>
 
-                                <% if (isAdmin) { %>
+                                <% if (you && you.is_admin) { %>
                                   <!-- Form for editing the product -->
                                   <form class="edit-product-form" enctype="multipart/form-data">
                                     <h3>ADMIN FIELDS</h3>
@@ -131,7 +131,7 @@
 
 
           <!-- Admin: Add New Product Form -->
-          <% if (isAdmin) { %>
+          <% if (you && you.is_admin) { %>
             <h3>Add a New Product</h3>
             <form class="add-product-form" enctype="multipart/form-data">
               <label>New Product ID:</label>

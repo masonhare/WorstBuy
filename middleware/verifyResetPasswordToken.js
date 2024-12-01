@@ -19,7 +19,7 @@ const verifyResetPasswordToken = async (req, res, next) => {
 
         // find user in the database with the matching reset token
         const user = await User.findOne({ where: { reset_password_code: token } });
-        console.log("User found with reset token:", user || "NO USER FOUND"); // Log the user object
+        console.log("User found with reset token:", user); // Log the user object
 
         if (!user) {
             console.error("Invalid reset token from query string. (verifyResetPasswordToken middleware)");

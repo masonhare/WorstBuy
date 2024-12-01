@@ -49,13 +49,19 @@
                   Was $<%= product.price %>
                 </p>
                 <br>
-                
-                <button type="button" class="add-to-cart-btn" data-name="<%= product.name %>"
-                  data-product-id="<%= product.id %>" data-price="<%= product.sale_price %>"
-                  data-image_path="<%= product.image_path %>">
-                  Add to Cart
-                </button>
 
+                <%if(product.stock===0) { %>
+                  <p style="color: red;">Out of Stock</p>
+                  <% } else { %>
+                    <p>Stock: <%= product.stock %>
+                    </p>
+                    <button type="button" class="add-to-cart-btn" data-name="<%= product.name %>"
+                      data-product-id="<%= product.id %>" data-price="<%= product.sale_price %>"
+                      data-image_path="<%= product.image_path %>">
+                      Add to Cart
+                    </button>
+                    <% } %>
+              
               </div>
 
               <% }) %>

@@ -81,6 +81,8 @@ document.addEventListener("DOMContentLoaded", () => {
           // Re-enable the button after request completes or fails
           buttonSubmitChosen.disabled = false;
           buttonSubmitChosen.textContent = originalButtonText; // Reset button text
+          //reload the page
+          window.location.reload();
         }
       }
       else if (buttonSubmitChosen.classList.contains("remove-from-cart")) { // otherwise if remove button was submitted
@@ -106,6 +108,8 @@ document.addEventListener("DOMContentLoaded", () => {
           // Re-enable the button after request completes or fails
           buttonSubmitChosen.disabled = false;
           buttonSubmitChosen.textContent = originalButtonText; // Reset button text
+          //reload the page
+          window.location.reload();
         }
       }
     });
@@ -154,7 +158,7 @@ document.addEventListener("DOMContentLoaded", () => {
         // Re-enable the button after request completes or fails
         clearCartButton.disabled = false;
         clearCartButton.textContent = originalButtonText; // Reset button text
-        //redirect to cart page
+        //reload the page
         window.location.reload();
 
 

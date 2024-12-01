@@ -102,22 +102,19 @@ function calculateTimeRemaining(timeInSecondsLeft) {
  * @returns {void} Renders the auth page with login/register options.
  */
 router.route("/")
-  .get(verifyLogin, verifyCartAccessToken, (req, res) => {
+  .get(verifyLogin, verifyCartAccessToken, async(req, res) => {
     if (req.isLoggedIn) {
       console.log("Already logged in! Redirecting to profile.");
       return res.redirect("/myprofile");
     }
-
-    const loggedIn = req.isLoggedIn;
-    const email = req.userData ? req.userData.email : "email undefined";
+    
     const cartData = req.cartData || [];
     const totalItems = cartData.reduce((sum, item) => sum + item.quantity, 0);
 
     res.render("account/auth", {
       title: "Login/Register",
       siteName: "Worst Buy",
-      loggedIn, // (header.ejs)
-      email, // (header.ejs)
+      loggedIn: req.isLoggedIn, // (header.ejs)
       totalItems, // (header.ejs)
     });
   });
@@ -256,8 +253,8 @@ router.route("/login_request")
       }
 
       // Generate tokens
-      const accessToken = generateAccessToken({ email: user.email });
-      const refreshToken = generateRefreshToken({ email: user.email });
+      const accessToken = generateAccessToken({ name: user.name, email: user.email });
+      const refreshToken = generateRefreshToken({ name: user.name, email: user.email });
 
       //* Set cookies
       res.cookie("userAccessToken", accessToken, {
@@ -293,7 +290,7 @@ router.route("/login_request")
  */
 router.route("/register_request")
   .post(async (req, res) => {
-    const { email, password } = req.body;
+    const { name, email, password } = req.body;
 
     try {
       // check if user object email already exists in the database
@@ -304,8 +301,9 @@ router.route("/register_request")
 
       // Create a user object with the provided data
       const userDetails = {
-        email: email,
-        password: password, // Will be hashed in the User model before saving
+        name,
+        email,
+        password, // Will be hashed in the User model before saving
         is_admin: false,
         admin_code: null,
       };
@@ -391,13 +389,10 @@ router.route("/reset_password").post(verifyLogin, async (req, res) => {
     console.log("Auth Access Token Expired or logged out entirely. Cannot change password. Page should be refreshed. (/reset_password:POST)");
     return res.status(400).json({ message: "Auth Access Token Expired or logged out entirely. Cannot change password. Page should be refreshed." });
   }
-  const email = req.userData.email;
-  if (!email) {
-    return res.status(400).json({ message: "Email not found in access token. Cannot change password." });
-  }
 
   try {
     // Find user by email
+    const email = req.userData.email;
     const user = await User.findOne({ where: { email } });
     if (!user) {
       console.error("User currently logged in does not exist in the database anymore. (/reset_password:POST)");
@@ -408,8 +403,6 @@ router.route("/reset_password").post(verifyLogin, async (req, res) => {
     const resetToken = crypto.randomBytes(32).toString("hex"); // 32 random hex characters
     const expiryTime = new Date(); // current date and time
     expiryTime.setMinutes(expiryTime.getMinutes() + 5); // 5 minutes from now
-
-
 
     // get user id
     const userId = user.id;
@@ -511,7 +504,7 @@ router.route("/reset_password").post(verifyLogin, async (req, res) => {
       }
 
 
-      // Update user's password and clear reset token
+      // Update user's password and clear reset token and expiry
       User.prototype.modifyUser(user.id, { password: newPassword, reset_password_code: null, reset_link_expires: null });
 
       res.status(200).json({ message: "Password updated successfully." });

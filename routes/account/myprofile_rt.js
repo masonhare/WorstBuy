@@ -64,9 +64,9 @@ router.route("/").get(verifyLogin, verifyCartAccessToken, async (req, res) => {
   // Fetch the user's email from the database
   try {
     // Find the user in the database by email
-    const user = await User.findOne({ where: { email: userData.email } });
+    const you = await User.findOne({ where: { email: userData.email } });
 
-    if (!user) {
+    if (!you) {
       console.error("User currently logged in does not exist in the database anymore. (/myprofile:GET)");
       return res.status(403).json({ message: "User currently logged in does not exist in the database anymore." });
     }
@@ -76,9 +76,8 @@ router.route("/").get(verifyLogin, verifyCartAccessToken, async (req, res) => {
 
     res.render("account/myprofile", {
       title: "User Profile",
-      email: user.email, // Pass the email from DB to the EJS template
-      isAdmin: user.is_admin, // Pass the is_admin from DB  to the EJS template
-      loggedIn: loggedIn, //  (header.ejs)
+      you, // (header.ejs)
+      loggedIn: true, //  (header.ejs)
       totalItems, // (header.ejs)
       siteName: "Worst Buy", // (header.ejs)
     });
@@ -89,48 +88,6 @@ router.route("/").get(verifyLogin, verifyCartAccessToken, async (req, res) => {
   }
 });
 
-//get: myprofile/account_manager
-
-router.route("/account_manager").get(verifyLogin, verifyCartAccessToken, async (req, res) => {
-  const loggedIn = req.isLoggedIn; // Get the 'req.isLoggedIn' from middleware
-
-  // Verify access token
-  if (!loggedIn) {
-    console.log("Auth Access token expired or logged out entirely. Page should be refreshed.");
-    return res.status(400).json({ message: "Auth Access token expired or logged out entirely. Page should be refreshed." });
-  }
-
-
-  //since the user is logged in, we can access the user data from req.user
-  const userData = req.userData; // Get the 'req.userData' from verifyLogin middleware
-
-  // Fetch the user's email from the database
-  try {
-    // Find the user in the database by email
-    const user = await User.findOne({ where: { email: userData.email } });
-
-    if (!user) {
-      console.error("User currently logged in does not exist in the database anymore. (/myprofile/account_manager:GET)");
-      return res.status(403).json({ message: "User currently logged in does not exist in the database anymore." });
-    }
-
-    //** fields needed to be calculated to render the partial header.ejs view
-    const cartData = req.cartData; // Get the 'req.cart' from middleware
-    const totalItems = cartData.reduce((sum, item) => sum + item.quantity, 0); // Calculate total items in cart
-
-    res.render("account/accountManager", {
-      title: "Account Manager",
-      email: user.email, // Pass the email from DB to the EJS template
-      loggedIn: loggedIn, //  (header.ejs)
-      totalItems, // (header.ejs)
-      siteName: "Worst Buy", // (header.ejs)
-    });
-
-  } catch (error) {
-    console.error("Error accessing db (/myprofile/account_manager:GET):", error);
-    return res.status(500).json({ message: "Error accessing db" });
-  }
-});
 
 //admin route to view all users in database and be able to edit/delete them
 router.route("/admin/view_users").get(verifyLogin, verifyCartAccessToken, async (req, res) => {
@@ -144,8 +101,8 @@ router.route("/admin/view_users").get(verifyLogin, verifyCartAccessToken, async 
   const userData = req.userData; // Middleware user data
   try {
     // Find the user in the database by email from the middleware
-    const user = await User.findOne({ where: { email: userData.email } });
-    if (!user) {
+    const you = await User.findOne({ where: { email: userData.email } });
+    if (!you) {
       console.error("User currently logged in does not exist in the database anymore. (/myprofile/view_users:GET)");
       return res.status(403).json({ message: "User currently logged in does not exist in the database anymore." });
     }
@@ -167,18 +124,17 @@ router.route("/admin/view_users").get(verifyLogin, verifyCartAccessToken, async 
         where: {
           email: { [Op.like]: `%${search}%` }, // Sequelize Op for partial match
         },
-        attributes: ["id", "email", "is_admin"], // Select only these columns
+        attributes: ["id", "name", "email", "is_admin"], // Select only these columns
       });
     }
 
 
     res.render("account/viewUsers", {
       title: "View Users",
-      email: user.email, // your email
-      isAdmin: user.is_admin,
       users, // array of users to display in the table
       search, // Pass the search query back to the template
-      loggedIn, // (header.ejs)
+      you, // (header.ejs)
+      loggedIn: true, // (header.ejs)
       totalItems, // (header.ejs)
       siteName: "Worst Buy", // (header.ejs)
 
@@ -190,7 +146,7 @@ router.route("/admin/view_users").get(verifyLogin, verifyCartAccessToken, async 
 });
 
 router.route("/admin/addUser").post(verifyLogin, verifyCartAccessToken, async (req, res) => {
-  const { id, email, password, is_admin } = req.body;
+  const { id, name, email, password, is_admin } = req.body;
   console.log("Received user details:", { id, email, password, is_admin });
 
   try {
@@ -204,6 +160,7 @@ router.route("/admin/addUser").post(verifyLogin, verifyCartAccessToken, async (r
     //*parseint id to be used correctly in the if statement
     let idInt = parseInt(id);
 
+    // if no user with given id or email exists, proceed to add user
     if (!existingUser) {
       console.log("No user found with given id or email. No conflicts, so proceeding to add user.");
     }
@@ -222,7 +179,7 @@ router.route("/admin/addUser").post(verifyLogin, verifyCartAccessToken, async (r
       }
     }
 
-    await User.prototype.addUser({ id, email, password, is_admin });
+    await User.prototype.addUser({ id, name, email, password, is_admin });
 
     return res.status(200).json({ message: "User added successfully." });
 
@@ -265,8 +222,6 @@ router.route("/admin/edit_user/:id").get(verifyLogin, verifyCartAccessToken, asy
       return res.status(403).json({ message: "User currently logged in does not exist in the database anymore." });
     }
 
-    const isAdmin = you.is_admin;
-
     // calculations needed for header.ejs
     const cartData = req.cartData; // Cart data for header
     const totalItems = cartData.reduce((sum, item) => sum + item.quantity, 0);
@@ -276,10 +231,9 @@ router.route("/admin/edit_user/:id").get(verifyLogin, verifyCartAccessToken, asy
 
     res.render("account/editUser", {
       title: "Edit User",
-      user,
-      isAdmin,
-      email: you.email, // (header.ejs)
-      loggedIn: req.isLoggedIn, // (header.ejs)
+      user, // user to edit
+      you, // (header.ejs)
+      loggedIn: true, // (header.ejs)
       totalItems, // (header.ejs)
       siteName: "Worst Buy", // (header.ejs)
     });
@@ -291,11 +245,9 @@ router.route("/admin/edit_user/:id").get(verifyLogin, verifyCartAccessToken, asy
   .post(verifyLogin, verifyCartAccessToken, async (req, res) => {
     const { id } = req.params; // Get the user ID of user to edit from the URL
     console.log("Editing user with id:", id);
-    const { newId, email, password, is_admin } = req.body;
-    console.log("New user details:", { newId, email, password, is_admin });
+    const { newId, name, email, password, is_admin } = req.body;
+
     try {
-
-
       // check if id to update to already is used by another user other than the one we are editing
       const existingUserWithNewID = await User.findOne({ where: { id: newId } });
 
@@ -314,7 +266,7 @@ router.route("/admin/edit_user/:id").get(verifyLogin, verifyCartAccessToken, asy
         return res.status(400).json({ message: "User with new email already exists. Not updating user." });
       }
 
-      await User.prototype.modifyUser(id, { id: newId, email, password, is_admin });
+      await User.prototype.modifyUser(id, { id: newId, name, email, password, is_admin });
       // return  success message. in frontend, redirect back to myprofile/admin/view_users
       return res.status(200).json({ message: "User updated successfully." });
 

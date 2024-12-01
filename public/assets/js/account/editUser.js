@@ -21,6 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
             //extract form data
             const id = editUserForm.querySelector('.id').value; //old id stored by hidden readonly input
             const newId = editUserForm.querySelector('.newId').value;
+            const name = editUserForm.querySelector('.name').value;
             const email = editUserForm.querySelector('.email').value;
             const password = editUserForm.querySelector('.password').value;
             const is_admin = editUserForm.querySelector('.is_admin').value;
@@ -28,6 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // Create an object with the data to send
             const formData = {
                 newId,
+                name,
                 email,
                 password,
                 is_admin

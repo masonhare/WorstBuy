@@ -48,16 +48,6 @@ router.route("/").get(verifyLogin, verifyCartAccessToken, async (req, res) => {
   const loggedIn = req.isLoggedIn;
   const cartData = req.cartData || [];
   const totalItems = cartData.reduce((sum, item) => sum + item.quantity, 0); // Calculate total items in cart
-  let email; // User's email address
-
-
-  // Get the user's email address
-  if (loggedIn) {
-    email = req.userData.email;
-  }
-
-  // isAdmin determines whether the ejs renders the admin data on the profile page or not
-  let isAdmin;
 
   // Get the search term from the query string
   const searchTerm = req.query.shopSearch || "";
@@ -74,22 +64,13 @@ router.route("/").get(verifyLogin, verifyCartAccessToken, async (req, res) => {
       product.description.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
+    let you;
     if (loggedIn) {
       // Get user data from the request object (added by verifyLogin middleware)
       const userData = req.userData;
 
-      // Check if user is an admin (the query will return an empty array if the user is not an admin)
-      //orm code
-      const user = await User.findAll({ where: { email: userData.email, is_admin: 1 } });
+      you = await User.findOne({ where: { email: userData.email } });
 
-      //user.length > 0 means in the database there is a user with the email and has is_admin = 1
-      isAdmin = user.length > 0;
-
-      if (!isAdmin) {
-        console.log("User is logged in but not an admin.");
-      } else {
-        console.log("User is logged in and is an admin.");
-      }
     }
 
     // Render shop page with relevant data
@@ -98,12 +79,10 @@ router.route("/").get(verifyLogin, verifyCartAccessToken, async (req, res) => {
       siteName: "Worst Buy",
       filteredProducts,
       searchTerm,
-      isAdmin,
-      loggedIn, // (header.ejs)
-      email, // (header.ejs)
-      totalItems, // (header.ejs)
       error: null,
-      searchTerm,
+      you, // (header.ejs)
+      loggedIn, // (header.ejs)
+      totalItems, // (header.ejs)
     })
   } catch (error) {
     console.error("Error fetching products:", error);
@@ -111,12 +90,11 @@ router.route("/").get(verifyLogin, verifyCartAccessToken, async (req, res) => {
       title: "Shop",
       siteName: "Worst Buy",
       filteredProducts: [],
-      searchTerm,
-      isAdmin,
-      loggedIn,
-      email,
-      totalItems,
       error: "Error fetching products from the database.",
+      searchTerm,
+      you, // (header.ejs)
+      loggedIn, // (header.ejs)
+      totalItems, // (header.ejs)
     });
   }
 });

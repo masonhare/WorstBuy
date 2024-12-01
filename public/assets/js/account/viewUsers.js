@@ -62,16 +62,18 @@ document.addEventListener('DOMContentLoaded', () => {
       //extract form data
 
       const id = addUserForm.querySelector('.id').value;
+      const name = addUserForm.querySelector('.name').value;
       const email = addUserForm.querySelector('.email').value;
       const password = addUserForm.querySelector('.password').value;
       const is_admin = addUserForm.querySelector('.is_admin').value;
 
       // Create an object with the data to send
       const formData = {
-        id: id,
-        email: email,
-        password: password,
-        is_admin: is_admin
+        id,
+        name,
+        email,
+        password,
+        is_admin,
       };
 
 

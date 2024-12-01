@@ -15,7 +15,7 @@
     <%- include('../partials/header.ejs') %> <!-- Include the header partial -->
 
         <main>
-            <% if (!isAdmin) { %>
+            <% if (!you.is_admin) { %>
                 <h1>Access Denied</h1>
                 <p>Only Worst Buy administrators can view this page.</p>
                 <% } else { %>
@@ -36,7 +36,10 @@
 
                         <label for="id">ID:</label>
                         <input type="number" id="id" class="id" name="id" step="1" min="1" required />
-
+                        
+                        <label for="name">Name:</label>
+                        <input type="text" id="name" class="name" name="name" required>
+                        
                         <label for="email">Email:</label>
                         <input type="email" id="email" class="email" name="email" required>
 
@@ -58,6 +61,7 @@
                         <thead>
                             <tr>
                                 <th>ID</th>
+                                <th>Name</th>
                                 <th>Email</th>
                                 <th>Role</th>
                                 <th>Actions</th>
@@ -71,8 +75,11 @@
                                             <%= user.id %>
                                         </td>
                                         <td>
+                                            <%= user.name %>
+                                        </td>
+                                        <td>
                                             <!-- if this user in table is you show "you" next to email-->
-                                            <% if(user.email === email) { %>
+                                            <% if(user.email === you.email) { %>
                                                 <strong>
                                                     <%= user.email %> (You)
                                                 </strong>

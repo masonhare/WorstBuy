@@ -105,6 +105,7 @@ document.addEventListener("DOMContentLoaded", () => {
   registerForm.addEventListener("submit", async (e) => {
     e.preventDefault(); // Prevent form from submitting
 
+    const name = document.getElementById("register-name").value; // Get name input value
     const email = document.getElementById("register-email").value; // Get email input value
     const password = document.getElementById("register-password").value; // Get password input value
 
@@ -112,7 +113,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const response = await fetch("/auth/register_request", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ name, email, password }),
       });
 
       const result = await response.json(); // Parse response data

@@ -19,7 +19,7 @@ require("dotenv").config();
 const verifyCartAccessToken = require("../middleware/verifyCartAccessToken.js");
 const verifyLogin = require("../middleware/verifyLogin.js");
 
-const { Product } = require("../models/index.js");
+const { Product, User } = require("../models/index.js");
 
 // initialize router
 const router = express.Router();
@@ -46,8 +46,6 @@ router.route("/").get(verifyLogin, verifyCartAccessToken, async(req, res) => {
   const cartData = req.cartData; // Get the 'req.cart' from middleware
   const totalItems = cartData.reduce((sum, item) => sum + item.quantity, 0); // Calculate total items in cart
 
-  const email = req.userData ? req.userData.email : "email undefined";
-
 
   const products = await Product.findAll();
 
@@ -61,13 +59,19 @@ router.route("/").get(verifyLogin, verifyCartAccessToken, async(req, res) => {
   const hotProducts = products.slice(0, 30);
 
 
+  let you;
+  if(loggedIn) {
+    const email = req.userData.email;
+    you = await User.findOne({ where: { email } });
+  }
+
   res.render("root", {
     title: "Home",
     onSaleProducts,
     hotProducts,
     siteName: "Worst Buy", // (header.ejs)
     loggedIn, // (header.ejs)
-    email, // (header.ejs)
+    you, // (header.ejs)
     totalItems, // (header.ejs)
   });
 });

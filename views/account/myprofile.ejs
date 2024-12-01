@@ -16,21 +16,41 @@
 
     <main>
       <div id="profile-header">
-        <h2>User Profile</h2>
-        <p>Email: <%= email %>
+        <h1>Hello, <%= you.name  %></h1>        
+        <p>Email: <%= you.email %>
         </p> <!-- Display user's email here -->
       </div>
 
       <div id="profile-data">
 
-        <% if (isAdmin) { %>
+
+      <div id="profile-data">
+          <h2>Account Options</h2>
+
+
+          <h3>Reset password</h3>
+          <button id="reset-password-button">Change Password</button>
+
+          <h3>Delete your account.</h3>
+          <button id="delete-account-button">Delete Account</button>
+      </div>
+
+
+        <% if (you.is_admin) { %>
 
           <!--admin UI-->
           <h2>Congratulations, you are an admin!</h2>
+          <h3>Privileges:</h3>
+          <ul>
+            <li>Add, edit, and delete user accounts</li>
+            <li>Add, edit, and delete products from the shop</li>
+          </ul>
 
           <!--view users button-->
           <a href="/myprofile/admin/view_users">Manage Worst Buy Users</a>
-          <br />
+          <br>
+          <br>
+
 
 
           <% } else { %>
@@ -40,9 +60,6 @@
 
             <% } %>
 
-              <br />
-              <!-- account manager link-->
-              <a href="myprofile/account_manager">Manage Account</a>
 
       </div>
 

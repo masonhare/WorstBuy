@@ -32,6 +32,7 @@ async function seedUsers() {
 
             // Default Admin User
             await User.create({
+                name: 'Admin Name',
                 email: 'admin@example.com',
                 password: 'adminpassword',  // Make sure to hash the password before adding
                 is_admin: true,
@@ -39,6 +40,7 @@ async function seedUsers() {
 
             // Default Client User
             await User.create({
+                name: 'Client Name',
                 email: 'client@example.com',
                 password: 'clientpassword',  // Make sure to hash the password before adding
                 is_admin: false,

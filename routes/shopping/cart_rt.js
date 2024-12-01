@@ -22,7 +22,7 @@ const verifyCartAccessToken = require("../../middleware/verifyCartAccessToken");
 const verifyLogin = require("../../middleware/verifyLogin");
 
 // Import the Product model
-const { Product } = require("../../models");
+const { Product, User } = require("../../models");
 
 const router = express.Router();
 
@@ -58,6 +58,44 @@ function calculateTimeRemaining(timeInSecondsLeft) {
   return { days, hours, minutes, seconds };
 }
 
+
+//* utility function to update cart data with the latest fields from the database
+async function updateCart(cartData) {
+  try {
+        let updatedCartData = [];
+        // Refresh the cart data prices with the latest sale_price from the database
+        for (const item of cartData) {
+          const product = await Product.findOne({ where: { id: item.productId } });
+    
+          if (product) {
+            if(product.stock == 0){
+              console.log(`Product ${item.name} stock is 0. Removing from cart data.`);
+              continue;
+            }
+            if(product.stock < item.quantity){
+              console.log(`Product ${item.name} stock is less than quantity in cart. Removing from cart data.`);
+              //remove the quantity that is more than stock
+              item.quantity = product.stock;
+            }
+            // update all fields
+            item.name = product.name;
+            item.price = product.sale_price;
+            item.image_path = product.image_path;
+            updatedCartData.push(item);
+
+          }
+          else {
+            console.log(`Product ${item.name} not found in database. Removing from cart data.`);
+            // do not push the item to the updated cart data
+          }
+        }
+        console.log("Cart Data updated successfully (updateCart)");
+        return updatedCartData;
+  } catch (error) {
+    throw new error("Error updating prices in cart data: (updateCart) ", error);
+  }
+}
+
 //* Routes
 
 /**
@@ -70,27 +108,37 @@ function calculateTimeRemaining(timeInSecondsLeft) {
  * @param {Response} res - Express Response object.
  * @returns {void} Renders the cart page with cart details.
  */
-router.route("/").get(verifyLogin, verifyCartAccessToken, (req, res) => {
+router.route("/").get(verifyLogin, verifyCartAccessToken, async (req, res) => {
   let cartData = req.cartData || [];
+
+  // update cart data with the latest fields from the database
+  cartData = await updateCart(cartData);
 
 
   // generate new token with updated cart data
   const accessToken = generateCartAccessToken(cartData);
   res.cookie("cartAccessToken", accessToken, { httpOnly: true });
 
-  
+
   const totalItems = cartData.reduce((sum, item) => sum + item.quantity, 0);
   const totalPrice = cartData.reduce((sum, item) => sum + item.quantity * parseFloat(item.price), 0);
   const loggedIn = req.isLoggedIn;
-  const email = req.userData ? req.userData.email : "email undefined";
+
+  let you;
+
+  if (loggedIn) {
+    const email = req.userData.email;
+    you = await User.findOne({ where: { email } });
+  }
+
 
   res.render("shopping/cart", {
-    cartData,
-    totalItems,
-    totalPrice,
-    loggedIn,
-    email,
     siteName: "Worst Buy",
+    cartData,
+    totalPrice,
+    you, // (header.ejs)
+    loggedIn, // (header.ejs)
+    totalItems, // (header.ejs)
   });
 });
 
@@ -154,6 +202,9 @@ router.route("/add").post(verifyCartAccessToken, async (req, res) => {
   const floatPrice = parseFloat(price);
   let cartData = req.cartData || [];
 
+  
+
+
   try {
     const existingItem = cartData.find((item) => item.productId === productId); // Check if item already exists in cart
 
@@ -206,6 +257,7 @@ router.route("/add").post(verifyCartAccessToken, async (req, res) => {
 router.route("/update").put(verifyCartAccessToken, async (req, res) => {
   const { productId, quantity } = req.body;
   let cartData = req.cartData || [];
+  
 
   try {
     // find the corresponding product in the database to get its stock
@@ -225,7 +277,12 @@ router.route("/update").put(verifyCartAccessToken, async (req, res) => {
 
     const existingItem = cartData.find((item) => item.productId === productId);
     if (existingItem) {
+      console.log(`Updating quantity of item with productId: ${productId} to ${quantity}`);
       existingItem.quantity = quantity;
+    }
+    else {
+      console.error("Item to update quantity for does not exist in cart! (productId: ", productId, ")");
+      return res.status(400).json({ message: "Item to update quantity for does not exist in cart!" });
     }
 
     const accessToken = generateCartAccessToken(cartData);

@@ -12,7 +12,7 @@
     <%- include('../partials/header.ejs') %> <!-- Include the header partial -->
 
         <main>
-            <% if (!isAdmin) { %>
+            <% if (!you.is_admin) { %>
                 <h1>Access Denied</h1>
                 <p>Only Worst Buy administrators can view this page.</p>
                 <% } else if (!user) { %>
@@ -29,6 +29,10 @@
                             <label for="id">ID:</label>
                             <input type="number" id="newId" class="newId" name="newId" value="<%= user.id %>" step="1"
                                 min="1" required />
+                            
+                            <label for="name">Name:</label>
+                            <input type="text" id="name" class="name" name="name" value="<%= user.name %>"
+                                required />
 
                             <label for="email">Email:</label>
                             <input type="email" id="email" class="email" name="email" value="<%= user.email %>"

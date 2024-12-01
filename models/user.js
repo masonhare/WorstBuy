@@ -38,6 +38,10 @@ const User = sequelize.define(
                 min: 0, // Ensures id cannot be negative
             },
         },
+        name: {
+            type: DataTypes.STRING,
+            allowNull: false,
+        },
         email: {
             type: DataTypes.STRING,
             allowNull: false,

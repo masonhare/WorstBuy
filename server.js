@@ -13,6 +13,7 @@
  * @requires ./utils/networkUtils.js
  * @requires ./config/dbconfig.js
  * @requires ./config/sslConfig.js
+ * @requires ./scripts/cron-jobs/updateEstDeliveryDates.js
  * @requires ./routes/root_rt      - (/)
  * @requires ./routes/account/auth_rt      - (/auth/*)
  * @requires ./routes/account/myprofile_rt - (/myprofile/*)
@@ -53,6 +54,9 @@ const { verifyDatabase } = require("./config/dbconfig.js");  // Import verifyDat
 
 // get fn for SSL object from the sslConfig module
 const getSSL = require("./config/sslConfig.js");
+
+// use the cron job to update the delivery dates
+require("./scripts/cron-jobs/updateEstDeliveryDates.js");
 
 // Routers
 const rootRouter = require("./routes/root_rt");

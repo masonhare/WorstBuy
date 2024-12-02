@@ -54,7 +54,7 @@ const Product = sequelize.define(
     stock: {
       type: DataTypes.INTEGER,
       allowNull: false,
-      defaultValue : 0,
+      defaultValue: 0,
       validate: {
         min: 0, // Ensures stock cannot be negative
       },
@@ -70,6 +70,10 @@ const Product = sequelize.define(
       validate: {
         min: 0, // Ensures bought_count cannot be negative
       },
+    },
+    delivery_date: { //estimated delivery date for each product
+      type: DataTypes.DATE,
+      allowNull: true,
     },
   },
   {
@@ -111,7 +115,7 @@ Product.prototype.modifyProduct = async function (productId, updates) {
     const [updated] = await Product.update(updates, {
       where: { id: productId },
     });
-    if(updated <= 0){
+    if (updated <= 0) {
       console.log("Product was not updated. No changes made!");
     }
     console.log("Product updated successfully!");
@@ -132,7 +136,7 @@ Product.prototype.deleteProduct = async function (productId) {
   try {
     console.log("Deleting product:", productId);
     const deleted = await Product.destroy({ where: { id: productId } });
-    if(deleted <= 0){
+    if (deleted <= 0) {
       throw new error("Product could not be deleted.");
     }
   } catch (error) {

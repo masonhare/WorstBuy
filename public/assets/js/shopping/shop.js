@@ -6,6 +6,7 @@
 */
 document.addEventListener("DOMContentLoaded", () => {
 
+
   //* utility function to validate the sale price. If its greater than or equal to the retail price, return false and display an error message on ejs
   function validateSalePrice(retailPrice, salePrice, errorMessage) {
 
@@ -46,13 +47,30 @@ document.addEventListener("DOMContentLoaded", () => {
       const newProductDescription = document.querySelector(".new-product-description-input").value;
       const newProductStock = document.querySelector(".new-product-stock-input").value;
       const newProductImage = document.querySelector(".new-product-image-input").files[0];
+      let newProductDeliveryDate = document.querySelector(".new-product-delivery-date-input").value;
+
+      //convert the delivery date to a Date object
+      newProductDeliveryDate = new Date(newProductDeliveryDate); 
+
+      //verify the delivery date is in the future
+
+      //get the current date
+      const currentDate = new Date();
+      //check if the delivery date is in the past
+      if (newProductDeliveryDate < currentDate) {
+        console.log("ERROR: Delivery date must be in the future.");
+        alert("ERROR: Delivery date must be in the future.");
+        return;
+      }
+
+
 
       //validate the sale price
       //get error message element
       const errorMessage = document.getElementById('new-product-sale-price-error');
-      const validationResult = validateSalePrice(newProductPrice, newProductSalePrice, errorMessage);
+      const priceValidationResult = validateSalePrice(newProductPrice, newProductSalePrice, errorMessage);
 
-      switch (validationResult) {
+      switch (priceValidationResult) {
         case 0: {
           newProductSalePrice = newProductPrice; //* Not on sale, so the same as retail price
           console.log("No sale price entered. Assuming product is not on sale.");
@@ -82,6 +100,7 @@ document.addEventListener("DOMContentLoaded", () => {
       formData.append("description", newProductDescription);
       formData.append("stock", newProductStock);
       formData.append("productImage", newProductImage); // Add the image file
+      formData.append("delivery_date", newProductDeliveryDate);
 
       const response = await fetch("/shop/admin/add_product", {
         method: "POST",
@@ -121,13 +140,28 @@ document.addEventListener("DOMContentLoaded", () => {
         const productDescription = form.querySelector(".edit-product-description-input").value;
         const productStock = form.querySelector(".edit-product-stock-input").value;
         const productImage = form.querySelector("input[type='file']").files[0]; // Get new image if uploaded
+        let productDeliveryDate = form.querySelector(".edit-product-delivery-date-input").value;
+
+        //convert the delivery date to a Date object
+        productDeliveryDate = new Date(productDeliveryDate);
+
+        //get the current date
+        const currentDate = new Date();
+        
+        //check if the delivery date is in the past
+        if (productDeliveryDate < currentDate) {
+          console.log("ERROR: Delivery date must be in the future.");
+          alert("ERROR: Delivery date must be in the future.");
+          return;
+        }
+
 
         //validate the sale price
         //get error message element
         const errorMessage = document.getElementById('edit-product-sale-price-error');
-        const validationResult = validateSalePrice(productPrice, productSalePrice, errorMessage);
+        const priceValidationResult = validateSalePrice(productPrice, productSalePrice, errorMessage);
 
-        switch (validationResult) {
+        switch (priceValidationResult) {
           case 0: {
             productSalePrice = productPrice; //* Not on sale, so the same as retail price
             console.log("No sale price entered. Assuming product is not on sale.");
@@ -157,6 +191,7 @@ document.addEventListener("DOMContentLoaded", () => {
         formData.append("description", productDescription);
         formData.append("stock", productStock);
         formData.append("productImage", productImage); // Include new image if available to be used by multer
+        formData.append("delivery_date", productDeliveryDate);
 
         const response = await fetch("/shop/admin/edit_product", {
           method: "PUT",

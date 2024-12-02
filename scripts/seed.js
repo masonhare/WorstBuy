@@ -71,6 +71,7 @@ async function seedProducts() {
           sale_price: 5999.99,
           stock: 100,
           image_path: '/assets/uploads/default_image.png',
+          delivery_date: new Date(2024, 11, 31, 23, 59, 59), // months are 0-indexed
         });
   
       }

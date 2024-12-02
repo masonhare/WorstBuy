@@ -111,7 +111,7 @@ router.route("/").get(verifyLogin, verifyCartAccessToken, async (req, res) => {
  * @throws {Error} Error adding product.
  */
 router.route("/admin/add_product").post(upload.single("productImage"), async (req, res) => {
-  const { product_id, name, price, sale_price, stock, description } = req.body;
+  const { product_id, name, price, sale_price, stock, description, delivery_date } = req.body;
   const image_path = req.file ? req.file.path : null;
 
   try {
@@ -149,6 +149,7 @@ router.route("/admin/add_product").post(upload.single("productImage"), async (re
       description,
       stock,
       image_path: relativeImagePath,
+      delivery_date
     });
 
     console.log("Product added successfully!");
@@ -172,7 +173,7 @@ router.route("/admin/add_product").post(upload.single("productImage"), async (re
  * @throws {Error} Product could not update.
  */
 router.route("/admin/edit_product").put(upload.single("productImage"), async (req, res) => {
-  const { product_id, new_id, name, price, sale_price, stock, description } = req.body; //dont include image_path here, multer will handle it
+  const { product_id, new_id, name, price, sale_price, stock, description, delivery_date } = req.body; //dont include image_path here, multer will handle it
 
   //** CRUCIAL */
   const productID = parseInt(product_id); //convert to integer for comparison
@@ -209,6 +210,7 @@ router.route("/admin/edit_product").put(upload.single("productImage"), async (re
       description,
       stock,
       image_path: relativeImagePath,
+      delivery_date
     });
 
     console.log("Product updated successfully!");

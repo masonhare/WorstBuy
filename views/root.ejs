@@ -13,8 +13,8 @@
 </head>
 
 <body>
-
-  <%- include('partials/header') %> <!-- Include the header partial -->
+  <%- include('partials/header') %>
+    <!-- Include the header partial -->
 
     <main>
       <!--* Home Section -->
@@ -26,42 +26,47 @@
       <!--* On sale Products Section -->
       <h2>On Sale</h2>
       <section class="product-slider-container" id="sale-product-slider-container">
-
         <!-- Navigation Buttons -->
-        <button class="product-slider-prev-btn" id="sale-product-slider-prev-btn"></button>
-        <button class="product-slider-next-btn" id="sale-product-slider-next-btn"></button>
+        <button class="product-slider-prev-btn" id="sale-product-slider-prev-btn">
+          <img class="img" src="/assets/images/left_arrow.png" alt="Previous" />
+        </button>
+        <button class="product-slider-next-btn" id="sale-product-slider-next-btn">
+          <img class="img" src="/assets/images/right_arrow.png" alt="Next" />
+        </button>
 
         <!-- Slider Content -->
         <div class="product-slider" id="sale-product-slider">
-          <% if (onSaleProducts.length> 0) { %>
-            <% onSaleProducts.forEach(product=> { %>
+          <% if (onSaleProducts.length> 0) { %> <% onSaleProducts.forEach(product=> { %>
               <div class="product-in-slider" id="sale-product-in-slider">
-
                 <img src="<%= product.image_path %>" alt="<%= product.name %>" width="40%" />
-                <h1>
-                  <%= product.name %>
-                </h1>
 
-                <strong>
+                <span class="product-name clamp3">
+                  <%= product.name %>
+                </span>
+
+                <strong class="product-sale-price clamp">
                   $<%= product.sale_price %>
                 </strong>
-                <p>
-                  Was $<%= product.price %>
+                <p class="product-was-price clamp">$<%= product.price %>
                 </p>
-                <br>
-
-                <%if(product.stock===0) { %>
-                  <p style="color: red;">Out of Stock</p>
+                <!--if sale price is 30% less than the original price, display a special offer message-->
+                <%if(product.sale_price < product.price * 0.7) { %>
+                  <p class="hot-deal-text clamp">Hot Deal</p>
                   <% } else { %>
-                    <p>Stock: <%= product.stock %>
-                    </p>
-                    <button type="button" class="add-to-cart-btn" data-name="<%= product.name %>"
-                      data-product-id="<%= product.id %>" data-price="<%= product.sale_price %>"
-                      data-image_path="<%= product.image_path %>">
-                      Add to Cart
-                    </button>
+                    <br />
                     <% } %>
-              
+                      <%if(product.stock===0) { %>
+                        <br>
+                        <p>Out of Stock</p>
+                        <% } else { %>
+                          <p>Stock: <%= product.stock %>
+                          </p>
+                          <button type="button" class="add-to-cart-btn" data-name="<%= product.name %>"
+                            data-product-id="<%= product.id %>" data-price="<%= product.sale_price %>"
+                            data-image_path="<%= product.image_path %>">
+                            Add to Cart
+                          </button>
+                          <% } %>
               </div>
 
               <% }) %>
@@ -75,48 +80,57 @@
 
       <h2>Hot Products</h2>
       <section class="product-slider-container" id="hot-product-slider-container">
-
         <!-- Navigation Buttons -->
-        <button class="product-slider-prev-btn" id="hot-product-slider-prev-btn"></button>
-        <button class="product-slider-next-btn" id="hot-product-slider-next-btn"></button>
+        <button class="product-slider-prev-btn" id="hot-product-slider-prev-btn">
+          <img class="img" src="/assets/images/left_arrow.png" alt="Previous" />
+        </button>
+        <button class="product-slider-next-btn" id="hot-product-slider-next-btn">
+          <img class="img" src="/assets/images/right_arrow.png" alt="Next" />
+        </button>
 
         <!-- Slider Content -->
         <div class="product-slider" id="hot-product-slider">
-          <% if (hotProducts.length> 0) { %>
-            <% hotProducts.forEach(product=> { %>
+          <% if (hotProducts.length> 0) { %> <% hotProducts.forEach(product=> {
+              %>
               <div class="product-in-slider" id="hot-product-in-slider">
-
                 <img src="<%= product.image_path %>" alt="<%= product.name %>" width="40%" />
-                <h1>
+                <span class="product-name clamp3">
                   <%= product.name %>
-                </h1>
-
+                </span>
 
                 <%if(product.sale_price < product.price) { %>
-                  <strong>
+                  <strong class="product-sale-price clamp">
                     $<%= product.sale_price %>
                   </strong>
-                  <p>
-                    Was $<%= product.price %>
+                  <p class="product-was-price clamp">$<%= product.price %>
                   </p>
-                  <% } else { %>
-                    <strong>
-                      $<%= product.price %>
-                    </strong>
-                    <% } %>
+                  <!--* if sale price is 30% less than the original price, display a special offer message -->
+                  <%if(product.sale_price < product.price * 0.7) { %>
+                    <p class="hot-deal-text clamp">Hot Deal</p>
+                    <% } else {%>
+                      <br />
+                      <% } %>
+                        <% } else { %>
+                          <strong class="product-price clamp">
+                            $<%= product.price %>
+                          </strong>
+                          <br>
+                          <br>
+                          <% } %>
 
-                    <br>
-                    <%if(product.stock===0) { %>
-                      <p style="color: red;">Out of Stock</p>
-                      <% } else { %>
-                        <p>Stock: <%= product.stock %>
-                        </p>
-                        <button type="button" class="add-to-cart-btn" data-name="<%= product.name %>"
-                          data-product-id="<%= product.id %>" data-price="<%= product.sale_price %>"
-                          data-image_path="<%= product.image_path %>">
-                          Add to Cart
-                        </button>
-                        <% } %>
+
+                            <%if(product.stock===0) { %>
+                              <br>
+                              <p>Out of Stock</p>
+                              <% } else { %>
+                                <p>Stock: <%= product.stock %>
+                                </p>
+                                <button type="button" class="add-to-cart-btn" data-name="<%= product.name %>"
+                                  data-product-id="<%= product.id %>" data-price="<%= product.sale_price %>"
+                                  data-image_path="<%= product.image_path %>">
+                                  Add to Cart
+                                </button>
+                                <% } %>
               </div>
 
               <% }) %>
@@ -125,9 +139,6 @@
                   <% } %>
         </div>
       </section>
-
-
-
 
       <footer>
         <!-- Contact Section -->
@@ -140,7 +151,6 @@
 
     <script src="/assets/js/root.js"></script>
     <script src="/assets/js/shared/authTokenManager.js"></script>
-
 </body>
 
 </html>

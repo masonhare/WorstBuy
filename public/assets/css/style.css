@@ -3,6 +3,74 @@
 
 /**universal styles */
 
+/* General body styling */
+body {
+  background-color: #fff;
+  /* Sets the background color */
+  color: #040c13;
+  /* Sets the text color */
+  font-family: "Human BBY Digital", "Human Fallback", Arial, Helvetica, sans-serif;
+  /* Sets the font family */
+  font-size: 13px;
+  /* Sets the font size */
+  line-height: 1.2;
+  /* Sets the line height */
+  margin: 0;
+  /* Removes default margin */
+}
+
+.clamp3,
+.clamp2,
+.clamp {
+  /** Allow text to wrap */
+  word-wrap: break-word;
+
+  font-size: large;
+  /* Sets the font size */
+  line-height: 1em;
+  /* Increase line height for spacing */
+
+  border: none;
+  margin: none;
+  padding: none;
+  /* Adds a border around the box */
+  overflow: hidden;
+  /* Hides any text beyond the 3rd line */
+  overflow: ellipsis;
+  /* Adds an ellipsis to indicate hidden text */
+  width: 100%;
+  /* Fixed width for all boxes */
+
+  display: -webkit-box;
+  /* Establishes the box layout for clamping */
+  -webkit-box-orient: vertical;
+  /* Sets the box orientation to vertical */
+
+
+
+}
+
+.clamp3 {
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  min-height: 3em;
+  max-height: 3em;
+}
+.clamp2 {
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  min-height: 2em;
+  max-height: 2em;
+}
+.clamp {
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  min-height: 1em;
+  max-height: 1em;
+}
+
+
+
 /* Hide elements with the 'hidden' class */
 .hidden {
   display: none;
@@ -242,6 +310,7 @@ shop-search {
   /* Pushes the bottom header below the top header, adjust as needed */
   left: 0px;
   /* Ensure its left touches the left of the screen */
+
   height: 40px;
   /* Set a fixed height for the bottom header */
   z-index: 999;
@@ -296,22 +365,38 @@ shop-search {
 
 }
 
-.product h1 {
-  font-size: 1.2em;
-  margin: 0;
-  line-height: 1.2em;
-  height: 1.2em;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.product-price {
+  /*price color */
+  font-size: large;
+
+}
+.product-sale-price {
+  /*rating color */
+  color: #bc1212;
+  font-size: large;
+}
+.product-was-price {
+  /*strike through text */
+  text-decoration: line-through;
+  font-size: medium;
+}
+.hot-deal-text {
+  /*hot deal text */
+  color: #bc1212;
+  font-size: medium;
+
 
 }
 
 
 .product-slider-container {
   border: #bc1212 2px solid;
-  padding-left: 10px;
-  height: 350px;
-  width: 65%;
+  padding-left: 45px;
+  padding-right: 45px;
+  padding-top: 0;
+  padding-bottom: 0;
+  height: 280px;
+  width: 740px;
   overflow: hidden;
   /*center the container */
   margin-left: 40px;
@@ -325,35 +410,13 @@ shop-search {
   display: none;
 }
 
-.product-slider-prev-btn {
-  padding: 0;
-  z-index: 10;
-  /* make the button go to center left of parent container */
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 3%;
-  height: 100%;
-
-}
-
-.product-slider-next-btn {
-  padding: 0;
-  z-index: 10;
-  /* make the button go to center right of parent container */
-  position: absolute;
-  right: 0;
-  top: 0;
-  width: 3%;
-  height: 100%;
-
-
-}
 
 .product-slider {
   display: flex;
   width: 100%;
   height: 100%;
+  padding: 0;
+  border: none;
   transition: transform 0.5s ease;
   -webkit-transition: transform 0.5s ease;
   -moz-transition: transform 0.5s ease;
@@ -361,50 +424,68 @@ shop-search {
   -o-transition: transform 0.5s ease;
 }
 
+.product-slider-prev-btn,
+.product-slider-next-btn {
+  padding: 0;
+  z-index: 10;
+  position: absolute;
+  top: 0;
+  width: 65px;
+  height: 100%;
+  border: none;
+  background-color: white;
+
+}
+
+.product-slider-prev-btn {
+  left: 0;
+}
+
+.product-slider-next-btn {
+  right: 0;
+}
+
+.product-slider-prev-btn img,
+.product-slider-next-btn img {
+  width: 100%;
+  height: 50%;
+  object-fit: cover;
+  /* Prevents image distortion */
+}
+
+.product-slider-prev-btn img.disabled,
+.product-slider-next-btn img.disabled {
+  filter: invert(1) brightness(0.5) contrast(20%) saturate(100);
+  -webkit-filter: invert(1) brightness(0.5) contrast(20%) saturate(100);
+}
+
 
 .product-in-slider {
   flex: 0 0 auto;
-  width: 20%;
+  width: 145px;
   height: 100%;
   margin-left: 20px;
   margin-right: 20px;
-  border: #bc1212 2px solid;
+  border: none;
 
-  /** Allow text to wrap */
-  word-wrap: break-word;
+
 
 }
 
 .product-in-slider img {
   width: 100%;
+  height: 45%;
   object-fit: cover;
 }
 
-.product-in-slider h1 {
-  font-size: 1.5em;
-  margin: 0;
-
-  font-weight: normal;
-  line-height: 1em;
 
 
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  line-clamp: 3;
-  /* Number of lines to show */
 
-  min-height: 3em;
+.product-in-slider .product-name {
+
+  color: #bb01ff;
+
 }
-
-
-
-
-
-
-
 
 
 
@@ -419,7 +500,7 @@ main {
 
 
 /* Add to the existing media query to target mobile devices */
-@media (max-width: 600px) {
+@media (max-width: 800px) {
 
 
   header:hover {
@@ -449,5 +530,69 @@ main {
     height: 100%;
 
   }
+
+  /**product styles */
+
+  .product {
+    width: 100%;
+  }
+
+  .product-slider-container {
+    width: 320px;
+    height: 230px;
+    margin-left: 0;
+    margin-right: 0;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .product-slider {
+    height: 100%;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+  }
+
+  .product-in-slider {
+    width: 70px;
+    height: 100%;
+    margin-left: 5px;
+    margin-right: 5px;
+
+  }
+
+  .product-in-slider img {
+    width: 100%;
+    height: 70px;
+  }
+
+  .product-in-slider h1 {
+    font-size: 1em;
+    min-height: 3em;
+  }
+
+
+  .product-slider-prev-btn,
+  .product-slider-next-btn {
+    width: 15px;
+    height: 100%;
+
+  }
+
+  .product-slider-prev-btn img,
+  .product-slider-next-btn img {
+    height: 100%;
+    width: 100%;
+  }
+
+  .product-slider-prev-btn img.disabled,
+  .product-slider-next-btn img.disabled {
+    filter: invert(1) brightness(0.5) contrast(20%) saturate(100);
+    -webkit-filter: invert(1) brightness(0.5) contrast(20%) saturate(100);
+  }
+
+
+
+
 
 }

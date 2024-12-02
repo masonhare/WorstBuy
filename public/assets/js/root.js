@@ -4,11 +4,22 @@
  */
 document.addEventListener('DOMContentLoaded', () => {
 
-    //* utility Function to update any product slider position (for sale AND hot products)
+
+    //* Utility Function to update any product slider position (for sale AND hot products)
     function updateProductSliderPos(slider, products, currentSlide) {
-        const productWidth = products[currentSlide].clientWidth + 43.33; // Get the width of a product plus the gap
-        const offset = currentSlide * (productWidth); // Calculate the offset with account for gap
-        slider.style.transform = `translateX(-${offset}px)`; // Move the slider
+        const style = window.getComputedStyle(products[currentSlide]);
+
+        // Get the marginLeft and marginRight values, removing the 'px' suffix
+        const gap = parseFloat(style.marginLeft) + parseFloat(style.marginRight); // Get the gap between products
+
+        // Get the width of a product plus the gap
+        const productWidth = products[currentSlide].clientWidth + gap;
+
+        // Calculate the offset with account for the gap
+        const offset = currentSlide * productWidth;
+
+        // Move the slider
+        slider.style.transform = `translateX(-${offset}px)`;
     }
 
 
@@ -22,19 +33,43 @@ document.addEventListener('DOMContentLoaded', () => {
     const saleProducts = saleProductSlider.querySelectorAll(".product-in-slider");
     const saleProductCount = saleProducts.length; // Number of products
 
+    //logic to gray out the prev and next buttons when the slider is at the beginning or end
+    function updateSaleProductNavBtns() {
+        if (saleProductCurrentSlide >= saleProductCount - 4) {
+            saleProductSliderNextBtn.querySelector(".img").classList.add("disabled");
+        }
+        else {
+            saleProductSliderNextBtn.querySelector(".img").classList.remove("disabled");
+        }
+        if (saleProductCurrentSlide === 0) {
+            console
+            saleProductSliderPrevBtn.querySelector(".img").classList.add("disabled");
+        }
+        else {
+            console.log(``);
+            saleProductSliderPrevBtn.querySelector(".img").classList.remove("disabled");
+        }
+    }
+
+    updateSaleProductNavBtns(); // Call the function on page load to set up correct button states
+
     //* Event listeners for sale product slider prev and next buttons
     saleProductSliderPrevBtn.addEventListener("click", () => {
         if (saleProductCurrentSlide != 0) {
-            saleProductCurrentSlide--;
+            saleProductCurrentSlide -= 1;
             updateProductSliderPos(saleProductSlider, saleProducts, saleProductCurrentSlide);
+            updateSaleProductNavBtns();
+            return;
         }
 
     });
 
     saleProductSliderNextBtn.addEventListener("click", () => {
         if (saleProductCurrentSlide != saleProductCount - 1 && saleProductCurrentSlide < saleProductCount - 4) { // Subtract to account for the number of products visible at a time
-            saleProductCurrentSlide++;
+            saleProductCurrentSlide += 1;
             updateProductSliderPos(saleProductSlider, saleProducts, saleProductCurrentSlide);
+            updateSaleProductNavBtns();
+            return;
         }
     });
 
@@ -72,7 +107,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
 
-    
+
     //*hot product slider functionality
 
     const hotProductSlider = document.getElementById("hot-product-slider");
@@ -84,19 +119,41 @@ document.addEventListener('DOMContentLoaded', () => {
     const hotProducts = hotProductSlider.querySelectorAll(".product-in-slider");
     const hotProductCount = hotProducts.length; // Number of products
 
+    //logic to gray out the prev and next buttons when the slider is at the beginning or end
+    function updateHotProductNavBtns() {
+        if (hotProductCurrentSlide >= hotProductCount - 4) {
+            hotProductSliderNextBtn.querySelector(".img").classList.add("disabled");
+        }
+        else {
+            hotProductSliderNextBtn.querySelector(".img").classList.remove("disabled");
+        }
+        if (hotProductCurrentSlide === 0) {
+            hotProductSliderPrevBtn.querySelector(".img").classList.add("disabled");
+        }
+        else {
+            hotProductSliderPrevBtn.querySelector(".img").classList.remove("disabled");
+        }
+    }
+
+    updateHotProductNavBtns(); // Call the function on page load to set up correct button states
+
     //* Event listeners for hot product slider prev and next buttons
     hotProductSliderPrevBtn.addEventListener("click", () => {
         if (hotProductCurrentSlide != 0) {
-            hotProductCurrentSlide--;
+            hotProductCurrentSlide -= 1;
             updateProductSliderPos(hotProductSlider, hotProducts, hotProductCurrentSlide);
+            updateHotProductNavBtns();
+            return;
         }
 
     });
 
     hotProductSliderNextBtn.addEventListener("click", () => {
         if (hotProductCurrentSlide != hotProductCount - 1 && hotProductCurrentSlide < hotProductCount - 4) { // Subtract to account for the number of products visible at a time
-            hotProductCurrentSlide++;
+            hotProductCurrentSlide += 1;
             updateProductSliderPos(hotProductSlider, hotProducts, hotProductCurrentSlide);
+            updateHotProductNavBtns();
+            return;
         }
     });
 

@@ -1,17 +1,4 @@
-/**
- * @module shop_rt
- * @description Router for handling the shop page, including product search, addition, editing, and deletion functionalities.
- * @requires express
- * @requires mysql2/promise
- * @requires path
- * @requires cookie-parser
- * @requires dotenv
- * @requires ../middleware/multer
- * @requires ../middleware/verifyCartAccessToken
- * @requires ../middleware/verifyLogin
- * @requires ../models
- * @exports router - The shop page router exported to server.js.
- */
+
 
 const express = require("express");
 const path = require("path");
@@ -19,7 +6,7 @@ const cookieParser = require("cookie-parser");
 const upload = require("../../middleware/multer.js"); // Multer config for file upload
 require("dotenv").config();
 
-const verifyCartAccessToken = require("../../middleware/verifyCartAccessToken.js");
+const verifyCart = require("../../middleware/verifyCart.js");
 const verifyLogin = require("../../middleware/verifyLogin.js");
 
 //* Import models
@@ -28,23 +15,18 @@ const { User, Product } = require("../../models/index.js");
 // initialize router
 const router = express.Router();
 
-// Middleware setup
+// Import session configuration
+const session = require("../../config/sessionConfig.js");
+
+router.use(session);
+
 router.use(express.static(path.join(__dirname, "public"))); // Serve static files
 router.use(cookieParser());
 
 //* Routes
 
-/**
- * GET /shop
- * @function get
- * @description GET request; Full Route: (/shop). Renders the shop page with filtered products, cart information, and admin status.
- * @param {function} verifyLogin - Middleware to verify the user's login status.
- * @param {function} verifyCartAccessToken - Middleware to verify the cart access token.
- * @param {Request} req - Express Request object.
- * @param {Response} res - Express Response object.
- * @returns {void} Renders the shop page with filtered products, cart information, and admin status.
- */
-router.route("/").get(verifyLogin, verifyCartAccessToken, async (req, res) => {
+
+router.route("/").get(verifyLogin, verifyCart, async (req, res) => {
   const loggedIn = req.isLoggedIn;
   const cartData = req.cartData || [];
   const totalItems = cartData.reduce((sum, item) => sum + item.quantity, 0); // Calculate total items in cart
@@ -99,17 +81,7 @@ router.route("/").get(verifyLogin, verifyCartAccessToken, async (req, res) => {
   }
 });
 
-/**
- * POST /shop/admin/add_product
- * @function post
- * @description POST request; Full Route: (/shop/add_product). Adds a new product to the database.
- * @param {function} upload.single - Multer middleware to upload a single file.
- * @param {Request} req - Express Request object.
- * @param {Response} res - Express Response object.
- * @returns {Response} JSON object with a success or error message.
- * @throws {Error} Image upload failed, please try again.
- * @throws {Error} Error adding product.
- */
+
 router.route("/admin/add_product").post(upload.single("productImage"), async (req, res) => {
   const { product_id, name, price, sale_price, stock, description, delivery_date } = req.body;
   const image_path = req.file ? req.file.path : null;
@@ -161,17 +133,7 @@ router.route("/admin/add_product").post(upload.single("productImage"), async (re
   }
 });
 
-/**
- * PUT /shop/admin/edit_product
- * @function put
- * @description PUT request; Full Route: (/shop/edit_product). Edits an existing product in the database.
- * @param {function} upload.single - Multer middleware to upload a single file.
- * @param {Request} req - Express Request object.
- * @param {Response} res - Express Response object.
- * @returns {Response} JSON object with a success or error message.
- * @throws {Error} Product to update not found in database.
- * @throws {Error} Product could not update.
- */
+
 router.route("/admin/edit_product").put(upload.single("productImage"), async (req, res) => {
   const { product_id, new_id, name, price, sale_price, stock, description, delivery_date } = req.body; //dont include image_path here, multer will handle it
 
@@ -221,16 +183,6 @@ router.route("/admin/edit_product").put(upload.single("productImage"), async (re
   }
 });
 
-/**
- * DELETE /shop/admin/delete_product
- * @function delete
- * @description DELETE request; Full Route: (/shop/delete_product). Deletes an existing product from the database.
- * @param {Request} req - Express Request object.
- * @param {Response} res - Express Response object.
- * @returns {Response} JSON object with a success or error message.
- * @throws {Error} Product to delete does not exist in DB.
- * @throws {Error} Error deleting product.
- */
 router.route("/admin/delete_product").delete(async (req, res) => {
   const { product_id } = req.body;
 

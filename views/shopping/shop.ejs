@@ -43,7 +43,7 @@
               <!-- Optional -->
               <br>
               <label>New Product Description:</label>
-              <input type="text" class="new-product-description-input" name="description"> <!-- Optional -->
+              <input type="textarea" class="new-product-description-input" name="description"> <!-- Optional -->
               <br>
               <label>Stock:</label>
               <input type="number" class="new-product-stock-input" name="stock" step="1" min="0" required>
@@ -104,7 +104,7 @@
                                 </p>
 
                                 <% // Get the delivery date from the product let deliveryDate=product.delivery_date;
-                                const deliveryDate = new Date(product.delivery_date); // Convert the delivery date to a Date object
+                                const deliveryDate = product.delivery_date; 
                                 const options = {
                                   weekday: 'short', 
                                   year: 'numeric', 
@@ -120,7 +120,6 @@
                               <p>Delivery as soon as <%= formattedDate %></p>
                               
 
-
                                   <% if(product.stock===0) { %> <!-- If out of stock -->
                                     <p">Out of Stock</p>
 
@@ -134,7 +133,8 @@
                                         id="quantity-<%= product.id %>" step="1" min="1">
                                       <button type="submit" class="add-to-cart-button" data-name="<%= product.name %>"
                                         data-product-id="<%= product.id %>" data-price="<%= product.sale_price %>"
-                                        data-image_path="<%= product.image_path %>">
+                                        data-image_path="<%= product.image_path %>" 
+                                        data-delivery_date="<%= product.delivery_date  %>">
                                         Add to Cart
                                       </button>
                                     </form>
@@ -167,7 +167,7 @@
                                             min="0">
                                           <br>
                                           <label>Edit Product Description:</label>
-                                          <input type="number" class="edit-product-description-input"
+                                          <input type="textarea" class="edit-product-description-input"
                                             value="<%= product.description %>">
                                           <br>
                                           <label>Stock:</label>
@@ -224,7 +224,6 @@
 </body>
 
 <script src="/assets/js/shopping/shop.js"></script>
-<script src="/assets/js/shared/authTokenManager.js"></script>
 
 
 

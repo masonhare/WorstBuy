@@ -150,7 +150,11 @@
     </main>
 
     <script src="/assets/js/root.js"></script>
-    <script src="/assets/js/shared/authTokenManager.js"></script>
-</body>
+        <!--* include the axios library BEFORE userLocation.js-->
+    <!--* because userLocation.js uses them -->
+    <script src="/assets/js/shared/axios.min.js"></script>
+    <script src="/assets/js/shared/userLocation.js"></script>
+
+    </body>
 
 </html>

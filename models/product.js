@@ -73,7 +73,8 @@ const Product = sequelize.define(
     },
     delivery_date: { //estimated delivery date for each product
       type: DataTypes.DATE,
-      allowNull: true,
+      defaultValue: DataTypes.NOW,
+      allowNull: false,
     },
   },
   {

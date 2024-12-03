@@ -1,63 +1,38 @@
-/**
- * @module myprofile_rt
- * @description Main router for the user's profile backend, including HTML rendering and access/refresh token management.
- * @requires express
- * @requires mysql2/promise
- * @requires cookie-parser
- * @requires dotenv
- * @requires sequelize
- * @requires bcrypt
- * @requires ../middleware/verifyCartAccessToken
- * @requires ../middleware/verifyLogin
- * @requires ../models
- * @exports router - The user profile router exported to server.js.
- */
 
 const express = require("express");
 const cookieParser = require("cookie-parser");
 require("dotenv").config();
 
-const { Op, where } = require("sequelize"); // Sequelize operators
+const { Op } = require("sequelize"); // Sequelize operators
 
-const bcrypt = require("bcrypt"); // Import bcrypt for password hashing
-
-const verifyCartAccessToken = require("../../middleware/verifyCartAccessToken.js"); // Imported custom middleware
+const verifyCart = require("../../middleware/verifyCart.js"); // Imported custom middleware
 const verifyLogin = require("../../middleware/verifyLogin.js"); // Imported custom middleware
 
 //* import models
 const { User } = require("../../models/index.js");
-const { parse } = require("ipaddr.js");
-const e = require("express");
 
 // initialize router
 const router = express.Router();
+
+// Import session configuration
+const session = require("../../config/sessionConfig.js");
+
+router.use(session);
 
 // Middleware setup
 router.use(cookieParser());
 
 //* routes
 
-/**
- * GET /myprofile
- * @function get
- * @description GET request; Full Route: (/myprofile). Renders the user's profile page, including user email, admin status, cart details, and login status.
- * @param {function} verifyLogin - Middleware to verify the user's login status.
- * @param {function} verifyCartAccessToken - Middleware to verify the cart access token.
- * @param {Request} req - Express Request object.
- * @param {Response} res - Express Response object.
- * @returns {void} Renders the user's profile page or redirects to the login page if access is invalid.
- */
-router.route("/").get(verifyLogin, verifyCartAccessToken, async (req, res) => {
+router.route("/").get(verifyLogin, verifyCart, async (req, res) => {
   const loggedIn = req.isLoggedIn; // Get the 'req.isLoggedIn' from middleware  
 
-  // Verify access token
+ 
   if (!loggedIn) {
-    console.log("Auth Access token expired or logged out entirely. Page should be refreshed.");
+    console.log("You are no longer logged in. Page should be refreshed.");
     //redirect to home page
     return res.redirect("/");
   }
-
-
   //since the user is logged in, we can access the user data from req.user
   const userData = req.userData; // Get the 'req.userData' from verifyLogin middleware
 
@@ -90,10 +65,10 @@ router.route("/").get(verifyLogin, verifyCartAccessToken, async (req, res) => {
 
 
 //admin route to view all users in database and be able to edit/delete them
-router.route("/admin/view_users").get(verifyLogin, verifyCartAccessToken, async (req, res) => {
+router.route("/admin/view_users").get(verifyLogin, verifyCart, async (req, res) => {
   const loggedIn = req.isLoggedIn; // Middleware result
   if (!loggedIn) {
-    console.log("Auth Access token expired or logged out entirely. Page should be refreshed.");
+    console.log("You are logged out. Page should be refreshed.");
     //redirect to home page
     return res.redirect("/");
   }
@@ -145,7 +120,7 @@ router.route("/admin/view_users").get(verifyLogin, verifyCartAccessToken, async 
   }
 });
 
-router.route("/admin/addUser").post(verifyLogin, verifyCartAccessToken, async (req, res) => {
+router.route("/admin/addUser").post(verifyLogin, verifyCart, async (req, res) => {
   const { id, name, email, password, is_admin } = req.body;
   console.log("Received user details:", { id, email, password, is_admin });
 
@@ -190,7 +165,7 @@ router.route("/admin/addUser").post(verifyLogin, verifyCartAccessToken, async (r
 });
 
 
-router.route("/admin/delete_user/:id").delete(verifyLogin, verifyCartAccessToken, async (req, res) => {
+router.route("/admin/delete_user/:id").delete(verifyLogin, verifyCart, async (req, res) => {
   const { id } = req.params; // Get the user ID of user to edit from the URL
   try {
     await User.prototype.deleteUser(id);
@@ -202,12 +177,12 @@ router.route("/admin/delete_user/:id").delete(verifyLogin, verifyCartAccessToken
 });
 
 //edit user route (used on edit_user.ejs)
-router.route("/admin/edit_user/:id").get(verifyLogin, verifyCartAccessToken, async (req, res) => {
+router.route("/admin/edit_user/:id").get(verifyLogin, verifyCart, async (req, res) => {
   const { id } = req.params; // Get the user ID of user to edit from the URL
   try {
     const loggedIn = req.isLoggedIn; // Get the 'req.isLoggedIn' from middleware
     if (!loggedIn) {
-      console.log("Auth Access token expired or logged out entirely. Page should be refreshed.");
+      console.log("You are logged out. Page should be refreshed.");
       //redirect to home page
       return res.redirect("/");
     }
@@ -242,7 +217,7 @@ router.route("/admin/edit_user/:id").get(verifyLogin, verifyCartAccessToken, asy
     res.status(500).json({ message: "Error fetching user." });
   }
 })
-  .post(verifyLogin, verifyCartAccessToken, async (req, res) => {
+  .post(verifyLogin, verifyCart, async (req, res) => {
     const { id } = req.params; // Get the user ID of user to edit from the URL
     console.log("Editing user with id:", id);
     const { newId, name, email, password, is_admin } = req.body;

@@ -7,7 +7,7 @@
  * @requires cookie-parser
  * @requires dotenv
  * @requires ../utils/sendEmail
- * @requires ../middleware/verifyCartAccessToken
+ * @requires ../middleware/verifyCart
  * @requires models
  * @exports router - The checkout operations router exported to server.js.
  */
@@ -17,9 +17,10 @@ const path = require("path");
 const jwt = require("jsonwebtoken");
 const cookieParser = require("cookie-parser");
 require("dotenv").config();
+const { DateTime } = require('luxon'); // Add this line for Luxon
 
 const { send } = require("../../utils/sendEmail.js");
-const verifyCartAccessToken = require("../../middleware/verifyCartAccessToken.js");
+const verifyCart = require("../../middleware/verifyCart.js");
 
 // import product model
 const { Product } = require("../../models/index.js");
@@ -27,23 +28,15 @@ const { Product } = require("../../models/index.js");
 // Initialize router
 const router = express.Router();
 
-/**
- * Middleware to serve static files and parse cookies.
- */
+// Import session configuration
+const session = require("../../config/sessionConfig.js");
+
+router.use(session);
+
 router.use(express.static(path.join(__dirname, "public")));
 router.use(cookieParser());
 
-/**
- * Generate a cart access token after checkout.
- * @param {Array} cartData - The cart items to include in the token payload.
- * @description The access token expires in 1 day.
- * @returns {string} JWT cart access token.
- */
-const generateCartAccessToken = (cartData) => {
-  return jwt.sign({ cart: cartData }, process.env.CART_ACCESS_TOKEN_SECRET, {
-    expiresIn: "1d",
-  });
-};
+
 
 //* utility function to update cart data with the latest fields from the database
 async function updateCart(cartData) {
@@ -73,6 +66,8 @@ async function updateCart(cartData) {
         item.name = product.name;
         item.price = product.sale_price;
         item.image_path = product.image_path;
+        item.delivery_date = product.delivery_date;
+        // push the updated item to the updated cart data
         updatedCartData.push(item);
       } else {
         console.log(
@@ -89,36 +84,15 @@ async function updateCart(cartData) {
 }
 //* routes
 
-/**
- * GET /checkout
- * @function get
- * @description GET request; Full Route: (/checkout). Renders the checkout page with cart data or redirects to the cart page if the cart is empty.
- * @param {function} verifyCartAccessToken - Middleware to verify the cart access token.
- * @param {Request} req - Express Request object.
- * @param {Response} res - Express Response object.
- * @returns {void} Renders the checkout page or redirects to the cart page.
- */
-/**
- * POST /checkout
- * @function post
- * @description POST request; Full Route: (/checkout). Handles the checkout process, including calculating the total price, sending an email confirmation, and clearing the cart.
- * @param {function} verifyCartAccessToken - Middleware to verify the cart access token.
- * @param {Request} req - Express Request object.
- * @param {Response} res - Express Response object.
- * @returns {Response} JSON object with a success or error message.
- */
-
 router
   .route("/")
-  .get(verifyCartAccessToken, async (req, res) => {
-    let cartData = req.cartData || [];
+  .get(verifyCart, async (req, res) => {
+    let cartData = req.cartData;
 
     //make sure newest fields from database are in cart data
     cartData = await updateCart(cartData);
 
-    //generate a new cart access token with updated cart data
-    const accessToken = generateCartAccessToken(cartData);
-    res.cookie("cartAccessToken", accessToken, { httpOnly: true });
+    req.session.cart = cartData;
 
     if (cartData.length === 0) {
       return res.redirect("/cart"); // Redirect if cart is empty
@@ -130,10 +104,10 @@ router
     });
   })
   // Route to handle checkout process (POST request)
-  .post(verifyCartAccessToken, async (req, res) => {
+  .post(verifyCart, async (req, res) => {
     const checkoutData = req.body.data;
     const paymentData = req.body.paymentInfo;
-    const cartData = req.cartData || [];
+    const cartData = req.cartData;
 
     // checkout process
     try {
@@ -148,35 +122,44 @@ router
         0
       );
 
-      // Process the order (which includes checking stock and updating the database)
+      //* Process the order (which includes checking stock and updating the database)
       const orderResult = await processOrder(cartData);
 
-      // Check if the order was successful
+      //* Check if the order was successful
       if (!orderResult.success) {
-        let updatedCartData = orderResult.cartData; //retrieve the cart data (only changed if stock was insufficient)
+        let updatedCartData = orderResult.cartData; //retrieve the cart data (only changed if stock was insufficient for one or more products)
         //make sure cart data reflects current state of database
         updatedCartData = await updateCart(updatedCartData);
 
-        //generate a new cart access token with updated cart data
-        const accessToken = generateCartAccessToken(updatedCartData);
-        res.cookie("cartAccessToken", accessToken, { httpOnly: true });
+        req.session.cart = updatedCartData; // Update the cart data in the session
+        
+        console.error(orderResult.message);
         return res.status(400).json({ message: orderResult.message });
       }
 
-      // Log the successful result of the stock check
+      // Log the successful result of the order processing
       console.log(orderResult.message);
 
-      // Clear the cart after successful checkout
-      const accessToken = generateCartAccessToken([]); // Generate a new cart access token with empty cart data
-      res.cookie("cartAccessToken", accessToken, { httpOnly: true });
+      //* Clear the cart after successful checkout
+      req.session.cart = [];
+
+      //* get most future delivery date from all products in cart
+
+      // Get the delivery dates of all products in the cart in an array
+      const deliveryDates = cartItems.map(item => item.delivery_date);
+
+      const deliveryDate = deliveryDates.reduce((latest, current) =>
+        current > latest ? current : latest
+      );
+
 
       // Prepare email data
       const emailData = {
         sender: process.env.EMAIL_USER,
         to: [checkoutData.email],
-        subject: "Worstbuy Checkout Successful!",
+        subject: "Worst Buy Checkout Successful!",
         htmlContent: `
-              <strong>Your checkout was successful!</strong><br>
+              <h1>Your checkout was successful!</h1><br>
               Total price: $${totalPrice.toFixed(2)}<br>
               Order details:<br>
               <ul>
@@ -190,6 +173,7 @@ router
             )
             .join("")}
               </ul>
+              <h2>Shipping Information</h2>
               Name: ${checkoutData.name}<br>
               Address: ${checkoutData.address}<br>
               City: ${checkoutData.city}<br>
@@ -198,6 +182,8 @@ router
               Shipping method: ${checkoutData["shipping-method"]}<br>
               Payment method: ${paymentData.method}<br>
               Total Price: $${totalPrice.toFixed(2)}<br>
+
+              <strong> Your order is expected to arrive by DATE.</strong>
             `,
       };
 
@@ -217,6 +203,14 @@ router
       return res.status(500).json({ message: "Error during checkout. " });
     }
   });
+
+
+
+
+
+
+
+
 
 //* utility function for verifying integrity of cart items and their corresponding status in the database
 async function processOrder(cartData) {

@@ -7,7 +7,8 @@
  * @exports getAllPrivateIPs - Function to fetch all private IP addresses and their subnets of the host machine.
  */
 
-const axios = require('axios');
+
+const axios = require('axios'); // needed to make HTTP requests
 const os = require('os');
 
 /**
@@ -71,5 +72,6 @@ function calculateSubnetAddress(ip, netmask) {
     return subnetParts.join('.');
 }
 
+
 // Export the functions
-module.exports = { getPublicIP, getAllPrivateIPs };
+module.exports = { getPublicIP, getAllPrivateIPs};

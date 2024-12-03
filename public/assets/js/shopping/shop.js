@@ -268,13 +268,14 @@ document.addEventListener("DOMContentLoaded", () => {
       const quantity = parseInt(document.querySelector(`#quantity-${productId}`).value);
       const price = parseFloat(button.dataset.price);
       const image_path = button.dataset.image_path;
+      const delivery_date = button.dataset.delivery_date;
 
       const response = await fetch("/cart/add", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ productId, name, quantity, price, image_path }),
+        body: JSON.stringify({ productId, name, quantity, price, image_path, delivery_date }),
       });
 
       const result = await response.json();

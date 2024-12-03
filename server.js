@@ -29,6 +29,7 @@ const https = require("https");
 
 // Third-party modules
 const helmet = require("helmet");
+const cors = require('cors');
 require("dotenv").config();
 
 // Express app initialization
@@ -37,7 +38,6 @@ const app = express();
 // Middleware setup
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(helmet());
 
 // Serve static files from the public directory
 app.use(express.static(path.join(__dirname, "public")));
@@ -57,6 +57,44 @@ const getSSL = require("./config/sslConfig.js");
 
 // use the cron job to update the delivery dates
 require("./scripts/cron-jobs/updateEstDeliveryDates.js");
+
+
+// Allow CORS from specific domains (e.g., your frontend)
+// CORS middleware to dynamically allow the frontend domain
+const corsOptions = {
+  origin: (origin, callback) => {
+    const allowedOrigin = origin || '*'; // default to wildcard if no origin header (for non-browser clients like Postman)
+    if (allowedOrigin) {
+      console.log("Incoming request from origin:", allowedOrigin);
+      callback(null, allowedOrigin); // Allow the dynamic origin
+    } else {
+      callback(null, false); // Reject request if no origin header is present
+    }
+  },
+  methods: ['GET', 'POST'],
+  allowedHeaders: ['Content-Type'],
+};
+// Enable CORS middleware for your API routes
+app.use(cors(corsOptions));
+
+
+// Custom CSP settings to allow external API requests
+const cspOptions = {
+  directives: {
+    connectSrc: ["'self'", "https://api.ipify.org"],
+  },
+};
+
+// Use helmet with custom CSP
+app.use(helmet.contentSecurityPolicy(cspOptions));
+
+
+const session = require('./config/sessionConfig.js'); // Import the session configuration
+
+// Session middleware setup
+app.use(session);
+
+
 
 // Routers
 const rootRouter = require("./routes/root_rt");

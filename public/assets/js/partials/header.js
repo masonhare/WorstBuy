@@ -34,7 +34,7 @@ document.addEventListener("DOMContentLoaded", () => {
     console.log(search.value); //wont see because page redirects (logs only from previous page)
 
     //**  Redirect to shop page with search query so that the shop page can filter products
-    window.location.href = `/shop?shopSearch=${encodeURIComponent(search.value)}`; // Redirect to shop page with search query
+    window.location.href = `/site/searchpage?shopSearch=${encodeURIComponent(search.value)}`; // Redirect to shop page with search query
 
 
   });
@@ -69,10 +69,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  //* on page load, if not at /myprofile/admin/view_users page, set search value 
-  //* this is beca
-  if (window.location.pathname != "/myprofile/admin/view_users") {
-    setSearchValue();
-  }
+  //on page load, set search value
+  setSearchValue();
 
 });

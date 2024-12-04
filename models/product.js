@@ -7,7 +7,8 @@
  */
 
 const { DataTypes } = require("sequelize");
-const { sequelize } = require("../config/sequelizeConfig");
+const { sequelize } = require("../config/sequelize");
+const User = require("./user");
 
 /**
   * @object Product - The Product model object.
@@ -93,8 +94,9 @@ const Product = sequelize.define(
  */
 Product.prototype.addProduct = async function (productDetails) {
   try {
-    console.log("Adding product:", productDetails);
+    console.log("Adding product: ", productDetails);
     await Product.create(productDetails);
+    console.log(`Product ${productDetails.name} added successfully!`);
   } catch (error) {
     console.error("Error adding product:", error);
     throw error;
@@ -111,15 +113,25 @@ Product.prototype.addProduct = async function (productDetails) {
  */
 Product.prototype.modifyProduct = async function (productId, updates) {
   try {
-    // Update the product with the given ID. updates is an object with the fields to update. it does not have to contain all fields.
-    console.log("Updating product:", productId, "with updates:", updates);
+    // Ensure the product exists before trying to update
+    const productExists = await Product.findByPk(productId);
+    if (!productExists) {
+      console.error(`Product with ID ${productId} does not exist in the database. Cannot modify.`);
+      return;
+    }
+
+    // Update the product with the given ID. updates is an object with the fields to update. It does not have to contain all fields.
+    console.log("Modifying product:", productId, "with updates:", updates);
     const [updated] = await Product.update(updates, {
       where: { id: productId },
     });
+
+    // If no product was updated and the product doesn't exist, return early
     if (updated <= 0) {
-      console.log("Product was not updated. No changes made!");
+      console.warn(`Product with ID ${productId} has no changes to update.`);
+      return;
     }
-    console.log("Product updated successfully!");
+    console.log(`Product with ID ${productId} updated successfully!`);
   } catch (error) {
     console.error("Error modifying product:", error);
     throw error;
@@ -138,8 +150,10 @@ Product.prototype.deleteProduct = async function (productId) {
     console.log("Deleting product:", productId);
     const deleted = await Product.destroy({ where: { id: productId } });
     if (deleted <= 0) {
-      throw new error("Product could not be deleted.");
+      console.error(`Product with ID ${productId} could not be deleted. It does not exist in the database.`);
+      return;
     }
+    console.log(`Product ${productId} deleted successfully!`);
   } catch (error) {
     console.error("Error deleting product:", error);
     throw error;

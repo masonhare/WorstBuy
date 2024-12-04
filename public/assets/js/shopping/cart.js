@@ -6,28 +6,6 @@
  */
 
 document.addEventListener("DOMContentLoaded", () => {
-  /**
-   * Check the status of the cart's access token and display the remaining time.
-   * 
-   * @async
-   * @function checkTokenStatus
-   * @description This function sends a GET request to the server to check the status of the cart access token.
-   * @returns {Promise<void>} Resolves when the token status has been checked and logged.
-   */
-  async function checkTokenStatus() {
-    try {
-      const response = await fetch("/cart/token_status");
-      const result = await response.json();
-
-      if (response.status === 200 || response.status === 201) {
-        console.log(result); // Log token status
-      } else {
-        console.error("Unable to get Cart access token status:", result.message);
-      }
-    } catch (error) {
-      console.error("Error checking cart access token status:", error);
-    }
-  }
 
   /** 
    * @event submittedProductFormInCart
@@ -38,7 +16,6 @@ document.addEventListener("DOMContentLoaded", () => {
    * @fires alert
    * @fires window.location.reload
   */
-
   //* cart can have multiple product forms, so add event listener to each
   const productForms = document.querySelectorAll(".product-form");
   // Loop through each product form in the cart
@@ -167,9 +144,4 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
 
-
-
-
-  //******* Check the token status when the page loads
-  checkTokenStatus();
 });

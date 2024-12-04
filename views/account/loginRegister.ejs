@@ -1,0 +1,51 @@
+<!-- This file is the view for the authentication page. It contains the login and register forms. -->
+
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <title><%= title %></title>
+</head>
+<body>
+    <%- include('../partials/header.ejs') %> <!-- Include the header partial -->
+    <!-- set sign in button to hidden because already on auth page-->
+     
+
+    <main>
+
+        <!-- Authentication Forms Container -->
+        <div id="auth-container" class="auth">
+        <!-- Login Form -->
+        <form id="login-form" class="visible">
+            <h2>Login</h2>
+            <label for="login-email">Email</label><br>
+            <input type="email" id="login-email" required><br>
+            <label for="login-password">Password</label><br>
+            <input type="password" id="login-password" required><br>
+            <button type="submit">Login</button>
+            <p>Don't have an account? <a href="#" id="register-link">Register</a></p>
+            <p id="login-error-message" class="error hidden">Invalid email or password.</p>
+        </form>
+        <!-- Register Form -->
+        <form id="register-form" class="hidden">
+            <h2>Register</h2>
+            <label for="register-name">Name</label><br>
+            <input type="text" id="register-name" required><br>
+            <label for="register-email">Email</label><br>
+            <input type="email" id="register-email" required><br>
+            <label for="register-password">Password</label><br>
+            <input type="password" id="register-password" required><br>
+            <button type="submit">Register</button>
+            <p>Already have an account? <a href="#" id="login-link">Login</a></p>
+            <p id="register-error-message" class="error hidden">Registration failed.</p>
+        </form>
+        </div>
+
+
+    </main>
+    <script src="/assets/js/account/loginRegister.js"></script>
+    
+</body>
+</html>

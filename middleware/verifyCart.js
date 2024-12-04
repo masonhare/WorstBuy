@@ -11,9 +11,9 @@ const verifyCart = (req, res, next) => {
   // Check if cart data is in session
   if (!req.session.cart) {
     req.session.cart = []; // Initialize an empty cart if not present
-    console.log("No cart data in session. Initializing empty cart.");
+    console.warn("No cart data in session. Initializing empty cart. (verifyCart middleware)");
   } else {
-    console.log("Cart data found in session.");
+    console.log("Cart is valid. (verifyCart middleware)");
   }
 
   // Attach cart data to req for further processing in the route handler

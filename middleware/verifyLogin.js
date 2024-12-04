@@ -15,7 +15,7 @@ const verifyLogin = (req, res, next) => {
   
   // Check if the user is logged in by looking for user data in the session
   if (!req.session.user) {
-    console.error("No user data found in session. You must not be logged in. (verifyLogin middleware)"); // Log if no user data is found
+    console.warn("No user data found in session. You must not be logged in. (verifyLogin middleware)"); // Log if no user data is found
     req.isLoggedIn = false; // Mark user as not logged in
     return next(); // Proceed to the next middleware or route handler
   }

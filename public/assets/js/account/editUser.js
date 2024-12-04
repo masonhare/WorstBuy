@@ -36,7 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
             };
 
             // Send the data as JSON
-            const response = await fetch(`/myprofile/admin/edit_user/${id}`, {
+            const response = await fetch(`/admin/edit_user/${id}`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -49,7 +49,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (response.status === 200) {
                 alert("User updated successfully!: " + result.message);
                 //redirect to view users page
-                window.location.href = "/myprofile/admin/view_users";
+                window.location.href = "/admin/view_users";
             } else {
                 alert("Failed to update user: " + result.message);
             }

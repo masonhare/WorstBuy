@@ -9,7 +9,7 @@
 
 const bcrypt = require("bcrypt");
 const { DataTypes } = require("sequelize");
-const { sequelize } = require("../config/sequelizeConfig");
+const { sequelize } = require("../config/sequelize");
 
 
 /**
@@ -89,7 +89,7 @@ User.prototype.addUser = async function (userDetails) {
     try {
         console.log("Adding user:", userDetails);
         await User.create(userDetails); //* create is a save method, so it will trigger beforeSave hook to hash password
-
+        console.log(`User ${userDetails.email} added successfully.`);
     } catch (error) {
         console.error("Error adding user:", error);
         throw error;
@@ -98,7 +98,13 @@ User.prototype.addUser = async function (userDetails) {
 
 User.prototype.modifyUser = async function (userId, updates) {
     try {
-        console.log("Modifying user:", updates);
+        const userExists = await User.findByPk(userId);
+        if (!userExists) {
+            console.error(`User ${userId} does not exist in database. cannot modify.`);
+            return;
+        }
+
+        console.log(`Modifying user ${userId} with `, updates);
 
         //** User.update() does not trigger instance hooks!!!! manually encrypt password if edited!!! */
         //* Check if password is being updated and hash it if necessary
@@ -107,9 +113,10 @@ User.prototype.modifyUser = async function (userId, updates) {
         }
         const [updated] = await User.update(updates, { where: { id: userId } });
         if (updated <= 0) {
-            throw new Error("User could not be updated.");
+            console.warn(`User ${userId} has no changes to update.`);
+            return;
         }
-
+        console.log(`User ${userId} updated successfully!`);
     } catch (error) {
         console.error("Error modifying user:", error);
         throw error;
@@ -121,7 +128,7 @@ User.prototype.deleteUser = async function (userId) {
         console.log("Deleting user:", userId);
         const deleted = await User.destroy({ where: { id: userId } });
         if (deleted <= 0) {
-            throw new Error("User could not be deleted.");
+            console.error(`User ${userId} could not be deleted. They do not exist in database.`);
         }
     } catch (error) {
         console.error("Error deleting user:", error);

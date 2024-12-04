@@ -44,7 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
       // send http request to server
 
       //**  Redirect to view_users page with search query so that the view_users page can filter users
-      window.location.href = `/myprofile/admin/view_users?userSearch=${search.value}`; // Redirect to view_users page with search query
+      window.location.href = `/admin/view_users?userSearch=${encodeURIComponent(search.value)}`; // Redirect to view_users page with search query
     } catch (error) {
       console.error('Error searching users:', error);
       alert('Failed to search users: ' + error.message);
@@ -78,7 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
       // Send the data as JSON
-      const response = await fetch('/myprofile/admin/addUser', {
+      const response = await fetch('/admin/add_user', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json' // Specify JSON content type
@@ -121,7 +121,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       try {
         // Send a DELETE request to the server
-        const response = await fetch(`/myprofile/admin/delete_user/${userId}`, {
+        const response = await fetch(`/admin/delete_user/${userId}`, {
           method: 'DELETE',
         });
 
@@ -153,11 +153,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const userId = button.value;
 
       // Redirect to edit_user page with user id
-      window.location.href = `/myprofile/admin/edit_user/${userId}`;
+      window.location.href = `/admin/edit_user/${userId}`;
     });
   });
 
-//* on /myprofile/admin/view_users page load, set search value
+//* on /admin/view_users page load, set search value
 setSearchValue();
 
 

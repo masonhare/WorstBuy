@@ -1,7 +1,7 @@
 // authController
 const bcrypt = require("bcrypt");
 const crypto = require("crypto");
-
+const path = require("path");
 //* import user model
 const { User } = require("../models/index.js");
 //* import sendEmail (for password reset)
@@ -324,11 +324,10 @@ exports.putResetPassword = async (req, res) => {
 // for route /auth/reset_password_success to display success page after password reset
 exports.resetPasswordSuccessPage = (req, res) => {
     // Send the static HTML file directly
-    //"../../public/html/resetPasswordSuccess.html"
+    "../public/html/resetPasswordSuccess.html"
     res.sendFile(
         path.join(
             __dirname,
-            "..",
             "..",
             "public",
             "html",

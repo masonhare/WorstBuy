@@ -1,9 +1,8 @@
 //admin controller
 const { Op } = require("sequelize");
-
+const path = require("path");
 //* Import models
 const { User, Product } = require("../models/index.js");
-const { is } = require("type-is");
 
 // utility function to check if admin
 // make sure that verifyLogin middleware is used on the calling route

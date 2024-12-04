@@ -7,7 +7,6 @@ const { send } = require("../utils/mailer.js");
 // import product model
 const { Product } = require("../models/index.js");
 
-
 // for GET / route
 exports.checkoutPage = async (req, res) => {
     try {
@@ -99,9 +98,9 @@ exports.checkout = async (req, res) => {
             to: [checkoutData.email],
             subject: "Worst Buy Checkout Successful!",
             htmlContent: `
-              <h1>Your checkout was successful!</h1><br>
-              Total price: $${totalPrice.toFixed(2)}<br>
-              Order details:<br>
+              <h1>Your checkout was successful!</h1>
+              <p>Total price: $${totalPrice.toFixed(2)}</p>
+              <h2>Order details:</h2>
               <ul>
                 ${cartData
                     .map(
@@ -114,14 +113,16 @@ exports.checkout = async (req, res) => {
                     .join("")}
               </ul>
               <h2>Shipping Information</h2>
-              Name: ${checkoutData.name}<br>
-              Address: ${checkoutData.address}<br>
-              City: ${checkoutData.city}<br>
-              State: ${checkoutData.state}<br>
-              Zip: ${checkoutData.zip}<br>
-              Shipping method: ${checkoutData["shipping-method"]}<br>
-              Payment method: ${paymentData.method}<br>
-              Total Price: $${totalPrice.toFixed(2)}<br>
+              <p>
+              Name: ${checkoutData.name}
+              Address: ${checkoutData.address}
+              City: ${checkoutData.city}
+              State: ${checkoutData.state}
+              Zip: ${checkoutData.zip}
+              Shipping method: ${checkoutData["shipping-method"]}
+              Payment method: ${paymentData.method}
+              Total Price: $${totalPrice.toFixed(2)}
+              </p>
 
               <strong> Your order is expected to arrive by ${deliveryDate}.</strong>
             `,

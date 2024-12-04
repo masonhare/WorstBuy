@@ -1,6 +1,8 @@
 // code for resetPassword.ejs
 document.addEventListener("DOMContentLoaded", () => {
 
+    const resetPasswordForm = document.getElementById("reset-password");
+    if(!resetPasswordForm) return; // If the form doesn't exist (showing invalid link message), exit the function
     // Get the form element with the class "reset-password" and add an event listener to it
     document.getElementById("reset-password").addEventListener("submit", async (e) => {
         e.preventDefault();

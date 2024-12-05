@@ -38,6 +38,7 @@ exports.checkout = async (req, res) => {
         const paymentData = req.body.paymentInfo;
         const cartData = req.cartData;
 
+        console.log("Butt from main.js controller in checkout.js: ", req.session.butt);
 
         // checkout process
 
@@ -62,16 +63,11 @@ exports.checkout = async (req, res) => {
 
         // get time zone from database using ip from session
 
-        const ip = req.session.ip;
-        console.log("IP from session: ", ip);
-        const you = await Visitor.findByPk(ip);
-        
-        if (!you) {
-            console.error("Checkout user IP was not found in database. Checkout ABORTED");
-            return res.status(400).json({ message: "Your timezone was not found in database. Checkout ABORTED" });
+        const { timezone } = req.session.locale;
+        if (!timezone) {
+            console.error("Timezone not found in session. Checkout ABORTED");
+            return res.status(400).json({ message: "Timezone not found in session. Checkout ABORTED" });
         }
-
-        const timezone = you.timezone;
 
         deliveryDate = new Date(deliveryDate); // Convert delivery date to date object from string
 

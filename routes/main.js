@@ -31,10 +31,5 @@ router.route("/site/searchpage").get(verifyLogin, verifyCart, main.searchPage);
 router.route("/site/profile").get(verifyLogin, verifyCart, main.profilePage);
 
 
-router.route("/session_status").get(main.sessionStatus);
-
-router.route("/save_ip").post( main.saveIp);
-
-
 // Export the router object
 module.exports = router;

@@ -143,41 +143,5 @@ exports.profilePage = async (req, res) => {
     }
 }
 
-// for GET /session_status route
-exports.sessionStatus = (req, res) => {
-    if (!req.session.user) {
-        return res.status(201).json({ message: "No active session." });
-    }
-
-    const sessionExpiration = calculateTimeRemaining(req.session.cookie.maxAge / 1000);
-    res.status(200).json({
-        message: `Session expires in: ${sessionExpiration.days} days, ${sessionExpiration.hours} hours, ${sessionExpiration.minutes} minutes, ${sessionExpiration.seconds} seconds.`,
-    });
-}
-
-// for POST ip route
-
-exports.saveIp = async (req, res) => {
-    const {ip} = req.body;
-
-    try {
-
-        req.session.ip = ip;
-        res.status(200).json({ message: "IP address saved." });
-
-    } catch (error) {
-        console.error("Error saving IP address:", error);
-        res.status(500).json({ message: "Error saving IP address." });
-    }
-}
 
 
-// Helper function to calculate time remaining
-function calculateTimeRemaining(seconds) {
-    const days = Math.floor(seconds / (60 * 60 * 24));
-    const hours = Math.floor((seconds % (60 * 60 * 24)) / (60 * 60));
-    const minutes = Math.floor((seconds % (60 * 60)) / 60);
-    const remainingSeconds = Math.floor(seconds % 60);
-
-    return { days, hours, minutes, seconds: remainingSeconds };
-}

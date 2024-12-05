@@ -5,19 +5,20 @@ module.exports = function (io) {
     try {
         io.on('connection', (socket) => {
 
-        
+
             socket.on('new_connection', async (data) => {
                 try {
 
                     const ip = data.ip;
 
 
-                    const loggedIn = socket.request.session.isLoggedIn;
                     // Get the timezone from given ip
                     const timezoneRes = await axios.get(`https://ipinfo.io/${ip}/json`);
                     const timezone = timezoneRes.data.timezone; // e.g., 'America/New_York'
 
+                    // Save the timezone and ip in the session
                     socket.request.session.locale = { timezone, ip };
+                    saveSession(socket);
 
 
 
@@ -36,8 +37,6 @@ module.exports = function (io) {
                     }
 
 
-                    // Store the timezone in the session
-                    socket.request.session.locale = { timezone, ip };
 
                 } catch (error) {
                     console.error("Error receiving timezone: ", error);
@@ -47,7 +46,7 @@ module.exports = function (io) {
             });
 
             // Handle disconnect
-            socket.on('close_connection', async (data) => {
+            socket.on('verify_connection', async () => {
                 try {
                     if (!socket.request.session.locale) {
                         console.log("Session locale for a user is not set. Disconnecting unknown user.");
@@ -56,6 +55,7 @@ module.exports = function (io) {
                         return;
                     }
                     const { ip } = socket.request.session.locale;
+
 
                     console.log(`Checking if Visitor (${ip}) session is expired`.magenta);
                     const { isExpired } = isSessionExpired(ip);
@@ -73,10 +73,11 @@ module.exports = function (io) {
                         await Visitor.prototype.modifyVisitor(ip, { connected: false });
                     }
                     else {
-                        console.log(`Visitor with IP (${ip}) has disconnected`.bold.bgBlue);
+                        console.error(`Visitor with IP (${ip}) who disconnected not found in the database.`);
                     }
+                    // socket.disconnect sends a disconnect packet to the server, which closes the connection
                     return socket.disconnect();
-                    
+
 
                 } catch (error) {
                     console.error("Error receiving info for disconnect process: ", error);
@@ -106,11 +107,67 @@ module.exports = function (io) {
 
                 }
             });
+
+
+            // get session status
+            socket.on('session_status', () => {
+                if (!socket.request.session) {
+                    console.error("No active session.");
+                    return;
+                }
+
+
+                // Get the session's expiry time (this should be saved on session creation)
+                const sessionExpiryTime = socket.request.session.cookie.expires;
+
+                if (!sessionExpiryTime) {
+                    console.error("Session expiry time is not set.");
+                    return;
+                }
+
+                // Get the current time
+                const currentTime = new Date();
+
+                // Calculate time remaining (difference between current time and session expiry time)
+                const timeLeftSeconds = (sessionExpiryTime - currentTime) / 1000;
+
+                // If time left is negative, session has expired
+                if (timeLeftSeconds < 0) {
+                    return;
+                }
+
+                // Calculate time remaining in days, hours, minutes, and seconds
+                const sessionExpiration = calculateTimeRemaining(timeLeftSeconds);
+
+
+
+                const message = `Session expires in: ${sessionExpiration.days} days, ${sessionExpiration.hours} hours, ${sessionExpiration.minutes} minutes, ${sessionExpiration.seconds} seconds.`;
+
+                socket.emit('session_status_res', { message });
+            });
+
+
         });
     } catch (error) {
         console.error("Error in socketIO.js: ", error);
     }
 
+
+    function saveSession(socket) {
+        socket.request.session.save(err => {
+            if (err) console.error("Error saving session:", err);
+        });
+    };
+
+    // Helper function to calculate time remaining
+    function calculateTimeRemaining(seconds) {
+        const days = Math.floor(seconds / (60 * 60 * 24));
+        const hours = Math.floor((seconds % (60 * 60 * 24)) / (60 * 60));
+        const minutes = Math.floor((seconds % (60 * 60)) / 60);
+        const remainingSeconds = Math.floor(seconds % 60);
+
+        return { days, hours, minutes, seconds: remainingSeconds };
+    }
 
 
 

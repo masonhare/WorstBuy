@@ -33,7 +33,8 @@ router.route("/site/profile").get(verifyLogin, verifyCart, main.profilePage);
 
 router.route("/session_status").get(main.sessionStatus);
 
-router.route("/locale").post(verifyLogin, main.locale);
+router.route("/save_ip").post( main.saveIp);
+
 
 // Export the router object
 module.exports = router;

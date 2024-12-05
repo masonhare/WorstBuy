@@ -2,7 +2,7 @@
 require('colors'); // Adds color to console.log statements
 const axios = require("axios");
 
-const { Product, User } = require("../models/index.js");
+const { Product, User, Visitor } = require("../models/index.js");
 
 
 // for GET / route
@@ -155,47 +155,24 @@ exports.sessionStatus = (req, res) => {
     });
 }
 
-// for POST /locale route
-exports.locale = async (req, res) => {
-    try {
-  
-      const { ip } = req.body;
-  
-      const loggedIn = req.isLoggedIn;
-  
-      //get the timezone from given ip
-      // Get the user's timezone using ip-api based on their IP address
-      const timezoneRes = await axios.get(`https://ipinfo.io/${ip}/json`);
-      const userTimezone = timezoneRes.data.timezone; // e.g., 'America/New_York'
-  
-  
-      //push visitor object
-      //push({ip, timezone: userTimezone, loggedIn});
-  
-        let userData;
-        req.session.hasVisited = true;
-      
-        if (loggedIn) {
-          userData = req.userData;
-          console.log(`A Worst Buy user has connected: Name (${userData.name}) Email (${userData.email})
-  IP: (${ip}) Timezone: (${userTimezone})`.bold.bgRed);
-        } else {
-          console.log(`A Worst Buy guest has connected: IP (${ip}) Timezone: (${userTimezone})`.bold.bgRed);
-        }
-  
-  
-      //* store the timezone in the session
-      req.session.locale = { timezone: userTimezone, ip };
-  
-  
-      return res.status(200).json({ message: "Timezone received successfully by backend." });
-    } catch (error) {
-      console.error("Error receiving timezone: ", error);
-      return res.status(500).json({ message: "Error receiving http request data in backend." });
-    }
-  }
+// for POST ip route
 
-  // Helper function to calculate time remaining
+exports.saveIp = async (req, res) => {
+    const {ip} = req.body;
+
+    try {
+
+        req.session.ip = ip;
+        res.status(200).json({ message: "IP address saved." });
+
+    } catch (error) {
+        console.error("Error saving IP address:", error);
+        res.status(500).json({ message: "Error saving IP address." });
+    }
+}
+
+
+// Helper function to calculate time remaining
 function calculateTimeRemaining(seconds) {
     const days = Math.floor(seconds / (60 * 60 * 24));
     const hours = Math.floor((seconds % (60 * 60 * 24)) / (60 * 60));

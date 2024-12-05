@@ -34,7 +34,6 @@ async function updateCart(cartData) {
                 // do not push the item to the updated cart data
             }
         }
-        console.log("Cart Data updated successfully (updateCart)");
         return updatedCartData;
     } catch (error) {
         throw new error("Error updating prices in cart data: (updateCart) ", error);
@@ -98,7 +97,6 @@ exports.add = async (req, res) => {
         // Check if item already exists in cart
         if (existingItem) {
             const updatedQuantity = existingItem.quantity + quantity; //calculate sum of item quantity in cart and new quantity to add
-            console.log("Stock: ", stock, " UpdatedQuantity: ", updatedQuantity);
             // Check if updated quantity exceeds stock
             if (updatedQuantity > stock) {
                 return res.status(400).json({ message: "Can't add to cart: The quantity of this item in the cart would exceed the stock!" });
@@ -116,7 +114,6 @@ exports.add = async (req, res) => {
 
         req.session.cart = cartData; //update the session cart data with the updated cart data
 
-        console.log("Item added to cart successfully");
         res.status(200).json({ message: "Item added to cart successfully", cartData });
     } catch (err) {
         console.error("Error adding item to cart: ", err);
@@ -139,7 +136,6 @@ exports.update = async (req, res) => {
         const stock = product.stock;
 
 
-        console.log("Quantity: ", quantity, " Stock: ", stock);
         if (quantity > stock) {
             return res.status(400).json({ message: "Quantity to update to exceeds stock" });
         }

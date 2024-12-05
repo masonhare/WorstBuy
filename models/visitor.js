@@ -28,12 +28,6 @@ const Visitor = sequelize.define(
             allowNull: false,
             defaultValue: false,
         },
-        logged_in: {
-            type: DataTypes.BOOLEAN,
-            allowNull: false,
-            defaultValue: false,
-        },
-
     },
     {
         timestamps: false,
@@ -61,14 +55,11 @@ Visitor.prototype.modifyVisitor = async function (visitorIp, updates) {
             return;
         }
 
-        console.log(`Modifying visitor ${visitorIp} with `, updates);
 
         const [updated] = await Visitor.update(updates, { where: { ip: visitorIp } });
         if (updated <= 0) {
-            console.warn(`Visitor ${visitorIp} has no changes to update.`);
             return;
         }
-        console.log(`Visitor ${visitorIp} updated successfully!`);
     } catch (error) {
         console.error("Error modifying visitor:", error);
         throw error;

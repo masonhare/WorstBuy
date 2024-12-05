@@ -5,7 +5,7 @@ const { DateTime } = require('luxon');
 // import send function from mailer.js
 const { send } = require("../utils/mailer.js");
 // import product model
-const { Product } = require("../models/index.js");
+const { Product, Visitor } = require("../models/index.js");
 
 // for GET / route
 exports.checkoutPage = async (req, res) => {
@@ -60,9 +60,18 @@ exports.checkout = async (req, res) => {
             current > latest ? current : latest
         );
 
-        // get time zone from session if available
+        // get time zone from database using ip from session
 
-        let { timezone } = req.session.locale;
+        const ip = req.session.ip;
+        console.log("IP from session: ", ip);
+        const you = await Visitor.findByPk(ip);
+        
+        if (!you) {
+            console.error("Checkout user IP was not found in database. Checkout ABORTED");
+            return res.status(400).json({ message: "Your timezone was not found in database. Checkout ABORTED" });
+        }
+
+        const timezone = you.timezone;
 
         deliveryDate = new Date(deliveryDate); // Convert delivery date to date object from string
 

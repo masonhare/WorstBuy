@@ -5,7 +5,7 @@ const cookieParser = require("cookie-parser");
 require("dotenv").config();
 
 const session = require("../config/session.js");
-const upload = require("../config/multer.js"); // Multer config for file upload
+const upload = require("../middleware/multer.js"); // Multer config for file upload
 
 // Import middleware
 const verifyCart = require("../middleware/verifyCart.js");
@@ -13,7 +13,6 @@ const verifyLogin = require("../middleware/verifyLogin.js");
 
 // Import controller
 const admin = require("../controllers/admin.js");
-const e = require("express");
 
 // initialize router
 const router = express.Router();

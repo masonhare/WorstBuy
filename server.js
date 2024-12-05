@@ -7,6 +7,9 @@ const expressLayouts = require('express-ejs-layouts');
 const helmet = require("helmet");
 require("dotenv").config();
 const session = require('./config/session.js'); // Import the session configuration
+const socketIo = require('socket.io');
+const socketIOConfig = require('./config/socketIO.js');
+
 
 // Express app initialization
 const app = express();
@@ -22,14 +25,18 @@ app.set('layout', 'partials/baseScripts'); // Specify your layout file, e.g., `v
 // Custom CSP settings to allow external API requests
 const cspOptions = {
   directives: {
-    connectSrc: ["'self'", "https://api.ipify.org"],
+    defaultSrc: ["'self'"], // Default policy for loading resources
+    connectSrc: ["'self'", "https://api.ipify.org", "https://192.168.4.165", "wss://192.168.4.165"], // Allow data (XHR) requests only to these hosts
+    // Add other directives as needed
   },
 };
 app.use(helmet.contentSecurityPolicy(cspOptions));
 app.use(express.static(path.join(__dirname, "public")));
 app.use(express.urlencoded({ extended: true }));
-app.use(express.json()); 
+app.use(express.json());
+
 app.use(session);
+
 
 // utils
 const { getPublicIP, getAllPrivateIPs } = require("./utils/network.js");
@@ -42,11 +49,6 @@ const getSSL = require("./config/ssl.js");
 
 // use the cron job to update the delivery dates
 require("./scripts/cron-jobs/updateDeliveryDates.js");
-
-
-
-
-
 
 
 // Routers
@@ -79,6 +81,22 @@ async function launchSite(HOST, PORT) {
 
     // Create an HTTPS server with provided SSL and express app
     const httpsServer = https.createServer(getSSL, app); // getSSL is a function used for callback not the ssl object it returns
+
+    // Create a socket.io instance
+    const io = socketIo(httpsServer, {
+      cors: {
+        origin: 'https://localhost',
+        methods: ['GET', 'POST'],
+      }
+    });
+
+    // Middleware to integrate session with socket.io
+    io.use((socket, next) => {
+      // Pass the request and response from the socket.io connection through the session middleware
+      session(socket.request, socket.request.res || {}, next);
+    });
+    // Configure the socket.io instance
+    socketIOConfig(io); // Configure the socket.io instance
 
     // Retrieve public and private IPs
     const publicIP = await getPublicIP();

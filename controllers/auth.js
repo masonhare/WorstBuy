@@ -3,7 +3,7 @@ const bcrypt = require("bcrypt");
 const crypto = require("crypto");
 const path = require("path");
 //* import user model
-const { User } = require("../models/index.js");
+const { User} = require("../models/index.js");
 //* import sendEmail (for password reset)
 const { send } = require("../utils/mailer.js");
 
@@ -12,7 +12,7 @@ exports.authPage = async (req, res) => {
     try {
         if (req.isLoggedIn) {
             console.log("Already logged in! Redirecting to profile.");
-            return res.redirect("/myprofile");
+            return res.redirect("/site/profile");
         }
 
         const cartData = req.cartData || [];
@@ -51,7 +51,9 @@ exports.login = async (req, res) => {
         // Store user in session
         req.session.user = { id: user.id, email: user.email, name: user.name };
 
-        console.log("Login successful!");
+
+
+
         res.status(200).json({ message: "Login successful!" });
     } catch (error) {
         console.error("Database error: ", error);
@@ -82,7 +84,6 @@ exports.register = async (req, res) => {
         // Use the addUser method from the User model to add the user
         await User.prototype.addUser(userDetails);
 
-        console.log("Registration successful!");
         res.status(200).json({ message: "Registration successful!" });
     } catch (error) {
         console.error("Database error: ", error);
@@ -98,7 +99,7 @@ exports.logout = (req, res) => {
             return res.status(200).json({ message: "Already logged out" });
         }
         req.session.user = null;
-        console.log("Logged out successfully");
+
         res.status(200).json({ message: "Logged out successfully" });
     } catch (error) {
         console.error("Error logging out: ", error);
@@ -133,7 +134,6 @@ exports.deleteAccount = async (req, res) => {
         }
         // Delete the user
         User.prototype.deleteUser(user.id);
-        console.log("Account deleted successfully. (/delete_account:DELETE)");
         return res.status(200).json({ message: "Account deleted successfully." });
     } catch (error) {
         console.error("Error deleting account (/delete_account:DELETE):", error);
@@ -313,7 +313,6 @@ exports.putResetPassword = async (req, res) => {
             reset_link_expires: null,
         });
 
-        console.log("Password updated successfully. (/reset_password:PUT)");
         res.status(200).json({ message: "Password updated successfully." });
     } catch (error) {
         console.error("Error completing password reset: ", error);

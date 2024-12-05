@@ -103,7 +103,6 @@ async function seedVisitors() {
         ip: 'XXX.XXX.XXX.XXX',
         timezone: 'China/Regina',
         connected: false,
-        logged_in: false,
       };
       await Visitor.prototype.addVisitor(defaultVisitor);
     }

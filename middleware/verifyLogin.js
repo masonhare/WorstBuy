@@ -12,19 +12,24 @@
 
 const verifyLogin = (req, res, next) => {
   req.userData = null; // Initialize user data as null by default
-  
-  // Check if the user is logged in by looking for user data in the session
-  if (!req.session.user) {
-    console.warn("No user data found in session. You must not be logged in. (verifyLogin middleware)"); // Log if no user data is found
-    req.isLoggedIn = false; // Mark user as not logged in
-    return next(); // Proceed to the next middleware or route handler
-  }
+  try {
+    // Check if the user is logged in by looking for user data in the session
+    if (!req.session.user) {
+      req.session.isLoggedIn = false;
+      req.isLoggedIn = req.session.isLoggedIn;
+      return next(); // Proceed to the next middleware or route handler
+    }
 
-  // If user data is present in session, mark user as logged in
-  req.isLoggedIn = true;
-  req.userData = req.session.user; // Attach user data to the request object
-  console.log("User data found in session. You are logged in. (verifyLogin middleware)"); // Log that user data is found
-  next(); // Proceed to the next middleware or route handler
+    // If user data is present in session, mark user as logged in
+    req.session.isLoggedIn = true;
+    req.isLoggedIn = req.session.isLoggedIn;
+    req.userData = req.session.user; // Attach user data to the request object
+    return next(); // Proceed to the next middleware or route handler
+  
+  } catch (error) {
+    console.error("Error verifying login:", error);
+    return next(error); // Pass any errors to the error handler
+  }
 };
 
 // Export the middleware for use in other parts of the application

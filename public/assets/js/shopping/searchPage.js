@@ -111,7 +111,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (response.status === 200) {
         console.log("SUCCESS: Product added to shop!");
-        window.location.reload(); // Reload to see the new product
+        //redirect to the shop page
+        window.location.reload();
       } else {
         alert("Failed to add product: " + result.message);
       }

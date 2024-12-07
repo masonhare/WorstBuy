@@ -5,40 +5,19 @@ const { DateTime } = require('luxon');
 // import send function from mailer.js
 const { send } = require("../utils/mailer.js");
 // import product model
-const { Product, Visitor } = require("../models/index.js");
+const { Product } = require("../models/index.js");
 
-// for GET / route
-exports.checkoutPage = async (req, res) => {
-    try {
-        let cartData = req.cartData;
+// import updateCart function
+const updateCart = require("../utils/updateCart.js");
 
-        //make sure newest fields from database are in cart data
-        cartData = await updateCart(cartData);
-
-        req.session.cart = cartData;
-
-        if (cartData.length === 0) {
-            return res.redirect("/cart"); // Redirect if cart is empty
-        }
-
-        res.render("shopping/checkout", {
-            cartData,
-            siteName: "Worst Buy",
-        });
-    } catch (error) {
-        console.error("Error rendering checkout page: ", error);
-        return res.status(500).json({ message: "Error rendering checkout page." });
-    }
-}
 
 // for POST / route
 exports.checkout = async (req, res) => {
     try {
+
         const checkoutData = req.body.data;
         const paymentData = req.body.paymentInfo;
         const cartData = req.cartData;
-
-        console.log("Butt from main.js controller in checkout.js: ", req.session.butt);
 
         // checkout process
 
@@ -63,6 +42,8 @@ exports.checkout = async (req, res) => {
 
         // get time zone from database using ip from session
 
+        console.log("express session id ", req.session.id);
+        console.log("express session: ",req.session);
         const { timezone } = req.session.locale;
         if (!timezone) {
             console.error("Timezone not found in session. Checkout ABORTED");
@@ -118,16 +99,16 @@ exports.checkout = async (req, res) => {
                     .join("")}
               </ul>
               <h2>Shipping Information</h2>
-              <p>
-              Name: ${checkoutData.name}
-              Address: ${checkoutData.address}
-              City: ${checkoutData.city}
-              State: ${checkoutData.state}
-              Zip: ${checkoutData.zip}
-              Shipping method: ${checkoutData["shipping-method"]}
-              Payment method: ${paymentData.method}
-              Total Price: $${totalPrice.toFixed(2)}
-              </p>
+              
+              <p>Name: ${checkoutData.name} </p>
+              <p>Address: ${checkoutData.address} </p>
+              <p>City: ${checkoutData.city}</p>
+              <p>State: ${checkoutData.state}</p>
+              <p>Zip: ${checkoutData.zip}</p>
+              <p>Shipping method: ${checkoutData["shipping-method"]}</p>
+              <p>Payment method: ${paymentData.method}</p>
+              <p>Total Price: $${totalPrice.toFixed(2)}</p>
+              
 
               <strong> Your order is expected to arrive by ${deliveryDate}.</strong>
             `,
@@ -151,50 +132,6 @@ exports.checkout = async (req, res) => {
     }
 }
 
-//* utility function to update cart data with the latest fields from the database
-async function updateCart(cartData) {
-    try {
-        let updatedCartData = [];
-        // Refresh the cart data prices with the latest sale_price from the database
-        for (const item of cartData) {
-            const product = await Product.findOne({ where: { id: item.productId } });
-
-            if (product) {
-                if (product.stock == 0) {
-                    console.log(
-                        `Product ${item.name} stock is 0. Removing from cart data.`
-                    );
-                    continue;
-                }
-                if (product.stock < item.quantity) {
-                    console.log(
-                        `Product ${item.name
-                        } stock is less than quantity in cart. Removing ${item.quantity - product.stock
-                        } from cart data.`
-                    );
-                    //remove the quantity that is more than stock
-                    item.quantity = product.stock;
-                }
-                // update all fields
-                item.name = product.name;
-                item.price = product.sale_price;
-                item.image_path = product.image_path;
-                item.delivery_date = product.delivery_date;
-                // push the updated item to the updated cart data
-                updatedCartData.push(item);
-            } else {
-                console.log(
-                    `Product ${item.name} not found in database. Removing from cart data.`
-                );
-                // do not push the item to the updated cart data
-            }
-        }
-        console.log("Cart Data updated successfully (updateCart)");
-        return updatedCartData;
-    } catch (error) {
-        throw new error("Error updating prices in cart data: (updateCart) ", error);
-    }
-}
 
 //* utility function to convert dateobj -> luxon datetime obj (with input timezone) -> datetime string
 function toLocalDatetime(date, timezone) {

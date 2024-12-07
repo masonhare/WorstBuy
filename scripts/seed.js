@@ -9,7 +9,7 @@
 
 // Import the User and Product models
 const { User, Product, Visitor } = require('../models');
-const { connect } = require('../routes/main');
+const { connect } = require('../routes');
 
 
 async function seed() {
@@ -102,7 +102,6 @@ async function seedVisitors() {
       const defaultVisitor = {
         ip: 'XXX.XXX.XXX.XXX',
         timezone: 'China/Regina',
-        connected: false,
       };
       await Visitor.prototype.addVisitor(defaultVisitor);
     }

@@ -1,5 +1,5 @@
 // connectionManager.js
-document.addEventListener("DOMContentLoaded", async () => {
+document.addEventListener("DOMContentLoaded", () => {
     // Create socket connection to the server
     const socket = io('https://192.168.4.165'); //change to site domain when deployed
 
@@ -11,21 +11,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         const userIp = ipRes.data.ip; // Get the user's IP address
 
 
-        socket.emit('new_connection', { ip: userIp });
-    });
-
-    socket.on("session_status_res", (data) => {
-        const sessionStatus = data.message;
-        console.log(sessionStatus);
+        socket.emit('save_conn', { ip: userIp });
     });
 
 
-    //
-    setInterval(async () => {
-        socket.emit('verify_connection');
-        socket.emit('session_status');
-
-    }, 10000);  // 10 seconds
 
 
 

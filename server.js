@@ -8,7 +8,8 @@ const helmet = require("helmet");
 require("dotenv").config();
 const session = require('./config/session.js'); // Import the session configuration
 const socketIo = require('socket.io');
-const socketIOConfig = require('./config/socketIO.js');
+const conn = require('./sockets/conn.js'); // Import the socket handler for managing site visitor connections
+const sharedSession = require('express-socket.io-session'); 
 
 
 // Express app initialization
@@ -52,14 +53,15 @@ require("./scripts/cron-jobs/updateDeliveryDates.js");
 
 
 // Routers
-const mainRouter = require("./routes/main.js");
+const contentRouter = require("./routes/index.js");
 const adminRouter = require("./routes/admin.js");
 const authRouter = require("./routes/auth.js");
 const cartRouter = require("./routes/cart.js");
 const checkoutRouter = require("./routes/checkout.js");
 
+
 // Use routers in the app
-app.use("/", mainRouter);
+app.use("/", contentRouter);
 app.use("/admin", adminRouter);
 app.use("/auth", authRouter);
 app.use("/cart", cartRouter);
@@ -85,18 +87,19 @@ async function launchSite(HOST, PORT) {
     // Create a socket.io instance
     const io = socketIo(httpsServer, {
       cors: {
-        origin: 'https://localhost',
+        origin: '*', // Allow connections from any origin
         methods: ['GET', 'POST'],
       }
     });
 
-    // Middleware to integrate session with socket.io
+    // Ensure the session is correctly integrated with socket.io
     io.use((socket, next) => {
-      // Pass the request and response from the socket.io connection through the session middleware
-      session(socket.request, socket.request.res || {}, next);
+      session(socket.request, socket.request.res || {}, next); // Use session middleware for socket
     });
-    // Configure the socket.io instance
-    socketIOConfig(io); // Configure the socket.io instance
+
+
+    // pass socket.io instance to the conn.js socket handler
+    conn(io);
 
     // Retrieve public and private IPs
     const publicIP = await getPublicIP();

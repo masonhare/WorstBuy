@@ -25,15 +25,12 @@ router.use(express.urlencoded({ extended: true }));
 
 //* admin user management routes
 
-router.route("/view_users").get(verifyLogin, verifyCart, admin.viewUsersPage);
 
-router.route("/add_user").post(verifyLogin, verifyCart, admin.addUser);
+router.route("/add_user").post(verifyLogin, verifyCart,  admin.addUser);
 
 router.route("/delete_user/:id").delete(verifyLogin, verifyCart, admin.deleteUser);
 
-router.route("/edit_user/:id")
-  .get(verifyLogin, verifyCart, admin.editUserPage)
-  .post(verifyLogin, verifyCart, admin.editUser);
+router.route("/edit_user/:id").post(verifyLogin, verifyCart, admin.editUser);
 
 
 //* admin product management routes

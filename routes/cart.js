@@ -22,7 +22,6 @@ router.use(cookieParser());
 
 //* Routes
 
-router.route("/").get(verifyLogin, verifyCart, cart.cartPage);
 
 router.route("/add").post(verifyCart, cart.add);
 

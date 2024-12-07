@@ -20,10 +20,7 @@ router.use(cookieParser());
 //* routes
 
 router
-  .route("/")
-  .get(verifyCart, checkout.checkoutPage)
-  // Route to handle checkout process (POST request)
-  .post(verifyCart, checkout.checkout);
+  .route("/").post(verifyCart, checkout.checkout);
 
 
 

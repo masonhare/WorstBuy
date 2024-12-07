@@ -7,28 +7,7 @@ const { User} = require("../models/index.js");
 //* import sendEmail (for password reset)
 const { send } = require("../utils/mailer.js");
 
-// for the GET /auth/ route
-exports.authPage = async (req, res) => {
-    try {
-        if (req.isLoggedIn) {
-            console.log("Already logged in! Redirecting to profile.");
-            return res.redirect("/site/profile");
-        }
 
-        const cartData = req.cartData || [];
-        const totalItems = cartData.reduce((sum, item) => sum + item.quantity, 0);
-
-        res.render("account/loginRegister", {
-            title: "Login/Register",
-            siteName: "Worst Buy",
-            loggedIn: req.isLoggedIn, // (header.ejs)
-            totalItems, // (header.ejs)
-        });
-    } catch (error) {
-        console.error("Error: ", error);
-        res.status(500).json({ message: "An error occurred." });
-    }
-};
 
 // for the POST /auth/login_request route
 exports.login = async (req, res) => {
@@ -229,24 +208,6 @@ exports.postResetPassword = async (req, res) => {
     }
 };
 
-// for the GET /auth/reset_password route (render reset password page)
-exports.resetPasswordPage = async (req, res) => {
-    const resetTokenValid = req.resetTokenValid; // use for the ejs rendering
-
-    try {
-        //render the reset password page
-        res.render("account/resetPassword", {
-            title: "Reset Password",
-            resetTokenValid,
-        });
-    } catch (error) {
-        console.error("Error: ", error);
-        res.status(500).json({
-            message: "An error occurred with rendering the reset password page.",
-        });
-    }
-};
-
 // for the PUT /auth/reset_password route to update the password of the account if the reset token is valid
 exports.putResetPassword = async (req, res) => {
     try {
@@ -320,17 +281,4 @@ exports.putResetPassword = async (req, res) => {
     }
 };
 
-// for route /auth/reset_password_success to display success page after password reset
-exports.resetPasswordSuccessPage = (req, res) => {
-    // Send the static HTML file directly
-    "../public/html/resetPasswordSuccess.html"
-    res.sendFile(
-        path.join(
-            __dirname,
-            "..",
-            "public",
-            "html",
-            "resetPasswordSuccess.html"
-        )
-    );
-};
+

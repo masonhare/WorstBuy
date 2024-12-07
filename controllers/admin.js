@@ -4,88 +4,9 @@ const path = require("path");
 //* Import models
 const { User, Product } = require("../models/index.js");
 
-// utility function to check if admin
-// make sure that verifyLogin middleware is used on the calling route
-async function verifyAccess(req, res) {
-    try {
-        const loggedIn = req.isLoggedIn; // Middleware result
-        if (!loggedIn) {
-            console.log("You are logged out. About to redirect home page.");
-            res.redirect("/"); // Redirect to home page
-            return false;
-        }
 
-        const userData = req.userData; // Middleware user data
-
-        // Find the user in the database by email from the middleware
-        const you = await User.findOne({ where: { email: userData.email } });
-        if (!you) {
-            console.error("User currently logged in does not exist in the database anymore. (/view_users:GET)");
-            res.status(403).json({ message: "User currently logged in does not exist in the database anymore." });
-            return false;
-        }
-        if (!you.is_admin) {
-            console.error("You are not an admin. Access denied.");
-            res.status(403).json({ message: "You are not an admin. Access denied." });
-            return false;
-        }
-        return you;
-    } catch (error) {
-        console.error("Error verifying access. Access denied:", error);
-        res.status(500).json({ message: "Error verifying access. Access denied." });
-        return false;
-    }
-}
 
 //* admin user management
-
-// for GET view_users route
-exports.viewUsersPage = async (req, res) => {
-    try {
-        // Check if user is logged in and is an admin
-        const isAdmin = await verifyAccess(req, res);
-        if (!isAdmin) {
-            return;
-        }
-
-        const cartData = req.cartData; // Cart data for header
-        const totalItems = cartData.reduce((sum, item) => sum + item.quantity, 0);
-
-        const search = req.query.userSearch || ""; // get Search query from URL
-        let users;
-
-        // Fetch no users if no search query
-        if (!search) {
-            users = [];
-            console.log("No search query. Fetching no users.");
-        }
-        else {
-            // Filter users based on the search query (case-insensitive match)
-            users = await User.findAll({
-                where: {
-                    email: { [Op.like]: `%${search}%` }, // Sequelize Op for partial match
-                },
-                attributes: ["id", "name", "email", "is_admin"], // Select only these columns
-            });
-        }
-
-        const you = await User.findOne({ where: { email: req.userData.email } });
-
-        res.render("account/viewUsers", {
-            title: "View Users",
-            users, // array of users to display in the table
-            search, // Pass the search query back to the template
-            you, // (header.ejs)
-            loggedIn: true, // (header.ejs)
-            totalItems, // (header.ejs)
-            siteName: "Worst Buy", // (header.ejs)
-
-        });
-    } catch (error) {
-        console.error("Error accessing db (/admin/view_users:GET):", error);
-        return res.status(500).json({ message: "Error accessing db" });
-    }
-}
 
 // for POST add_user route
 exports.addUser = async (req, res) => {
@@ -157,54 +78,6 @@ exports.deleteUser = async (req, res) => {
     }
 }
 
-// for GET edit_user/:id route
-exports.editUserPage = async (req, res) => {
-    try {
-        // Check if user is logged in and is an admin
-        const isAdmin = await verifyAccess(req, res);
-        if (!isAdmin) {
-            return;
-        }
-
-        const { id } = req.params; // Get the user ID of user to edit from the URL
-
-        const loggedIn = req.isLoggedIn; // Get the 'req.isLoggedIn' from middleware
-        if (!loggedIn) {
-            console.log("You are logged out. Page should be refreshed.");
-            //redirect to home page
-            return res.redirect("/");
-        }
-
-        //determine if the logged in user is an admin
-        const userData = req.userData; // Get the 'req.userData' from middleware
-
-        const you = await User.findOne({ where: { email: userData.email } });
-
-        if (!you) {
-            console.error("User currently logged in does not exist in the database anymore. (/admin/edit_user:GET)");
-            return res.status(403).json({ message: "User currently logged in does not exist in the database anymore." });
-        }
-
-        // calculations needed for header.ejs
-        const cartData = req.cartData; // Cart data for header
-        const totalItems = cartData.reduce((sum, item) => sum + item.quantity, 0);
-
-        //user we want to edit
-        const user = await User.findByPk(id);
-
-        res.render("account/editUser", {
-            title: "Edit User",
-            user, // user to edit
-            you, // (header.ejs)
-            loggedIn: true, // (header.ejs)
-            totalItems, // (header.ejs)
-            siteName: "Worst Buy", // (header.ejs)
-        });
-    } catch (error) {
-        console.error("Error fetching user for edit:", error);
-        res.status(500).json({ message: "Error fetching user." });
-    }
-}
 
 // for POST edit_user/:id route
 
@@ -286,7 +159,7 @@ exports.addProduct = async (req, res) => {
         else {
             console.log("Unparsed image path:", image_path);
 
-            relativeImagePath = path.relative(path.join(__dirname, "../../public"), image_path).replace(/\\/g, "/");
+            relativeImagePath = "/" + path.relative(path.join(__dirname, "../public"), image_path).replace(/\\/g, "/");
             console.log("Relative image path:", relativeImagePath);
         }
 
@@ -345,7 +218,7 @@ exports.editProduct = async (req, res) => {
 
         // if req.file is defined, use the new image path, otherwise use the existing image path
         const image_path = req.file ? req.file.path : product.image_path; //get the image path from multer middleware
-        const relativeImagePath = path.relative(path.join(__dirname, "../../public"), image_path).replace(/\\/g, "/");
+        const relativeImagePath = "/" + path.relative(path.join(__dirname, "/../public"), image_path).replace(/\\/g, "/");
 
         // Update product using ORM method
         await Product.prototype.modifyProduct(product_id, {
@@ -358,7 +231,8 @@ exports.editProduct = async (req, res) => {
             image_path: relativeImagePath,
             delivery_date
         });
-
+        return res.status(200).json({ message: "Product updated successfully!" });
+    
     } catch (error) {
         console.error("Error editing product:", error);
         res.status(500).json({ message: error.message + " (/edit_product:PUT)" });

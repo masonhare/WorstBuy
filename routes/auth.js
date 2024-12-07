@@ -23,8 +23,7 @@ router.use(session);
 
 // Routes
 
-router.route("/")
-  .get(verifyLogin, verifyCart, auth.authPage);
+
 
 router.route("/login")
   .post(auth.login);
@@ -40,10 +39,8 @@ router.route("/delete_account").delete(verifyLogin, auth.deleteAccount);
 
 router.route("/reset_password")
   .post(verifyLogin, auth.postResetPassword)
-  .get(verifyResetPasswordToken, auth.resetPasswordPage)
   .put(verifyResetPasswordToken, auth.putResetPassword);
 
-router.route("/reset_password_success").get(auth.resetPasswordSuccessPage);
 
 
 module.exports = router;

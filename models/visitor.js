@@ -23,11 +23,6 @@ const Visitor = sequelize.define(
             type: DataTypes.STRING,
             allowNull: false,
         },
-        connected: {
-            type: DataTypes.BOOLEAN,
-            allowNull: false,
-            defaultValue: false,
-        },
     },
     {
         timestamps: false,

@@ -34,7 +34,7 @@ document.addEventListener("DOMContentLoaded", () => {
     console.log(search.value); //wont see because page redirects (logs only from previous page)
 
     //**  Redirect to shop page with search query so that the shop page can filter products
-    window.location.href = `/site/searchpage?shopSearch=${encodeURIComponent(search.value)}`; // Redirect to shop page with search query
+    window.location.href = `/search_page?shopSearch=${encodeURIComponent(search.value)}`; // Redirect to shop page with search query
 
 
   });

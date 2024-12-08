@@ -3,7 +3,7 @@ const express = require("express");
 const path = require("path");
 const cookieParser = require("cookie-parser");
 require("dotenv").config(); // Load environment variables
-const session = require("../config/session.js");
+const {sessionMiddleware} = require("../config/session.js");
 
 // Import middleware
 const verifyCart = require("../middleware/verifyCart.js");
@@ -15,7 +15,7 @@ const cart = require("../controllers/cart.js");
 // setup router
 const router = express.Router();
 
-router.use(session);
+router.use(sessionMiddleware);
 router.use(express.static(path.join(__dirname, "public")));
 router.use(cookieParser());
 

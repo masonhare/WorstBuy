@@ -7,6 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     //* Utility Function to update any product slider position (for sale AND hot products)
     function updateProductSliderPos(slider, products, currentSlide) {
+        // Get the computed style of the first product
         const style = window.getComputedStyle(products[currentSlide]);
 
         // Get the marginLeft and marginRight values, removing the 'px' suffix

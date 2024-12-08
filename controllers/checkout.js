@@ -42,8 +42,6 @@ exports.checkout = async (req, res) => {
 
         // get time zone from database using ip from session
 
-        console.log("express session id ", req.session.id);
-        console.log("express session: ",req.session);
         const { timezone } = req.session.locale;
         if (!timezone) {
             console.error("Timezone not found in session. Checkout ABORTED");

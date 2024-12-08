@@ -4,11 +4,12 @@ require('colors'); // Adds color to console.log statements
 const path = require("path");
 const cookieParser = require("cookie-parser");
 require("dotenv").config();
-const session = require("../config/session.js");
+const {sessionMiddleware} = require("../config/session.js");
 // Import middleware
 const verifyCart = require("../middleware/verifyCart.js");
 const verifyLogin = require("../middleware/verifyLogin.js");
 const verifyResetPasswordToken = require("../middleware/verifyResetPasswordToken.js");
+const locale = require("../middleware/locale.js");
 
 // Import controller
 const content = require("../controllers/index.js");
@@ -16,11 +17,14 @@ const content = require("../controllers/index.js");
 // initialize router
 const router = express.Router();
 
-router.use(session);
+router.use(sessionMiddleware);
 router.use(express.static(path.join(__dirname, "public"))); // Serve static files
 router.use(cookieParser());
 router.use(express.urlencoded({ extended: true }));
 router.use(express.json());
+
+//get user locale on every page visit
+router.use(locale);
 
 
 //* core view/html rendering routes

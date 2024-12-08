@@ -4,6 +4,9 @@ const path = require("path");
 //* Import models
 const { User, Product } = require("../models/index.js");
 
+//* Import util function
+const { verifyAdminAccess } = require("../utils/verifyAdminAccess");
+
 
 
 //* admin user management
@@ -12,7 +15,7 @@ const { User, Product } = require("../models/index.js");
 exports.addUser = async (req, res) => {
     try {
         // Check if user is logged in and is an admin
-        const isAdmin = await verifyAccess(req, res);
+        const isAdmin = await verifyAdminAccess(req, res);
         if (!isAdmin) {
             return;
         }
@@ -63,7 +66,7 @@ exports.addUser = async (req, res) => {
 exports.deleteUser = async (req, res) => {
     try {
         // Check if user is logged in and is an admin
-        const isAdmin = await verifyAccess(req, res);
+        const isAdmin = await verifyAdminAccess(req, res);
         if (!isAdmin) {
             return;
         }
@@ -84,7 +87,7 @@ exports.deleteUser = async (req, res) => {
 exports.editUser = async (req, res) => {
     try {
         // Check if user is logged in and is an admin
-        const isAdmin = await verifyAccess(req, res);
+        const isAdmin = await verifyAdminAccess(req, res);
         if (!isAdmin) {
             return;
         }
@@ -129,7 +132,7 @@ exports.editUser = async (req, res) => {
 exports.addProduct = async (req, res) => {
     try {
         // Check if user is logged in and is an admin
-        const isAdmin = await verifyAccess(req, res);
+        const isAdmin = await verifyAdminAccess(req, res);
         if (!isAdmin) {
             return;
         }
@@ -187,7 +190,7 @@ exports.addProduct = async (req, res) => {
 exports.editProduct = async (req, res) => {
     try {
         // Check if user is logged in and is an admin
-        const isAdmin = await verifyAccess(req, res);
+        const isAdmin = await verifyAdminAccess(req, res);
         if (!isAdmin) {
             return;
         }
@@ -243,7 +246,7 @@ exports.editProduct = async (req, res) => {
 exports.deleteProduct = async (req, res) => {
     try {
         // Check if user is logged in and is an admin
-        const isAdmin = await verifyAccess(req, res);
+        const isAdmin = await verifyAdminAccess(req, res);
         if (!isAdmin) {
             return;
         }

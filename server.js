@@ -6,10 +6,7 @@ const https = require("https");
 const expressLayouts = require('express-ejs-layouts');
 const helmet = require("helmet");
 require("dotenv").config();
-const session = require('./config/session.js'); // Import the session configuration
-const socketIo = require('socket.io');
-const conn = require('./sockets/conn.js'); // Import the socket handler for managing site visitor connections
-const sharedSession = require('express-socket.io-session'); 
+const { sessionMiddleware } = require('./config/session.js'); // Import the session configuration
 
 
 // Express app initialization
@@ -21,13 +18,13 @@ const app = express();
 app.set("views", path.join(__dirname, "views")); // Set the views directory
 app.set("view engine", "ejs");
 app.use(expressLayouts); // Use layouts
-app.set('layout', 'partials/baseScripts'); // Specify your layout file, e.g., `views/my-custom-layout.ejs`
+app.set('layout', 'baseScripts'); // Specify your layout file, e.g., `views/my-custom-layout.ejs`
 // Use helmet with custom CSP
 // Custom CSP settings to allow external API requests
 const cspOptions = {
   directives: {
     defaultSrc: ["'self'"], // Default policy for loading resources
-    connectSrc: ["'self'", "https://api.ipify.org", "https://192.168.4.165", "wss://192.168.4.165"], // Allow data (XHR) requests only to these hosts
+    connectSrc: ["'self'", "https://api.ipify.org", "https://192.168.4.203", ], // Allow data (XHR) requests only to these hosts
     // Add other directives as needed
   },
 };
@@ -35,8 +32,9 @@ app.use(helmet.contentSecurityPolicy(cspOptions));
 app.use(express.static(path.join(__dirname, "public")));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
+app.use(sessionMiddleware); // Use the session middleware with express
 
-app.use(session);
+
 
 
 // utils
@@ -83,23 +81,7 @@ async function launchSite(HOST, PORT) {
 
     // Create an HTTPS server with provided SSL and express app
     const httpsServer = https.createServer(getSSL, app); // getSSL is a function used for callback not the ssl object it returns
-
-    // Create a socket.io instance
-    const io = socketIo(httpsServer, {
-      cors: {
-        origin: '*', // Allow connections from any origin
-        methods: ['GET', 'POST'],
-      }
-    });
-
-    // Ensure the session is correctly integrated with socket.io
-    io.use((socket, next) => {
-      session(socket.request, socket.request.res || {}, next); // Use session middleware for socket
-    });
-
-
-    // pass socket.io instance to the conn.js socket handler
-    conn(io);
+  
 
     // Retrieve public and private IPs
     const publicIP = await getPublicIP();

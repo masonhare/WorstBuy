@@ -22,17 +22,21 @@
 
 - **Node.js**: Backend server environment
 - **Express.js**: Web framework for routing
+- **Redis**: Server for secure session store
 - **MySQL**: Database for storing user data and shop items
 - **JSDoc**: Javascript documentation generation
-- **Nodemailer** Sending emails to the user (e.g. purchase emails)
+- **Nodemailer**: Sending emails to the user (e.g. purchase emails)
+- **Helmet**: CSP policy
+- **CORS**: 
 
 ---
 
 ## Installation Prerequisites
 
 - **Node.js** runtime environment: [Download here](https://nodejs.org/en)
-- **MySQL server**: [Download here](https://dev.mysql.com/downloads/mysql)  
-  (Optionally, install the GUI tool for MySQL: [MySQL Workbench](https://dev.mysql.com/downloads/workbench))
+- **MySQL server**: [Download here](https://downloads.mysql.com/archives/)  
+    (Make sure to add the bin folder of the MySQL server folder to environment variables path)
+- **Redis server**: [Download here](https://redis.io/docs/latest/operate/oss_and_stack/install/install-redis/)
 
 - If **JSDOCS** are missing and you want them generated, go to project root directory (../Comp 380 Project)
   and run this in command prompt: npx jsdoc -c jsdoc.json. 

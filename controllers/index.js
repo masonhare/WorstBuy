@@ -2,7 +2,7 @@
 require('colors'); // Adds color to console.log statements
 
 const { Product, User } = require("../models/index.js");
-const verifyAccess = require("../utils/verifyAccess.js");
+const verifyAccess = require("../utils/verifyAdminAccess.js");
 const path = require("path");
 
 
@@ -15,8 +15,7 @@ const updateCart = require("../utils/updateCart.js");
 
 // for GET / route
 exports.homePage = async (req, res) => {
-    console.log("session in home page: ",req.session.id);
-    console.log("session in home page: ",req.session);
+
     const loggedIn = req.isLoggedIn; // Get the 'req.isLoggedIn' from middleware
     const cartData = req.cartData; // Get the 'req.cart' from middleware
     const totalItems = cartData.reduce((sum, item) => sum + item.quantity, 0); // Calculate total items in cart
@@ -244,7 +243,7 @@ exports.cartPage = async (req, res) => {
 // for GET /checkout route
 exports.checkoutPage = async (req, res) => {
     try {
-        console.log("session in checkout page: ",req.session);
+
         let cartData = req.cartData;
 
         //make sure newest fields from database are in cart data

@@ -4,18 +4,24 @@ const path = require("path");
 const cookieParser = require("cookie-parser");
 require("dotenv").config();
 // Import session configuration
-const session = require("../config/session.js");
+const {sessionMiddleware} = require("../config/session.js");
 // Import middleware
 const verifyCart = require("../middleware/verifyCart.js");
+const rateLimiter = require("../middleware/rateLimiter.js");
 // import checkout controller
 const checkout = require("../controllers/checkout.js");
+
+
 
 // Initialize router
 const router = express.Router();
 
-router.use(session);
+router.use(sessionMiddleware);
 router.use(express.static(path.join(__dirname, "public")));
 router.use(cookieParser());
+router.use(express.json());
+//apply rate limiter to checkout 
+router.use(rateLimiter);
 
 //* routes
 

@@ -100,6 +100,9 @@ document.addEventListener('DOMContentLoaded', () => {
             if (response.status === 200) {
                 console.log("SUCCESS: " + result.message);
                 window.location.reload(); // Reload the page to update the cart
+            } else if(response.status === 499){
+                //redirect to session expired page
+                window.location.href = "/session_expired";
             } else {
                 console.log("ERR: " + result.message);
                 alert("ERR: " + result.message);
@@ -185,6 +188,9 @@ document.addEventListener('DOMContentLoaded', () => {
             if (response.status === 200) {
                 console.log("SUCCESS: " + result.message);
                 window.location.reload(); // Reload the page to update the cart
+            } else if(response.status === 499){
+                //redirect to session expired page
+                window.location.href = "/session_expired";
             } else {
                 console.log("ERR: " + result.message);
                 alert("ERR: " + result.message);

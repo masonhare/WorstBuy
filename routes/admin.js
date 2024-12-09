@@ -9,8 +9,8 @@ const {sessionMiddleware} = require("../config/session.js");
 // Import middleware
 const upload = require("../middleware/multer.js"); // Multer config for file upload
 const verifyCart = require("../middleware/verifyCart.js");
-const verifyLogin = require("../middleware/verifyLogin.js");
-const rateLimiter = require("../middleware/rateLimiter.js");
+const verifyAdminAccess = require("../middleware/verifyAdminAccess.js");
+const {verifySession} = require("../config/session.js");
 
 // Import controller
 const admin = require("../controllers/admin.js");
@@ -24,20 +24,19 @@ router.use(cookieParser());
 router.use(express.json());
 router.use(express.urlencoded({ extended: true }));
 
-//* apply rate limiter to all admin routes
-router.use(rateLimiter);
-//*ensure user is logged in for all routes
-router.use(verifyLogin);
+//* apply session verification to all routes
+router.use(verifySession);
+//* apply check to see if admin
+router.use(verifyAdminAccess);
+
 
 //* admin user management routes
-
 
 router.route("/add_user").post(verifyCart, admin.addUser);
 
 router.route("/delete_user/:id").delete(verifyCart, admin.deleteUser);
 
 router.route("/edit_user/:id").post(verifyCart, admin.editUser);
-
 
 //* admin product management routes
 

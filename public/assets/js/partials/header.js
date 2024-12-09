@@ -62,6 +62,9 @@ document.addEventListener("DOMContentLoaded", () => {
       if (response.ok) {
         alert("SUCCESS: " + result.message + "| Status code: " + response.status);
         window.location.href = "/"; // Redirect to home page after signout
+      } else if(response.status === 499){
+        //redirect to session expired page
+        window.location.href = "/session_expired";
       } else {
         alert("ERROR: " + result.message + "| Status code: " + response.status);
         throw new Error(result.message);

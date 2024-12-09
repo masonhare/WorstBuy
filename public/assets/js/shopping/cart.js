@@ -49,6 +49,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
           if (response.status === 200) {
             window.location.reload();
+          } else if(response.status === 499){
+            //redirect to session expired page
+            window.location.href = "/session_expired";
           } else {
             alert("Unable to update item: " + result.message);
           }
@@ -58,8 +61,6 @@ document.addEventListener("DOMContentLoaded", () => {
           // Re-enable the button after request completes or fails
           buttonSubmitChosen.disabled = false;
           buttonSubmitChosen.textContent = originalButtonText; // Reset button text
-          //reload the page
-          window.location.reload();
         }
       }
       else if (buttonSubmitChosen.classList.contains("remove-from-cart")) { // otherwise if remove button was submitted
@@ -76,6 +77,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
           if (response.status === 200) {
             window.location.reload();
+          } else if(response.status === 499){
+            //redirect to session expired page
+            window.location.href = "/session_expired";
           } else {
             alert("Error removing item: " + result.message);
           }
@@ -85,8 +89,6 @@ document.addEventListener("DOMContentLoaded", () => {
           // Re-enable the button after request completes or fails
           buttonSubmitChosen.disabled = false;
           buttonSubmitChosen.textContent = originalButtonText; // Reset button text
-          //reload the page
-          window.location.reload();
         }
       }
     });
@@ -118,14 +120,17 @@ document.addEventListener("DOMContentLoaded", () => {
         const response = await fetch("/cart/clear", {
           method: "DELETE",
         });
-        
+
         console.warn("delete request to clear cart sent from cart.js");
-        
+
         const result = await response.json();
 
         if (response.status === 200) {
           console.log("Cart cleared: " + result.message);
           alert("Success: " + result.message);
+        } else if(response.status === 499){
+          //redirect to session expired page
+          window.location.href = "/session_expired";
         } else {
           alert("Error clearing cart: " + result.message);
         }
@@ -135,10 +140,6 @@ document.addEventListener("DOMContentLoaded", () => {
         // Re-enable the button after request completes or fails
         clearCartButton.disabled = false;
         clearCartButton.textContent = originalButtonText; // Reset button text
-        //reload the page
-        window.location.reload();
-
-
       }
     });
   }

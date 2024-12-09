@@ -3,7 +3,7 @@
  * @description Client-side JavaScript for handling the checkout process.
  */
 document.addEventListener("DOMContentLoaded", () => {
-    
+
     const paymentMethodSelect = document.getElementById("payment-method");
     const paymentFields = document.getElementById("payment-fields");
     const creditCardFields = document.getElementById("credit-card-fields");
@@ -47,7 +47,7 @@ document.addEventListener("DOMContentLoaded", () => {
     */
     paymentMethodSelect.addEventListener("change", togglePaymentFields);
 
-    
+
     // Existing event listener for checkout form submission
     /**
      * @event submittedCheckout
@@ -98,10 +98,10 @@ document.addEventListener("DOMContentLoaded", () => {
             });
 
             const result = await response.json();
-            document.getElementById("message").textContent =
-                result.message || "Checkout completed!";
 
-            if (response.ok) {
+            if (response.status === 200) {
+                document.getElementById("message").textContent =
+                    result.message || "Checkout completed!";
                 alert(
                     `Checkout completed!
                   Total price: $${result.price}
@@ -119,16 +119,20 @@ document.addEventListener("DOMContentLoaded", () => {
                   Payment method: ${result.paymentData.method}
                   Payment details: ${JSON.stringify(paymentInfo.details, null, 2)}` //**not from the server
                 );
+                //redirect to home page
+                window.location.href = "/";
+            } else if (response.status === 499) {
+                //redirect to session expired page
+                window.location.href = "/session_expired";
+
             } else {
                 alert("Purchase Cancelled: " + result.message);
             }
 
-            // Reload page
-            window.location.reload();
         } catch (error) {
             console.error("Error:", error);
-            document.getElementById("message").textContent =
-                "There was an error during checkout.";
+            alert("There was an error during checkout: " + error);
+            document.getElementById("message").textContent = "There was an error during checkout." + error.message;
         }
     });
 });

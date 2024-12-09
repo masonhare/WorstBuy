@@ -6,10 +6,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     //on page load, ensure role dropdown menu has option selected based on value from database
     function setRoleDropdown() {
-    const roleDropdown = document.querySelector('.is_admin');
-    
+        const roleDropdown = document.querySelector('.is_admin');
     }
-
 
     const editUserForm = document.querySelector('.edit-user-form');
 
@@ -50,6 +48,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 alert("User updated successfully!: " + result.message);
                 //redirect to view users page
                 window.location.href = "/admin/view_users";
+            } else if (response.status === 499) {
+                //redirect to session expired page
+                window.location.href = "/session_expired";
             } else {
                 alert("Failed to update user: " + result.message);
             }

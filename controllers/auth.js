@@ -18,13 +18,11 @@ exports.login = async (req, res) => {
         // Find user by email using ORM
         const user = await User.findOne({ where: { email } });
         if (!user) {
-            console.log("Account not registered");
             return res.status(201).json({ message: "Account not registered" });
         }
 
         const correctPassword = await bcrypt.compare(password, user.password);
         if (!correctPassword) {
-            console.log("Wrong password");
             return res.status(202).json({ message: "Wrong password" });
         }
 

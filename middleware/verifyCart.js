@@ -8,6 +8,7 @@
  * @param {function} next - The callback function to pass control to the next middleware or route handler.
  */
 const verifyCart = (req, res, next) => {
+
   // Check if cart data is in session
   if (!req.session.cart) {
     req.session.cart = []; // Initialize an empty cart if not present

@@ -4,9 +4,6 @@ const path = require("path");
 //* Import models
 const { User, Product } = require("../models/index.js");
 
-//* Import util function
-const { verifyAdminAccess } = require("../utils/verifyAdminAccess");
-
 
 
 //* admin user management
@@ -15,9 +12,9 @@ const { verifyAdminAccess } = require("../utils/verifyAdminAccess");
 exports.addUser = async (req, res) => {
     try {
         // Check if user is logged in and is an admin
-        const isAdmin = await verifyAdminAccess(req, res);
+        const isAdmin = req.isAdmin; //from verifyAdminAccess middleware
         if (!isAdmin) {
-            return;
+            return res.status(499).json({ message: "Access denied. Not admin or session expired." });
         }
 
         const { id, name, email, password, is_admin } = req.body;
@@ -66,9 +63,9 @@ exports.addUser = async (req, res) => {
 exports.deleteUser = async (req, res) => {
     try {
         // Check if user is logged in and is an admin
-        const isAdmin = await verifyAdminAccess(req, res);
+        const isAdmin = req.isAdmin; //from verifyAdminAccess middleware
         if (!isAdmin) {
-            return;
+            return res.status(499).json({ message: "Access denied. Not admin or session expired." });
         }
 
         const { id } = req.params; // Get the user ID of user to edit from the URL
@@ -83,13 +80,12 @@ exports.deleteUser = async (req, res) => {
 
 
 // for POST edit_user/:id route
-
 exports.editUser = async (req, res) => {
     try {
         // Check if user is logged in and is an admin
-        const isAdmin = await verifyAdminAccess(req, res);
+        const isAdmin = req.isAdmin; //from verifyAdminAccess middleware
         if (!isAdmin) {
-            return;
+            return res.status(499).json({ message: "Access denied. Not admin or session expired." });
         }
 
         const { id } = req.params; // Get the user ID of user to edit from the URL
@@ -132,9 +128,9 @@ exports.editUser = async (req, res) => {
 exports.addProduct = async (req, res) => {
     try {
         // Check if user is logged in and is an admin
-        const isAdmin = await verifyAdminAccess(req, res);
+        const isAdmin = req.isAdmin; //from verifyAdminAccess middleware
         if (!isAdmin) {
-            return;
+            return res.status(499).json({ message: "Access denied. Not admin or session expired." });
         }
 
         const { product_id, name, price, sale_price, stock, description, delivery_date } = req.body;
@@ -190,9 +186,9 @@ exports.addProduct = async (req, res) => {
 exports.editProduct = async (req, res) => {
     try {
         // Check if user is logged in and is an admin
-        const isAdmin = await verifyAdminAccess(req, res);
+        const isAdmin = req.isAdmin; //from verifyAdminAccess middleware
         if (!isAdmin) {
-            return;
+            return res.status(499).json({ message: "Access denied. Not admin or session expired." });
         }
 
         const { product_id, new_id, name, price, sale_price, stock, description, delivery_date } = req.body; //dont include image_path here, multer will handle it
@@ -235,7 +231,7 @@ exports.editProduct = async (req, res) => {
             delivery_date
         });
         return res.status(200).json({ message: "Product updated successfully!" });
-    
+
     } catch (error) {
         console.error("Error editing product:", error);
         res.status(500).json({ message: error.message + " (/edit_product:PUT)" });
@@ -246,9 +242,9 @@ exports.editProduct = async (req, res) => {
 exports.deleteProduct = async (req, res) => {
     try {
         // Check if user is logged in and is an admin
-        const isAdmin = await verifyAdminAccess(req, res);
+        const isAdmin = req.isAdmin; //from verifyAdminAccess middleware
         if (!isAdmin) {
-            return;
+            res.status(499).json({ message: "Access denied. Not admin or session expired." });
         }
 
         const { product_id } = req.body;

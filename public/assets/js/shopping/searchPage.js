@@ -8,23 +8,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   //* utility function to validate the sale price. If its greater than or equal to the retail price, return false and display an error message on ejs
-  function validateSalePrice(retailPrice, salePrice, errorMessage) {
+  function validateSalePrice(retailPrice, salePrice) {
+    // convert the prices to strings
 
-    // case where no sale price is entered so we assume the product is not on sale
-    if (salePrice === "") {
+    // case where no sale price or sale price is the same as retail price. (Not on sale, valid input)
+    const noSale = !salePrice || parseFloat(salePrice) === parseFloat(retailPrice);
+    if (noSale) {
       return 0;
     }
-    // parse the prices to float for correct comparison
-    salePrice = parseFloat(salePrice);
-    retailPrice = parseFloat(retailPrice);
 
-    // case where sale price is greater than or equal to retail price
-    if (salePrice >= retailPrice) {
-      errorMessage.style.display = 'block'; // Show the error message
+    // parse the prices to float for correct comparison
+    const salePriceF = parseFloat(salePrice);
+    const retailPriceF = parseFloat(retailPrice);
+
+    // case where sale price is less than or equal to the retail price. (Valid input)
+    if (salePriceF <= retailPriceF) {
       return 1;
     }
-    // case where sale price is less than retail price. (Valid input, and price will be on sale now)
-    errorMessage.style.display = 'none'; // Hide the error message
+    // case where sale price is greater than the retail price. (Invalid input)
     return 2;
   }
 
@@ -49,6 +50,9 @@ document.addEventListener("DOMContentLoaded", () => {
       const newProductImage = document.querySelector(".new-product-image-input").files[0];
       let newProductDeliveryDate = document.querySelector(".new-product-delivery-date-input").value;
 
+      // get form error message
+      const errorMessage = document.getElementById('new-product-form-error');
+
       //convert the delivery date to a Date object
       newProductDeliveryDate = new Date(newProductDeliveryDate); 
 
@@ -59,33 +63,33 @@ document.addEventListener("DOMContentLoaded", () => {
       //check if the delivery date is in the past
       if (newProductDeliveryDate < currentDate) {
         console.log("ERROR: Delivery date must be in the future.");
-        alert("ERROR: Delivery date must be in the future.");
+        errorMessage.textContent = "ERROR: Delivery date must be in the future.";
+        errorMessage.classList.add('show');
         return;
       }
 
 
-
       //validate the sale price
-      //get error message element
-      const errorMessage = document.getElementById('new-product-sale-price-error');
-      const priceValidationResult = validateSalePrice(newProductPrice, newProductSalePrice, errorMessage);
+      const priceValidationResult = validateSalePrice(newProductPrice, newProductSalePrice);
 
       switch (priceValidationResult) {
         case 0: {
-          newProductSalePrice = newProductPrice; //* Not on sale, so the same as retail price
-          console.log("No sale price entered. Assuming product is not on sale.");
+          errorMessage.classList.remove('show');
           break; // prevent switch case fall through
         }
         case 1: {
-          console.log("ERROR: Sale price must be less than retail price.");
-          return;
-        }
-        case 2: {
-          console.log("Sale price is valid. Product is on sale now.");
+          errorMessage.classList.remove('show');
           break;
         }
+        case 2: {
+          //add class of error message with visible
+          errorMessage.textContent = "ERROR: Sale price must be less than or equal to retail price.";
+          errorMessage.classList.add('show');
+          return;
+        }
         default: {
-          console.log("ERROR: Sale price validation failed.");
+          errorMessage.textContent = "ERROR: Sale price validation failed.";
+          errorMessage.classList.add('show');
           return;
         }
       }
@@ -113,8 +117,12 @@ document.addEventListener("DOMContentLoaded", () => {
         console.log("SUCCESS: Product added to shop!");
         //redirect to the shop page
         window.location.reload();
+      } else if(response.status === 499){
+        //redirect to session expired page
+        window.location.href = "/session_expired";
       } else {
-        alert("Failed to add product: " + result.message);
+        errorMessage.textContent = "Failed to add product: " + result.message;
+        errorMessage.classList.add('show');
       }
     });
   }
@@ -143,6 +151,9 @@ document.addEventListener("DOMContentLoaded", () => {
         const productImage = form.querySelector("input[type='file']").files[0]; // Get new image if uploaded
         let productDeliveryDate = form.querySelector(".edit-product-delivery-date-input").value;
 
+        // get form error message
+        const errorMessage = document.getElementById('edit-product-form-error-' + productId);
+
         //convert the delivery date to a Date object
         productDeliveryDate = new Date(productDeliveryDate);
 
@@ -152,32 +163,32 @@ document.addEventListener("DOMContentLoaded", () => {
         //check if the delivery date is in the past
         if (productDeliveryDate < currentDate) {
           console.log("ERROR: Delivery date must be in the future.");
-          alert("ERROR: Delivery date must be in the future.");
+          errorMessage.textContent = "ERROR: Delivery date must be in the future.";
+          errorMessage.classList.add('show');
           return;
         }
 
-
         //validate the sale price
-        //get error message element
-        const errorMessage = document.getElementById('edit-product-sale-price-error');
-        const priceValidationResult = validateSalePrice(productPrice, productSalePrice, errorMessage);
+        const priceValidationResult = validateSalePrice(productPrice, productSalePrice);
 
         switch (priceValidationResult) {
           case 0: {
-            productSalePrice = productPrice; //* Not on sale, so the same as retail price
-            console.log("No sale price entered. Assuming product is not on sale.");
+            errorMessage.classList.remove('show');
             break; // prevent switch case fall through
           }
           case 1: {
-            console.log("ERROR: Sale price must be less than retail price.");
-            return;
-          }
-          case 2: {
-            console.log("Sale price is valid. Product is on sale now.");
+            errorMessage.classList.remove('show');
             break;
           }
+          case 2: {
+            //add class of error message with visible
+            errorMessage.textContent = "ERROR: Sale price must be less than or equal to retail price.";
+            errorMessage.classList.add('show');
+            return;
+          }
           default: {
-            console.log("ERROR: Sale price validation failed.");
+            errorMessage.textContent = "ERROR: Sale price validation failed.";
+            errorMessage.classList.add('show');
             return;
           }
         }
@@ -204,8 +215,12 @@ document.addEventListener("DOMContentLoaded", () => {
         if (response.status === 200) {
           console.log("SUCCESS: Product updated!");
           window.location.reload(); // Reload to see the updated product
+        } else if(response.status === 499){
+          //redirect to session expired page
+          window.location.href = "/session_expired";
         } else {
-          alert("Failed to update product: " + result.message);
+          errorMessage.textContent = "Failed to update product: " + result.message;
+          errorMessage.classList.add('show');
         }
       });
     });
@@ -226,6 +241,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const productId = form.querySelector(".delete-product-button").value;
 
+        const errorMessage = document.getElementById('delete-product-form-error-' + productId);
+
         const response = await fetch("/admin/delete_product", {
           method: "DELETE",
           headers: {
@@ -241,8 +258,12 @@ document.addEventListener("DOMContentLoaded", () => {
         if (response.status === 200) {
           console.log("SUCCESS: Product deleted!");
           window.location.reload(); // Reload to see the updated list
+        } else if(response.status === 499){
+          //redirect to session expired page
+          window.location.href = "/session_expired";
         } else {
-          alert("Failed to delete product: " + result.message);
+          errorMessage.textContent = "Failed to delete product: " + result.message;
+          errorMessage.classList.add('show');
         }
       });
     });
@@ -271,6 +292,8 @@ document.addEventListener("DOMContentLoaded", () => {
       const image_path = button.dataset.image_path;
       const delivery_date = button.dataset.delivery_date;
 
+      const errorMessage = document.getElementById('add-to-cart-form-error-' + productId);
+
       const response = await fetch("/cart/add", {
         method: "POST",
         headers: {
@@ -284,9 +307,12 @@ document.addEventListener("DOMContentLoaded", () => {
       if (response.status === 200) {
         console.log("SUCCESS: " + result.message);
         window.location.reload(); // Reload the page to update the cart
+      } else if(response.status === 499){
+        //redirect to session expired page
+        window.location.href = "/session_expired";
       } else {
-        console.log("ERR: " + result.message);
-        alert("ERR: " + result.message);
+        errorMessage.textContent = "Failed to add product to cart: " + result.message;
+        errorMessage.classList.add('show');
       }
     });
   });

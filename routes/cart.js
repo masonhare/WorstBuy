@@ -3,11 +3,10 @@ const express = require("express");
 const path = require("path");
 const cookieParser = require("cookie-parser");
 require("dotenv").config(); // Load environment variables
-const {sessionMiddleware} = require("../config/session.js");
+const {sessionMiddleware, verifySession} = require("../config/session.js");
 
 // Import middleware
 const verifyCart = require("../middleware/verifyCart.js");
-const verifyLogin = require("../middleware/verifyLogin.js");
 
 // Import controller
 const cart = require("../controllers/cart.js");
@@ -19,16 +18,21 @@ router.use(sessionMiddleware);
 router.use(express.static(path.join(__dirname, "public")));
 router.use(cookieParser());
 
+//apply verifyCart middleware to all routes
+router.use(verifyCart);
+//apply verifySession middleware to all routes
+router.use(verifySession);
+
 
 //* Routes
 
 
-router.route("/add").post(verifyCart, cart.add);
+router.route("/add").post(cart.add);
 
-router.route("/update").put(verifyCart, cart.update);
+router.route("/update").put(cart.update);
 
-router.route("/remove").delete(verifyCart, cart.remove);
+router.route("/remove").delete(cart.remove);
 
-router.route("/clear").delete(verifyCart, cart.clear);
+router.route("/clear").delete(cart.clear);
 
 module.exports = router;

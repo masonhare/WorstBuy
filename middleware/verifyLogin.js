@@ -13,6 +13,8 @@
 const verifyLogin = (req, res, next) => {
   req.userData = null; // Initialize user data as null by default
   try {
+
+
     // Check if the user is logged in by looking for user data in the session
     if (!req.session.user) {
       req.session.isLoggedIn = false;

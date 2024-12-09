@@ -2,7 +2,6 @@
 require('colors'); // Adds color to console.log statements
 
 const { Product, User } = require("../models/index.js");
-const verifyAccess = require("../utils/verifyAdminAccess.js");
 const path = require("path");
 
 
@@ -55,9 +54,9 @@ exports.homePage = async (req, res) => {
 exports.viewUsersPage = async (req, res) => {
     try {
         // Check if user is logged in and is an admin
-        const isAdmin = await verifyAccess(req, res);
+        const isAdmin = req.isAdmin; // Get the 'req.isAdmin' from middleware
         if (!isAdmin) {
-            return;
+            return res.status(403).json({ message: "Access denied. You are not an admin" });
         }
 
         const cartData = req.cartData; // Cart data for header
@@ -103,19 +102,12 @@ exports.viewUsersPage = async (req, res) => {
 exports.editUserPage = async (req, res) => {
     try {
         // Check if user is logged in and is an admin
-        const isAdmin = await verifyAccess(req, res);
+        const isAdmin = req.isAdmin; // Get the 'req.isAdmin' from middleware
         if (!isAdmin) {
-            return;
+            return res.status(403).json({ message: "Access denied. You are not an admin" });
         }
 
         const { id } = req.params; // Get the user ID of user to edit from the URL
-
-        const loggedIn = req.isLoggedIn; // Get the 'req.isLoggedIn' from middleware
-        if (!loggedIn) {
-            console.log("You are logged out. Page should be refreshed.");
-            //redirect to home page
-            return res.redirect("/");
-        }
 
         //determine if the logged in user is an admin
         const userData = req.userData; // Get the 'req.userData' from middleware
@@ -250,7 +242,7 @@ exports.checkoutPage = async (req, res) => {
         cartData = await updateCart(cartData);
 
         req.session.cart = cartData;
-        
+
 
         if (cartData.length === 0) {
             return res.redirect("/cart"); // Redirect if cart is empty
@@ -364,6 +356,20 @@ exports.searchPage = async (req, res) => {
     }
 }
 
+// for GET /session_expired route
+exports.sessionExpiredPage = (req, res) => {
+    // Send the static HTML file directly
+    "../public/html/sessionExpired.html"
+    res.sendFile(
+        path.join(
+            __dirname,
+            "..",
+            "public",
+            "html",
+            "sessionExpired.html"
+        ));
+        
+};
 
 
 

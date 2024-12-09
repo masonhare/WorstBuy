@@ -4,25 +4,25 @@
  */
 document.addEventListener('DOMContentLoaded', () => {
 
-    // Function to get query parameters from the URL
-    function getQueryParam(param) {
-      const urlParams = new URLSearchParams(window.location.search);
-      return urlParams.get(param);
+  // Function to get query parameters from the URL
+  function getQueryParam(param) {
+    const urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get(param);
+  }
+
+  //set search value as current search input
+  function setSearchValue() {
+    //get search term from view_users?search= URL query string
+    const searchTerm = getQueryParam('userSearch');
+
+    if (searchTerm) {
+      console.log(`Search Term from URL: ${searchTerm}`); // For debugging
+
+      // Dynamically update the search bar value if needed
+      const searchBar = document.getElementById('user-search-bar');
+      if (searchBar) searchBar.value = searchTerm;
     }
-  
-    //set search value as current search input
-    function setSearchValue() {
-      //get search term from view_users?search= URL query string
-      const searchTerm = getQueryParam('userSearch');
-  
-      if (searchTerm) {
-        console.log(`Search Term from URL: ${searchTerm}`); // For debugging
-  
-        // Dynamically update the search bar value if needed
-        const searchBar = document.getElementById('user-search-bar');
-        if (searchBar) searchBar.value = searchTerm;
-      }
-    }
+  }
 
 
   //* search bar functionality
@@ -92,6 +92,9 @@ document.addEventListener('DOMContentLoaded', () => {
         console.log('SUCCESS: User added to database!');
         alert('User added successfully!: ' + result.message);
         window.location.reload(); // Reload to see the new user
+      } else if(response.status === 499){
+        //redirect to session expired page
+        window.location.href = "/session_expired";
       } else {
         alert('Failed to add user: ' + result.message);
       }
@@ -131,6 +134,9 @@ document.addEventListener('DOMContentLoaded', () => {
           console.log('SUCCESS: User deleted!');
           alert('Successfully deleted user: ' + result.message);
           window.location.reload(); // Reload to see the updated list
+        } else if(response.status === 499){
+          //redirect to session expired page
+          window.location.href = "/session_expired";
         } else {
           alert('Failed to delete user: ' + result.message);
         }
@@ -157,8 +163,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-//* on /admin/view_users page load, set search value
-setSearchValue();
+  //* on /admin/view_users page load, set search value
+  setSearchValue();
 
 
 });

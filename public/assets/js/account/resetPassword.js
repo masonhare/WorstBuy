@@ -1,4 +1,4 @@
-// code for resetPassword.ejs
+// code for resetPassword.ejs (no sessions because this is a public page):
 document.addEventListener("DOMContentLoaded", () => {
 
     const resetPasswordForm = document.getElementById("reset-password");
@@ -35,7 +35,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 alert("Password reset successfully!: " + result.message);
                 //redirect to html success page
                 window.location.href = "/auth/reset_password_success";
-
+            } else if(response.status === 499){
+                //redirect to session expired page
+                window.location.href = "/session_expired";
             } else {
                 alert("Failed to reset password: " + result.message);
             }

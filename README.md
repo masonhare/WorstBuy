@@ -27,14 +27,13 @@
 - **JSDoc**: Javascript documentation generation
 - **Nodemailer**: Sending emails to the user (e.g. purchase emails)
 - **Helmet**: CSP policy
-- **CORS**: 
 
 ---
 
 ## Installation Prerequisites
 
 - **Node.js** runtime environment: [Download here](https://nodejs.org/en)
-- **MySQL server**: [Download here](https://downloads.mysql.com/archives/)  
+- **MySQL server**: [Download here](https://dev.mysql.com/downloads/)  
     (Make sure to add the bin folder of the MySQL server folder to environment variables path)
 - **Redis server**: [Download here](https://redis.io/docs/latest/operate/oss_and_stack/install/install-redis/)
 
@@ -43,8 +42,9 @@
   They will appear in: (../Comp 380 Project/docs)
 
 ## How to run server
-
-- Open command prompt
+- Open terminal
+- run command: redis-server (On WSL if on windows)
+- Open new tab in terminal
 - change directory to project root folder (../Comp 380 Project/)
 - run command: node server.js
  

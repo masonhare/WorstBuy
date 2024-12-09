@@ -9,7 +9,7 @@ const verifyResetPasswordToken = require("../middleware/verifyResetPasswordToken
 const rateLimiter = require("../middleware/rateLimiter.js");
 
 // Import session configuration
-const {sessionMiddleware} = require("../config/session.js");
+const {sessionMiddleware, verifySession} = require("../config/session.js");
 // Import controller
 const auth = require("../controllers/auth.js");
 
@@ -23,19 +23,20 @@ router.use(cookieParser());
 router.use(sessionMiddleware);
 
 
+
 // Routes
 
-router.route("/login").post(rateLimiter, auth.login);
+router.route("/login").post(verifySession, rateLimiter, auth.login);
 
-router.route("/register").post(rateLimiter, auth.register);
+router.route("/register").post(verifySession, rateLimiter, auth.register);
 
 
-router.route("/logout").post(auth.logout);
+router.route("/logout").post(verifySession, auth.logout);
 
-router.route("/delete_account").delete(verifyLogin, auth.deleteAccount);
+router.route("/delete_account").delete(verifySession, verifyLogin, auth.deleteAccount);
 
 router.route("/reset_password")
-  .post(verifyLogin, auth.postResetPassword)
+  .post(verifySession, verifyLogin, auth.postResetPassword)
   .put(verifyResetPasswordToken, auth.putResetPassword);
 
 

@@ -78,8 +78,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (response.status === 200) { // successful login
         alert("SUCCESS: " + result.message);
-        window.location.href = "/"; 
-      } else if(response.status === 500) { // backend error
+        window.location.href = "/";
+      } else if(response.status === 499){
+        //redirect to session expired page
+        window.location.href = "/session_expired";
+      } else if (response.status === 500) { // backend error
         throw new Error(result.message);
       } else { // user mistake
         loginErrorMessage.textContent = result.message;
@@ -122,7 +125,10 @@ document.addEventListener("DOMContentLoaded", () => {
         alert("SUCCESS: " + result.message);
         registerForm.classList.add("hidden");
         loginForm.classList.remove("hidden");
-      } else if(response.status === 500) { // backend error
+      } else if(response.status === 499){
+        //redirect to session expired page
+        window.location.href = "/session_expired";
+      } else if (response.status === 500) { // backend error
         throw new Error(result.message);
       } else { // user mistake
         registerErrorMessage.textContent = result.message;

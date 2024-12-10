@@ -41,9 +41,7 @@ function verifySession(req, res, next) {
       console.log("Session not found in store. Session is invalid (verifySession middleware)");
       return res.status(499).json({ message: "Session has expired, return to home page and refresh for new session." });
     }
-    console.log(session);
-    // Session is valid
-    console.log("Session found in store. Session is valid (verifySession middleware)");
+
     next();
   });
 }

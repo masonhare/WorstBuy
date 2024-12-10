@@ -261,6 +261,7 @@ exports.deleteProduct = async (req, res) => {
         // Delete product
         await Product.prototype.deleteProduct(product_id);
 
+        console.log("Product deleted successfully! (/delete_product:DELETE)");
         res.status(200).json({ message: "Product deleted successfully!" });
     } catch (error) {
         console.error("Error deleting product:", error);

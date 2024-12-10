@@ -13,24 +13,20 @@
 
   <!-- custom header for checkout page specifically or make partials/checkoutHeader.ejs-->
   <header>
+    <div class="top-fluid-container">
+      <a id="home-button" href="/" style="text-decoration: none;"></a>
+      <span class="section-big-title" style="color: white; padding-left: 100px;">
+        Checkout
+      </span>
+    </div>
 
   </header>
 
-  
+
   <main>
 
-    <!-- Checkout specific header -->
-    <header>
-      <h1>
-        <%= siteName %>
-      </h1>
-    </header>
-
-
-    <h1>Checkout</h1>
-
     <div id="cart-summary">
-      <h2>Your Cart</h2>
+      <h1>Your Cart</h1>
       <table>
         <thead>
           <tr>
@@ -42,27 +38,27 @@
         </thead>
         <tbody id="cart-items">
           <% if (cartData && cartData.length> 0) { %>
-            <% cartData.forEach(item=> { %>
-              <tr>
-                <td>
-                  <img src="<%= item.image_path %>" alt="<%= item.name %>" width="30" />
-                  <%= item.name %>
-                </td>
-                <td>
-                  <%= item.quantity %>
-                </td>
-                <td>$<%= parseFloat(item.price).toFixed(2) %>
-                </td>
-                <td>
-                  $<%= (item.quantity * parseFloat(item.price)).toFixed(2) %>
-                </td>
-              </tr>
-              <% }) %>
-                <% } else { %>
-                  <tr>
-                    <td colspan="4">No items in the cart.</td>
-                  </tr>
-                  <% } %>
+          <% cartData.forEach(item=> { %>
+          <tr>
+            <td>
+              <img src="<%= item.image_path %>" alt="<%= item.name %>" width="30" />
+              <%= item.name %>
+            </td>
+            <td>
+              <%= item.quantity %>
+            </td>
+            <td>$<%= parseFloat(item.price).toFixed(2) %>
+            </td>
+            <td>
+              $<%= (item.quantity * parseFloat(item.price)).toFixed(2) %>
+            </td>
+          </tr>
+          <% }) %>
+          <% } else { %>
+          <tr>
+            <td colspan="4">No items in the cart.</td>
+          </tr>
+          <% } %>
         </tbody>
       </table>
       <p id="total-price">
@@ -73,65 +69,116 @@
 
     <h2>Shipping Information</h2>
     <form id="checkout-form">
-      <label for="name">Name:</label>
-      <input type="text" id="name" name="name" value="Alexia" required /><br />
-
-      <label for="address">Address:</label>
-      <input type="text" id="address" name="address" value="209 Redwood Shores Parkway" required /><br />
-
-      <label for="city">City:</label>
-      <input type="text" id="city" name="city" value="Redwood City" required /><br />
-
-      <label for="state">State:</label>
-      <input type="text" id="state" name="state" value="CA" required /><br />
-
-      <label for="zip">Zip Code:</label>
-      <input type="text" id="zip" name="zip" value="94065" required /><br />
-
-      <label for="email">Enter email to receive order status:</label>
-      <input type="email" id="email" name="email" value="example@example.com" required /><br />
-
+      <div class="input-container">
+        <div class="entryarea">
+          <input type="text" id="name" name="name" class="input-wb" value="Alexia" required /><br />
+          <div class="labelline">Name:</div>
+        </div>
+      </div>
+      
+      <div class="input-container">
+        <div class="entryarea">
+          <input type="text" id="address" name="address" class="input-wb" value="209 Redwood Shores Parkway" required /><br />
+          <div class="labelline">Address:</div>
+        </div>
+      </div>
+      <div class="input-container">
+        <div class="entryarea">
+          <input type="text" id="city" name="city" class="input-wb" value="Redwood City" required /><br />
+          <div class="labelline">City:</div>
+        </div>
+      </div>
+      <div class="input-container">
+        <div class="entryarea">
+          <input type="text" id="state" name="state" class="input-wb" value="CA" required /><br />
+          <div class="labelline">State:</div>
+        </div>
+      </div>
+      <div class="input-container">
+        <div class="entryarea">
+          <input type="text" id="zip" name="zip" value="94065" class="input-wb" required /><br />
+          <div class="labelline">Zip:</div>
+        </div>
+      </div>
+      <div class="input-container">
+        <div class="entryarea">
+          <input type="email" id="email" name="email" class="input-wb" value="example@example.com" required /><br />
+          <div class="labelline">Email:</div>
+        </div>
+      </div>
       <label for="shipping-method">Shipping Method:</label>
-      <select id="shipping-method" name="shipping-method" required>
-        <option value="ups">UPS</option>
-        <option value="fedex">FedEx</option>
-        <option value="usps">USPS</option>
-      </select><br /><br />
-
+      <div class="input-container">
+        <div class="entryarea">
+          <select id="shipping-method" name="shipping-method" required>
+            <option value="ups">UPS</option>
+            <option value="fedex">FedEx</option>
+            <option value="usps">USPS</option>
+          </select><br /><br />
+        </div>
+      </div>
       <label for="payment-method">Payment Method:</label>
-      <select id="payment-method" name="payment-method" required>
-        <option value="">Select Payment Method</option>
-        <option value="credit-card">Credit Card</option>
-        <option value="paypal">PayPal</option>
-        <option value="bank-transfer">Bank Transfer</option>
-      </select><br /><br />
-
+      <div class="input-container">
+        <div class="entryarea">
+          <select id="payment-method" name="payment-method" required>
+            <option value="">Select Payment Method</option>
+            <option value="credit-card">Credit Card</option>
+            <option value="paypal">PayPal</option>
+            <option value="bank-transfer">Bank Transfer</option>
+          </select><br /><br />
+        </div>
+      </div>
       <div id="payment-fields" style="display: none">
         <div id="credit-card-fields" style="display: none">
-          <label for="card-number">Card Number:</label>
-          <input type="text" id="card-number" name="card-number" placeholder="XXXX-XXXX-XXXX-XXXX" /><br />
-
-          <label for="card-expiry">Expiry Date:</label>
-          <input type="text" id="card-expiry" name="card-expiry" placeholder="MM/YY" /><br />
-
-          <label for="card-cvc">CVC:</label>
-          <input type="text" id="card-cvc" name="card-cvc" placeholder="CVC" /><br />
+          <div class="input-container">
+            <div class="entryarea">
+              <input type="text" id="card-number" name="card-number" class="input-wb" placeholder="XXXX-XXXX-XXXX-XXXX" /><br />
+              <div class="labelline">Card Number:</div>
+            </div>
+          </div>
+          <div class="input-container">
+            <div class="entryarea">
+              <input type="text" id="card-expiry" name="card-expiry" class="input-wb" placeholder="MM/YY" /><br />
+              <div class="labelline">Expiry Date:</div>
+            </div>
+          </div>
+          <div class="input-container">
+            <div class="entryarea">
+              <input type="text" id="card-cvc" name="card-cvc" class="input-wb" placeholder="CVC" /><br />
+              <div class="labelline">CVC:</div>
+            </div>
+          </div>
         </div>
 
         <div id="paypal-fields" style="display: none">
-          <label for="paypal-email">PayPal Email:</label>
-          <input type="email" id="paypal-email" name="paypal-email" placeholder="example@paypal.com" /><br />
+          <div class="input-container">
+            <div class="entryarea">
+              <input type="email" id="paypal-email" name="paypal-email" class="input-wb" placeholder="example@paypal.com" /><br />
+              <div class="labelline">PayPal Email:</div>
+            </div>
+          </div>
         </div>
 
         <div id="bank-transfer-fields" style="display: none">
-          <label for="bank-name">Bank Name:</label>
-          <input type="text" id="bank-name" name="bank-name" /><br />
+          <div class="input-container">
+            <div class="entryarea">
+              <input type="text" id="bank-name" name="bank-name" class="input-wb" /><br />
+              <div class="labelline">Bank Name:</div>
+            </div>
+          </div>
 
-          <label for="account-number">Account Number:</label>
-          <input type="text" id="account-number" name="account-number" /><br />
+          <div class="input-container">
+            <div class="entryarea">
+              <input type="text" id="account-number" name="account-number" class="input-wb" /><br />
+              <div class="labelline">Account Number:</div>
+            </div>
+          </div>
 
-          <label for="routing-number">Routing Number:</label>
-          <input type="text" id="routing-number" name="routing-number" /><br />
+          <div class="input-container">
+            <div class="entryarea">
+              <input type="text" id="routing-number" name="routing-number" class="input-wb" /><br />
+              <div class="labelline">Routing Number:</div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -143,7 +190,7 @@
   </main>
 
   <script src="/assets/js/shopping/checkout.js"></script>
-  
-  </body>
+
+</body>
 
 </html>

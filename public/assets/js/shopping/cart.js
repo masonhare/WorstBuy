@@ -127,7 +127,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (response.status === 200) {
           console.log("Cart cleared: " + result.message);
-          alert("Success: " + result.message);
+          window.location.reload();
         } else if(response.status === 499){
           //redirect to session expired page
           window.location.href = "/session_expired";

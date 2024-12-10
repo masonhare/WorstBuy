@@ -19,8 +19,12 @@
   <main>
     <!--* Home Section -->
     <section id="home" class="visible">
-      <h2>Welcome to Worst Buy</h2>
-      <p>Your one-stop shop for all things you don't need.</p>
+      <span class="section-big-title">
+        Welcome to Worst Buy
+      </span>
+      <span class="clamp2">
+        Your one-stop shop for all things you don't need.
+      </span>
     </section>
 
     <!--* On sale Products Section -->
@@ -36,7 +40,8 @@
 
       <!-- Slider Content -->
       <div class="product-slider" id="sale-product-slider">
-        <% if (onSaleProducts.length> 0) { %> <% onSaleProducts.forEach(product=> { %>
+        <% if (onSaleProducts.length> 0) { %>
+        <% onSaleProducts.forEach(product => { %>
         <div class="product-in-slider" id="sale-product-in-slider">
           <img src="<%= product.image_path %>" alt="<%= product.name %>" width="40%" />
 
@@ -66,13 +71,12 @@
           </button>
           <% } %>
         </div>
+        <% }) %>
+        <% } else { %>
+        <!-- center no products found text to center so not cut off my left button-->
+        <p>No products found</p>
+        <% } %>
       </div>
-
-      <% }) %>
-      <% } else { %>
-      <!-- center no products found text to center so not cut off my left button-->
-      <p>No products found</p>
-      <% } %>
 
     </section>
 
@@ -125,8 +129,9 @@
           <% } else { %>
           <p>Stock: <%= product.stock %>
           </p>
+          <br>
           <button type="button" class="add-to-cart-btn" data-name="<%= product.name %>" data-product-id="<%= product.id %>" data-price="<%= product.sale_price %>" data-image_path="<%= product.image_path %>">
-            Add to Cart
+            Add
           </button>
           <% } %>
         </div>

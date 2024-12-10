@@ -14,7 +14,7 @@
     <!-- Include the header partial -->
 
     <main>
-      <a href="/search_page">Return to Shop</a>
+      <a href="/search_page" style="text-decoration: none;">Return to Shop</a>
       <br />
       <h1>Your Cart</h1>
 
@@ -38,9 +38,10 @@
                         Update
                       </button>
 
-                      <br />
+                      <br>
                       Price per item: $<%= parseFloat(item.price).toFixed(2) %>
                         <br />
+                        <br>
 
                         <!--** remove all of specific product from cart-->
                         <button type="submit" class="remove-from-cart" data-product-id="<%= item.productId %>">
@@ -56,16 +57,18 @@
           </table>
 
 
+          <p>Total $<%= totalPrice ? totalPrice.toFixed(2) : 0 %>
+          </p>
+          <br>
           <br>
           <button type="button" class="clear-cart-button">Clear Cart</button>
 
 
-          <p>Total $<%= totalPrice ? totalPrice.toFixed(2) : 0 %>
-          </p>
+
 
           <!--** checkoutbutton-->
 
-          <a href="/checkout">Proceed to Checkout</a>
+          <a href="/checkout" style="text-decoration: none;">Proceed to Checkout</a>
           <% } %>
 
     </main>

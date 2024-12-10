@@ -9,25 +9,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
   //* utility function to validate the sale price. If its greater than or equal to the retail price, return false and display an error message on ejs
   function validateSalePrice(retailPrice, salePrice) {
-    // convert the prices to strings
-
-    // case where no sale price or sale price is the same as retail price. (Not on sale, valid input)
-    const noSale = !salePrice || parseFloat(salePrice) === parseFloat(retailPrice);
-    if (noSale) {
-      return 0;
-    }
-
-    // parse the prices to float for correct comparison
+    // Parse the prices to float for correct comparison
     const salePriceF = parseFloat(salePrice);
     const retailPriceF = parseFloat(retailPrice);
 
-    // case where sale price is less than or equal to the retail price. (Valid input)
+    // Case where sale price is less than or equal to the retail price. (Valid input)
     if (salePriceF <= retailPriceF) {
-      return 1;
+      return true; // Sale price is valid
     }
-    // case where sale price is greater than the retail price. (Invalid input)
-    return 2;
+    // Case where sale price is greater than the retail price. (Invalid input)
+    return false; // Sale price is not valid
   }
+  
 
   /**
    * Handles the submission of the "Add Product" form and sends the product details to the server.
@@ -70,28 +63,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
       //validate the sale price
-      const priceValidationResult = validateSalePrice(newProductPrice, newProductSalePrice);
+      const validSalePrice = validateSalePrice(newProductPrice, newProductSalePrice);
 
-      switch (priceValidationResult) {
-        case 0: {
-          errorMessage.classList.remove('show');
-          break; // prevent switch case fall through
-        }
-        case 1: {
-          errorMessage.classList.remove('show');
-          break;
-        }
-        case 2: {
-          //add class of error message with visible
-          errorMessage.textContent = "ERROR: Sale price must be less than or equal to retail price.";
-          errorMessage.classList.add('show');
-          return;
-        }
-        default: {
-          errorMessage.textContent = "ERROR: Sale price validation failed.";
-          errorMessage.classList.add('show');
-          return;
-        }
+    
+      if (!validSalePrice) {
+        //add class of error message with visible
+        errorMessage.textContent = "ERROR: Sale price must be less than or equal to retail price.";
+        errorMessage.classList.add('show');
+        return;
       }
 
 
@@ -169,28 +148,13 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         //validate the sale price
-        const priceValidationResult = validateSalePrice(productPrice, productSalePrice);
+        const validSalePrice = validateSalePrice(productPrice, productSalePrice);
 
-        switch (priceValidationResult) {
-          case 0: {
-            errorMessage.classList.remove('show');
-            break; // prevent switch case fall through
-          }
-          case 1: {
-            errorMessage.classList.remove('show');
-            break;
-          }
-          case 2: {
-            //add class of error message with visible
-            errorMessage.textContent = "ERROR: Sale price must be less than or equal to retail price.";
-            errorMessage.classList.add('show');
-            return;
-          }
-          default: {
-            errorMessage.textContent = "ERROR: Sale price validation failed.";
-            errorMessage.classList.add('show');
-            return;
-          }
+        if (!validSalePrice) {
+          //add class of error message with visible
+          errorMessage.textContent = "ERROR: Sale price must be less than or equal to retail price.";
+          errorMessage.classList.add('show');
+          return;
         }
 
         // Create FormData object for multipart/form-data request that multer can parse
@@ -256,12 +220,15 @@ document.addEventListener("DOMContentLoaded", () => {
         const result = await response.json();
 
         if (response.status === 200) {
+          alert("SUCCESS: Product deleted!");
           console.log("SUCCESS: Product deleted!");
           window.location.reload(); // Reload to see the updated list
         } else if(response.status === 499){
+          alert("Session expired. Please log in again.");
           //redirect to session expired page
           window.location.href = "/session_expired";
         } else {
+          alert("Failed to delete product: " + result.message);
           errorMessage.textContent = "Failed to delete product: " + result.message;
           errorMessage.classList.add('show');
         }

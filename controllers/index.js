@@ -32,7 +32,6 @@ exports.homePage = async (req, res) => {
     // get the top 30 products (or less if < 30 products)
     const hotProducts = products.slice(0, 30);
 
-
     let you;
     if (loggedIn) {
         const email = req.userData.email;

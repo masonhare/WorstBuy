@@ -22,7 +22,6 @@
 
 - **Node.js**: Backend server environment
 - **Express.js**: Web framework for routing
-- **Redis**: Server for secure session store
 - **MySQL**: Database for storing user data and shop items
 - **JSDoc**: Javascript documentation generation
 - **Nodemailer**: Sending emails to the user (e.g. purchase emails)

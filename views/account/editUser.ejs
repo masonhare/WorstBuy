@@ -28,19 +28,19 @@
 
                             <label for="id">ID:</label>
                             <input type="number" id="newId" class="newId" name="newId" value="<%= user.id %>" step="1"
-                                min="1" required />
+                                min="1"  />
                             
                             <label for="name">Name:</label>
                             <input type="text" id="name" class="name" name="name" value="<%= user.name %>"
-                                required />
+                                />
 
                             <label for="email">Email:</label>
                             <input type="email" id="email" class="email" name="email" value="<%= user.email %>"
-                                required />
+                               />
 
                             <label for="password">Password:</label>
-                            <input type="password" id="password" class="password" name="password"
-                                placeholder="Enter new password (Required)" required />
+                            <input type="password" id="password" class="password" name="password" 
+                            value="<%=user.password %>"/>
 
 
                             <label for="role">Role:</label>

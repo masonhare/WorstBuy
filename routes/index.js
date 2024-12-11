@@ -10,7 +10,6 @@ const verifyCart = require("../middleware/verifyCart.js");
 const verifyLogin = require("../middleware/verifyLogin.js");
 const verifyResetPasswordToken = require("../middleware/verifyResetPasswordToken.js");
 const verifyAdminAccess = require("../middleware/verifyAdminAccess.js");
-const locale = require("../middleware/locale.js");
 
 // Import controller
 const content = require("../controllers/index.js");
@@ -24,8 +23,7 @@ router.use(cookieParser());
 router.use(express.urlencoded({ extended: true }));
 router.use(express.json());
 
-//get user locale on every page visit
-router.use(locale);
+
 
 
 

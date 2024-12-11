@@ -29,9 +29,9 @@ function getSSL() {
   let ssl;
   try {
     ssl = {
-      key: fs.readFileSync(path.join(__dirname, "../certs", "privkey3.pem")),
-      cert: fs.readFileSync(path.join(__dirname, "../certs", "cert3.pem")),
-      ca: fs.readFileSync(path.join(__dirname, "../certs", "chain3.pem")),
+      key: fs.readFileSync(path.join(__dirname, "../certs", "privkey1.pem")),
+      cert: fs.readFileSync(path.join(__dirname, "../certs", "cert1.pem")),
+      ca: fs.readFileSync(path.join(__dirname, "../certs", "chain1.pem")),
     };
     console.log("SSL certificates for https server loaded successfully.");
   } catch (error) {

@@ -1,15 +1,14 @@
 // session configuration
 require('dotenv').config();
 const session = require('express-session');
-let { RedisStore } = require('connect-redis'); //needed for production environment
-const redisClient = require('./redis.js');
+
 
 // session configuration middleware
 const sessionMiddleware = session({
   secret: process.env.SESSION_SECRET || 'defaultsecret',
   credentials: true, // Allow credentials to be sent with requests
   resave: false,
-  store: new RedisStore({ client: redisClient, }),
+  store: new session.MemoryStore(), // Store sessions in memory
   saveUninitialized: false,  // Save new sessions
   cookie: {
     secure: process.env.NODE_ENV === "production" ? "true" : "auto",

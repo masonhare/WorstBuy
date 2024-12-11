@@ -9,13 +9,11 @@
 
 const User = require('./user'); // User model
 const Product = require('./product'); // Product model
-const Visitor = require('./visitor'); // Visitor model
 // Add any other models here
 
 
 module.exports = {
   User,
   Product,
-  Visitor,
-  // Export other models
+  
 };

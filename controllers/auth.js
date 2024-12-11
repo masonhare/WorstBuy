@@ -1,5 +1,4 @@
 // authController
-const bcrypt = require("bcrypt");
 const crypto = require("crypto");
 const path = require("path");
 //* import user model
@@ -21,7 +20,7 @@ exports.login = async (req, res) => {
             return res.status(201).json({ message: "Account not registered" });
         }
 
-        const correctPassword = await bcrypt.compare(password, user.password);
+        const correctPassword = password === user.password;
         if (!correctPassword) {
             return res.status(202).json({ message: "Wrong password" });
         }
@@ -225,12 +224,8 @@ exports.putResetPassword = async (req, res) => {
 
         // check if the current password is correct
 
-        //bcrypt.compare: first parameter is the password from the request body, second parameter is the encrypted password from the database
 
-        const correctPassword = await bcrypt.compare(
-            currentPassword,
-            user.password
-        );
+        const correctPassword = currentPassword === user.password;
         if (!correctPassword) {
             console.log(
                 "Current password is incorrect. Cannot update password. (/reset_password:PUT)"
@@ -252,14 +247,15 @@ exports.putResetPassword = async (req, res) => {
         }
 
         //check if the new password is the same as the current password
-        const samePassword = await bcrypt.compare(newPassword, user.password);
+        const samePassword = newPassword === currentPassword;
+
         if (samePassword) {
             console.log(
                 "New password is the same as the current password. Cannot update password. (/reset_password:PUT)"
             );
             return res.status(400).json({
                 message:
-                    "New password is the same as the current password. Not updating password.",
+                    "New password is the same as the current password. Cannot update password.",
             });
         }
 

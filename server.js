@@ -38,7 +38,7 @@ app.use(sessionMiddleware); // Use the session middleware with express
 
 
 // utils
-const { getPublicIP, getAllPrivateIPs } = require("./utils/network.js");
+const { getAllPrivateIPs } = require("./utils/network.js");
 
 //* dbconfig module
 const { verifyDatabase } = require("./config/database.js");  // Import verifyDatabase for use here
@@ -84,7 +84,6 @@ async function launchSite(HOST, PORT) {
   
 
     // Retrieve public and private IPs
-    const publicIP = await getPublicIP();
     const privateIPs = await getAllPrivateIPs();
 
     // Format the IP addresses for display
@@ -114,12 +113,6 @@ Local/Intranet (Private IPs):
 ***
 ${localIPsDisplay} 
 
-Public/Internet (Public IP):
-***
-  Accessible over devices on different networks. 
-  (Make sure Network Firewall allows Port ${PORT} for inbound connections)
-***
-https://${publicIP}:${PORT}   
 -----------------------------------------------------------------------------------------------------------------
 \n`);
     });

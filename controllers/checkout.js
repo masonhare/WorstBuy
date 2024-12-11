@@ -40,9 +40,11 @@ exports.checkout = async (req, res) => {
             current > latest ? current : latest
         );
 
-        // get time zone from database using ip from session
+        // Get the timezone using date object
+        const now = new Date();
+        const timezone = now.toLocaleTimeString(undefined, { timeZoneName: "short" }).split(" ")[2];
 
-        const { timezone } = req.session.locale;
+
         if (!timezone) {
             console.error("Timezone not found in session. Checkout ABORTED");
             return res.status(400).json({ message: "Timezone not found in session. Checkout ABORTED" });
@@ -176,7 +178,8 @@ async function processOrder(cartData) {
             }
         }
 
-        //reorder cart data to match the order of products in the database
+        //* reorder cart data to match the order of products in the database
+        //* because if they don't match, the parallel arrays will not match up
         // Sort products by their IDs in ascending order
         products.sort((a, b) => a.id - b.id);
 

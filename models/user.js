@@ -1,13 +1,11 @@
 /**
  * @module models/user
  * @description Defines the User model and its instance methods.
- * @requires bcrypt
  * @requires sequelize
  * @requires sequelizeConfig
  * @exports User - The User model.
  */
 
-const bcrypt = require("bcrypt");
 const { DataTypes } = require("sequelize");
 const { sequelize } = require("../config/sequelize");
 
@@ -66,20 +64,6 @@ const User = sequelize.define(
     },
     {
         timestamps: false,
-        hooks: {
-            beforeSave: async (user) => {
-                try {
-                    // Hash the password if it has changed
-                    if (user.password && user.changed("password")) {
-                        user.password = await bcrypt.hash(user.password, 10);
-                        console.log(`Password of account ${user.email} hashed successfully.`);
-                    }
-                } catch (err) {
-                    console.error("Error hashing password:", err);
-                    throw err;
-                }
-            },
-        },
     }
 );
 
@@ -106,11 +90,6 @@ User.prototype.modifyUser = async function (userId, updates) {
 
         console.log(`Modifying user ${userId} with `, updates);
 
-        //** User.update() does not trigger instance hooks!!!! manually encrypt password if edited!!! */
-        //* Check if password is being updated and hash it if necessary
-        if (updates.password) {
-            updates.password = await bcrypt.hash(updates.password, 10);
-        }
         const [updated] = await User.update(updates, { where: { id: userId } });
         if (updated <= 0) {
             console.warn(`User ${userId} has no changes to update.`);

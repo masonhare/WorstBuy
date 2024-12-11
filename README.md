@@ -34,8 +34,7 @@
 
 - **Node.js** runtime environment: [Download here](https://nodejs.org/en)
 - **MySQL server**: [Download here](https://dev.mysql.com/downloads/)  
-    (Make sure to add the bin folder of the MySQL server folder to environment variables path)
-- **Redis server**: [Download here](https://redis.io/docs/latest/operate/oss_and_stack/install/install-redis/)
+
 
 - If **JSDOCS** are missing and you want them generated, go to project root directory (../Comp 380 Project)
   and run this in command prompt: npx jsdoc -c jsdoc.json. 
@@ -43,8 +42,6 @@
 
 ## How to run server
 - Open terminal
-- run command: redis-server (On WSL if on windows)
-- Open new tab in terminal
 - change directory to project root folder (../Comp 380 Project/)
 - run command: node server.js
  

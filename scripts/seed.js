@@ -17,7 +17,6 @@ async function seed() {
     // Seed the database with default data if no data is found
     await seedUsers();
     await seedProducts();
-    await seedVisitors();
   } catch (error) {
     console.error("Error seeding the database:", error);
   }
@@ -91,27 +90,5 @@ async function seedProducts() {
   }
 }
 
-async function seedVisitors() {
-  try {
-    const visitorCount = await Visitor.count();
-
-    if (visitorCount === 0) {
-      console.log("No visitors found, adding default visitor... (seeding)");
-
-      // Default Visitor
-      const defaultVisitor = {
-        ip: 'XXX.XXX.XXX.XXX',
-        timezone: 'China/Regina',
-      };
-      await Visitor.prototype.addVisitor(defaultVisitor);
-    }
-    else {
-      console.log("Visitors already exist in the database. No default visitors added.");
-    }
-  } catch (error) {
-    console.error("Error populating visitor table:", error);
-    throw error;
-  }
-}
 
 module.exports = seed;

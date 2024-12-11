@@ -6,7 +6,6 @@ const path = require("path");
 // Import middleware
 const verifyLogin = require("../middleware/verifyLogin.js");
 const verifyResetPasswordToken = require("../middleware/verifyResetPasswordToken.js");
-const rateLimiter = require("../middleware/rateLimiter.js");
 
 // Import session configuration
 const {sessionMiddleware, verifySession} = require("../config/session.js");
@@ -26,9 +25,9 @@ router.use(sessionMiddleware);
 
 // Routes
 
-router.route("/login").post(verifySession, rateLimiter, auth.login);
+router.route("/login").post(verifySession, auth.login);
 
-router.route("/register").post(verifySession, rateLimiter, auth.register);
+router.route("/register").post(verifySession, auth.register);
 
 
 router.route("/logout").post(verifySession, auth.logout);

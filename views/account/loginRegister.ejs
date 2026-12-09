@@ -1,84 +1,66 @@
-<!-- This file is the view for the authentication page. It contains the login and register forms. -->
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Account | Worst Buy</title>
   <link rel="stylesheet" href="/assets/css/style.css">
-  <title><%= title %></title>
 </head>
+<body class="store-flow">
+  <%- include('../partials/header') %>
 
-<body>
-  <%- include('../partials/header.ejs') %>
-  <!-- Include the header partial -->
-
-
-  <main>
-
-    <!-- Authentication Forms Container -->
-    <div id="auth-container" class="auth">
-      <!-- Login Form -->
-      <form id="login-form" class="visible">
-        <span class="section-big-title">
-            Login
-        </span>
-        <div class="input-container">
-          <div class="entryarea">
-            <input type="email" id="login-email" class="input-wb" required><br>
-            <div class="labelline">Email</div>
-
-          </div>
-        </div>
-        <div class="input-container">
-          <div class="entryarea">
-            <input type="password" id="login-password" class="input-wb" required><br>
-            <div class="labelline">Password</div>
-          </div>
-        </div>
-        <button type="submit">Login</button>
-        <br> <br>
-        <p>Don't have an account? <a href="#" id="register-link">Register</a></p>
-        <br>
-        <p id="login-error-message" class="error hidden"></p>
+  <main class="store-page store-width store-centered">
+    <section id="login-panel" class="store-panel store-account-card" aria-labelledby="sign-in-title">
+      <div class="store-panel-heading">
+        <h1 id="sign-in-title" tabindex="-1">Sign In</h1>
+        <p>Sign in to your Worst Buy account.</p>
+      </div>
+      <p id="register-success" class="store-notice" role="status" hidden></p>
+      <form id="login-form" class="store-form" method="post" action="/auth/login">
+        <label class="store-field" for="login-email">
+          <span>Email address</span>
+          <input id="login-email" type="email" name="email" autocomplete="username" required>
+        </label>
+        <label class="store-field" for="login-password">
+          <span>Password</span>
+          <input id="login-password" type="password" name="password" autocomplete="current-password" required>
+        </label>
+        <p id="login-error-message" class="store-notice store-notice-error" role="alert" hidden></p>
+        <button class="store-action" type="submit">Sign In</button>
       </form>
-      <!-- Register Form -->
-      <form id="register-form" class="hidden">
-        <span class="section-big-title">
-            Register
-        </span>
-        
-        <div class="input-container">
-          <div class="entryarea">
-            <input type="text" id="register-name" class="input-wb" required><br>
-            <div class="labelline">Name</div>
-          </div>
-        </div>
-        <div class="input-container">
-          <div class="entryarea">
-            <input type="email" id="register-email" class="input-wb" required><br>
-            <div class="labelline">Email</div>
-          </div>
-        </div>
-        <div class="input-container">
-          <div class="entryarea">
-            <input type="password" id="register-password" class="input-wb" required><br>
-            <div class="labelline">Password</div>
-          </div>
-        </div>
-        <button type="submit">Register</button>
-        <p>Already have an account? <a href="#" id="login-link">Login</a></p>
-        <br>
-        <p id="register-error-message" class="error hidden"></p>
+      <div class="store-account-switch">
+        <span>New to Worst Buy?</span>
+        <button type="button" id="register-link" class="store-action store-action-outline">Create an Account</button>
+      </div>
+    </section>
+
+    <section id="register-panel" class="store-panel store-account-card" aria-labelledby="register-title" hidden>
+      <div class="store-panel-heading">
+        <h1 id="register-title" tabindex="-1">Create an Account</h1>
+      </div>
+      <form id="register-form" class="store-form" method="post" action="/auth/register">
+        <label class="store-field" for="register-name">
+          <span>Full name</span>
+          <input id="register-name" type="text" name="name" autocomplete="name" required>
+        </label>
+        <label class="store-field" for="register-email">
+          <span>Email address</span>
+          <input id="register-email" type="email" name="email" autocomplete="email" required>
+        </label>
+        <label class="store-field" for="register-password">
+          <span>Password</span>
+          <input id="register-password" type="password" name="password" autocomplete="new-password" required>
+        </label>
+        <p id="register-error-message" class="store-notice store-notice-error" role="alert" hidden></p>
+        <button class="store-action" type="submit">Create Account</button>
       </form>
-    </div>
-
-
+      <div class="store-account-switch">
+        <span>Already have an account?</span>
+        <button type="button" id="login-link" class="store-action store-action-outline">Sign In</button>
+      </div>
+    </section>
   </main>
+  <%- include('../partials/storeFooter') %>
   <script src="/assets/js/account/loginRegister.js"></script>
-
-
 </body>
-
 </html>

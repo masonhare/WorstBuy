@@ -36,7 +36,7 @@ router.route("/admin/view_users").get(verifySession, verifyAdminAccess, verifyCa
 
 router.route("/admin/edit_user/:id").get(verifySession, verifyAdminAccess, verifyCart, content.editUserPage);
 
-router.route("/auth").get(verifySession, verifyLogin, verifyCart, content.authPage);
+router.route("/auth").get(verifyLogin, verifyCart, content.authPage);
 
 //page from password reset link sent to email. No session
 router.route("/auth/reset_password").get(verifyResetPasswordToken, content.resetPasswordPage);

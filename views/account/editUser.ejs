@@ -1,74 +1,62 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="/assets/css/style.css" />
-    <title>Edit User</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit User | Worst Buy</title>
+  <link rel="stylesheet" href="/assets/css/style.css">
 </head>
+<body class="store-flow">
+  <%- include('../partials/header') %>
 
-<body>
-    <%- include('../partials/header.ejs') %> <!-- Include the header partial -->
-
-        <main>
-            <% if (!you.is_admin) { %>
-                <h1>Access Denied</h1>
-                <p>Only Worst Buy administrators can view this page.</p>
-                <% } else if (!user) { %>
-                    <h1>User Not Found</h1>
-                    <p>The user ID specified in the URL was not found.</p>
-                    <a href="/admin/view_users">Back to Users</a>
-
-                    <% } else { %>
-                        <h1>Edit User</h1>
-                        <form class="edit-user-form">
-                            <!-- Hidden input to store the current ID -->
-                            <input type="hidden" id="id" class="id" name="id" value="<%= user.id %>" readonly />
-
-                            <label for="id">ID:</label>
-                            <input type="number" id="newId" class="newId" name="newId" value="<%= user.id %>" step="1"
-                                min="1"  />
-                            
-                            <label for="name">Name:</label>
-                            <input type="text" id="name" class="name" name="name" value="<%= user.name %>"
-                                />
-
-                            <label for="email">Email:</label>
-                            <input type="email" id="email" class="email" name="email" value="<%= user.email %>"
-                               />
-
-                            <label for="password">Password:</label>
-                            <input type="password" id="password" class="password" name="password" 
-                            value="<%=user.password %>"/>
-
-
-                            <label for="role">Role:</label>
-                            <select id="role" class="is_admin" name="is_admin">
-                                <% if (user.is_admin) { %>
-                                    <option value="1" selected>Admin</option>
-                                    <option value="0">Client</option>
-                                <% } else { %>
-                                    <option value="0" selected>Client</option>
-                                    <option value="1">Admin</option>
-                                <% } %>
-                            </select>
-
-                            <button type="submit">Save Changes</button>
-
-                            <a href="/admin/view_users" class="cancel-btn">Cancel</a>
-
-                        </form>
-                        <% } %>
-
-
-                            <footer>
-                                <p>© 2024 Worst Buy</p>
-                            </footer>
-        </main>
+  <main class="store-page store-width">
+    <div class="store-page-heading">
+      <a href="/admin/view_users" class="store-text-link">Manage Users</a>
+      <h1>Edit User</h1>
+    </div>
+    <% if (!you.is_admin || !user) { %>
+      <p class="store-empty"><%= you.is_admin ? 'User not found.' : 'Only Worst Buy administrators can view this page.' %></p>
+    <% } else { %>
+      <section class="store-panel store-panel-stack store-edit-card" aria-labelledby="edit-user-title">
+        <h2 id="edit-user-title"><%= user.name %></h2>
+        <form class="store-form edit-user-form">
+          <input type="hidden" id="id" class="id" name="id" value="<%= user.id %>">
+          <div class="store-field-grid">
+            <label class="store-field" for="newId">
+              <span>User ID</span>
+              <input id="newId" type="number" class="newId" name="newId" min="1" step="1" value="<%= user.id %>" required>
+            </label>
+            <label class="store-field" for="name">
+              <span>Full name</span>
+              <input id="name" type="text" class="name" name="name" value="<%= user.name %>" required>
+            </label>
+            <label class="store-field" for="email">
+              <span>Email address</span>
+              <input id="email" type="email" class="email" name="email" value="<%= user.email %>" required>
+            </label>
+            <label class="store-field" for="role">
+              <span>Role</span>
+              <select id="role" class="is_admin" name="is_admin">
+                <option value="0" <%= user.is_admin ? '' : 'selected' %>>Client</option>
+                <option value="1" <%= user.is_admin ? 'selected' : '' %>>Admin</option>
+              </select>
+            </label>
+            <label class="store-field store-field-wide" for="password">
+              <span>New password</span>
+              <input type="password" id="password" class="password" name="password" autocomplete="new-password" aria-describedby="edit-password-hint">
+              <small id="edit-password-hint">Leave blank to keep the current password.</small>
+            </label>
+          </div>
+          <p id="edit-user-message" class="store-notice store-notice-error" role="alert" hidden></p>
+          <div class="store-form-actions">
+            <button type="submit" class="store-action">Save Changes</button>
+            <a href="/admin/view_users" class="store-action store-action-outline">Cancel</a>
+          </div>
+        </form>
+      </section>
+    <% } %>
+  </main>
+  <%- include('../partials/storeFooter') %>
+  <script src="/assets/js/account/editUser.js"></script>
 </body>
-<script src="/assets/js/account/editUser.js"></script>
-
-
-
 </html>

@@ -1,12 +1,13 @@
 
 const { Product} = require("../models/index.js");
+const { getProductPrice } = require("./checkoutPricing.js");
 
 
 //* utility function to update cart data with the latest fields from the database
 async function updateCart(cartData) {
     try {
         let updatedCartData = [];
-        // Refresh the cart data prices with the latest sale_price from the database
+        // Refresh the cart with the current catalog prices.
         for (const item of cartData) {
             const product = await Product.findOne({ where: { id: item.productId } });
 
@@ -22,7 +23,7 @@ async function updateCart(cartData) {
                 }
                 // update all fields
                 item.name = product.name;
-                item.price = product.sale_price;
+                item.price = getProductPrice(product);
                 item.image_path = product.image_path;
                 item.delivery_date = product.delivery_date;
                 // push the updated item to the updated cart data

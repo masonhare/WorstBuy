@@ -1,160 +1,52 @@
-<!-- This is the view for the root page. It contains the home page content. -->
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="stylesheet" href="/assets/css/style.css" />
-  <title>
-    <%= title %>
-  </title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <title><%= title %></title>
 </head>
-
 <body>
   <%- include('partials/header') %>
-  <!-- Include the header partial -->
 
-  <main>
-    <!--* Home Section -->
-    <section id="home" class="visible">
-      <span class="section-big-title">
-        Welcome to Worst Buy
-      </span>
-      <span class="clamp2">
-        Your one-stop shop for all things you don't need.
-      </span>
-    </section>
-
-    <!--* On sale Products Section -->
-    <h2>On Sale</h2>
-    <section class="product-slider-container" id="sale-product-slider-container">
-      <!-- Navigation Buttons -->
-      <button class="product-slider-prev-btn" id="sale-product-slider-prev-btn">
-        <img class="img" src="/assets/images/left_arrow.png" alt="Previous" />
-      </button>
-      <button class="product-slider-next-btn" id="sale-product-slider-next-btn">
-        <img class="img" src="/assets/images/right_arrow.png" alt="Next" />
-      </button>
-
-      <!-- Slider Content -->
-      <div class="product-slider" id="sale-product-slider">
-        <% if (onSaleProducts.length> 0) { %>
-        <% onSaleProducts.forEach(product => { %>
-        <div class="product-in-slider" id="sale-product-in-slider">
-          <img src="<%= product.image_path %>" alt="<%= product.name %>" width="40%" />
-
-          <span class="product-name clamp3">
-            <%= product.name %>
-          </span>
-
-          <strong class="product-sale-price clamp">
-            $<%= product.sale_price %>
-          </strong>
-          <p class="product-was-price clamp">$<%= product.price %>
-          </p>
-          <!--if sale price is 30% less than the original price, display a special offer message-->
-          <%if(product.sale_price < product.price * 0.7) { %>
-          <p class="hot-deal-text clamp">Hot Deal</p>
-          <% } else { %>
-          <br />
-          <% } %>
-          <%if(product.stock===0) { %>
-          <br>
-          <p>Out of Stock</p>
-          <% } else { %>
-          <p>Stock: <%= product.stock %>
-          </p>
-          <button type="button" class="add-to-cart-btn" data-name="<%= product.name %>" data-product-id="<%= product.id %>" data-price="<%= product.sale_price %>" data-image_path="<%= product.image_path %>">
-            Add to Cart
-          </button>
-          <% } %>
+  <% const featured = onSaleProducts.find(product => product.stock > 0); %>
+  <% const showPopular = hotProducts.length > 1 || (hotProducts.length === 1 && !onSaleProducts.length); %>
+  <main class="store-page store-width">
+    <section class="store-hero<%= featured ? '' : ' store-hero-unfeatured' %>" aria-labelledby="home-title">
+      <div class="store-hero-copy">
+        <h1 id="home-title">Welcome to<br>Worst Buy</h1>
+        <p>Your one-stop shop for all things you don’t need.</p>
+        <div class="store-hero-actions">
+          <a class="store-action store-action-yellow" href="#deals">Shop Deals</a>
+          <a class="store-action store-action-inverse" href="/search_page">Browse Products</a>
         </div>
-        <% }) %>
-        <% } else { %>
-        <!-- center no products found text to center so not cut off my left button-->
-        <p>No products found</p>
-        <% } %>
       </div>
-
+      <% if (featured) { %>
+        <a class="store-feature" href="/search_page?shopSearch=<%= encodeURIComponent(featured.name) %>">
+          <div class="store-feature-photo">
+            <img src="<%= featured.image_path || '/assets/uploads/default_image.png' %>" alt="">
+          </div>
+          <div class="store-feature-details">
+            <span class="store-deal-label">Featured deal</span>
+            <strong class="store-feature-name"><%= featured.name %></strong>
+            <span class="store-prices">
+              <strong class="store-sale-price">$<%= Number(featured.sale_price).toFixed(2) %></strong>
+              <del>$<%= Number(featured.price).toFixed(2) %></del>
+            </span>
+            <span class="store-feature-link">View deal <span aria-hidden="true">→</span></span>
+          </div>
+        </a>
+      <% } %>
     </section>
 
-    <!--* feature hot products (ones that have been bought the most)-->
-
-    <h2>Hot Products</h2>
-    <section class="product-slider-container" id="hot-product-slider-container">
-      <!-- Navigation Buttons -->
-      <button class="product-slider-prev-btn" id="hot-product-slider-prev-btn">
-        <img class="img" src="/assets/images/left_arrow.png" alt="Previous" />
-      </button>
-      <button class="product-slider-next-btn" id="hot-product-slider-next-btn">
-        <img class="img" src="/assets/images/right_arrow.png" alt="Next" />
-      </button>
-
-      <!-- Slider Content -->
-      <div class="product-slider" id="hot-product-slider">
-        <% if (hotProducts.length> 0) { %> <% hotProducts.forEach(product=> {
-              %>
-        <div class="product-in-slider" id="hot-product-in-slider">
-          <img src="<%= product.image_path %>" alt="<%= product.name %>" width="40%" />
-          <span class="product-name clamp3">
-            <%= product.name %>
-          </span>
-
-          <%if(product.sale_price < product.price) { %>
-          <strong class="product-sale-price clamp">
-            $<%= product.sale_price %>
-          </strong>
-          <p class="product-was-price clamp">$<%= product.price %>
-          </p>
-          <!--* if sale price is 30% less than the original price, display a special offer message -->
-          <%if(product.sale_price < product.price * 0.7) { %>
-          <p class="hot-deal-text clamp">Hot Deal</p>
-          <% } else {%>
-          <br />
-          <% } %>
-          <% } else { %>
-          <strong class="product-price clamp">
-            $<%= product.price %>
-          </strong>
-          <br>
-          <br>
-          <% } %>
-
-
-          <%if(product.stock===0) { %>
-          <br>
-          <p>Out of Stock</p>
-          <% } else { %>
-          <p>Stock: <%= product.stock %>
-          </p>
-          <br>
-          <button type="button" class="add-to-cart-btn" data-name="<%= product.name %>" data-product-id="<%= product.id %>" data-price="<%= product.sale_price %>" data-image_path="<%= product.image_path %>">
-            Add
-          </button>
-          <% } %>
-        </div>
-
-        <% }) %>
-        <% } else { %>
-        <p>No products found</p>
-        <% } %>
-      </div>
-    </section>
-
-    <footer>
-      <!-- Contact Section -->
-      <h4>Contact Us</h4>
-      <p>jasonclone@masonworstbuy.com</p>
-
-      <p>© 2024 Worst Buy</p>
-    </footer>
+    <div<% if (!showPopular) { %> id="popular" class="store-shelf-anchor"<% } %>>
+      <%- include('partials/productRail', { id: 'deals', heading: 'On Sale', products: onSaleProducts, emptyMessage: hotProducts.length ? 'No products are on sale right now.' : 'No products are available yet.' }) %>
+    </div>
+    <% if (showPopular) { %>
+      <%- include('partials/productRail', { id: 'popular', heading: 'Popular Products', products: hotProducts }) %>
+    <% } %>
   </main>
-
+  <%- include('partials/storeFooter') %>
   <script src="/assets/js/home.js"></script>
-
-
 </body>
-
 </html>

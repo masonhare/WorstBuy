@@ -12,292 +12,174 @@
 
 <body>
   <%- include('../partials/header.ejs') %>
-  <!-- Include the header partial -->
-
-  <main>
-    <!-- Display Error if any -->
-    <% if (error !=null) { %>
-    <p>
-      <%= error %>
-    </p>
-    <% } else { %>
-
-    <!-- Admin: Add New Product Form -->
-    <div class="add-product">
-      <% if (you && you.is_admin) { %>
-      <span class="section-title">
-        ADMIN FIELDS
-      </span>
-      <form class="add-product-form" enctype="multipart/form-data">
-        <br>
-        <div class="input-container">
-          <div class="entryarea">
-            <input type="number" class="new-product-id-input input-wb" name="id" step="1" min="1" required>
-            <div class="labelline">New Product ID:</div>
-          </div>
-        </div>
-        <br>
-        <div class="input-container">
-          <div class="entryarea">
-            <input type="text" class="new-product-name-input input-wb" name="name" required>
-            <div class="labelline">New Product Name:</div>
-          </div>
-        </div>
-        <br>
-        <div class="input-container">
-          <div class="entryarea">
-            <input type="number" class="new-product-price-input input-wb" name="price" step="0.01" min="0" required>
-            <div class="labelline">New Product Retail Price:</div>
-          </div>
-        </div>
-        <br>
-        <div class="input-container">
-          <div class="entryarea">
-            <input type="number" class="new-product-sale-price-input input-wb" name="sale_price" step="0.01" min="0">
-            <div class="labelline">New Product Sale Price:</div>
-          </div>
-        </div>
-        <br>
-        <div class="input-container">
-          <div class="entryarea">
-            <input type="textarea" class="new-product-description-input input-wb" name="description">
-            <!-- Optional -->
-            <div class="labelline">New Product Description:</div>
-          </div>
-        </div>
-        <br>
-        <div class="input-container">
-          <div class="entryarea">
-            <input type="number" class="new-product-stock-input input-wb" name="stock" step="1" min="0" required>
-            <div class="labelline">New Product Stock:</div>
-          </div>
-        </div>
-        <br>
-        <div class="input-container">
-          <div class="entryarea">
-            <input type="file" class="new-product-image-input custom-file-label" name="productImage" accept="image/*">
-          </div>
-        </div>
-        <br>
-        <div class="input-container">
-          <div class="entryarea">
-            <input type="datetime-local" class="new-product-delivery-date-input input-wb" name="delivery_date" required>
-          </div>
-        </div>
-        <br>
-
-        <button type="submit" class="add-product-button">Add Product</button>
-
-        <br>
-        <p id="new-product-form-error" class="hidden" style="color: yellow; padding-left: 10px;"></p>
-      </form>
+  <main class="store-page store-width">
+    <div class="store-page-heading">
+      <a href="/" class="store-text-link">Home</a>
+      <h1><%= searchTerm ? 'Search results for “' + searchTerm + '”' : 'All Products' %></h1>
+      <% if (error == null) { %>
+        <p><%= filteredProducts.length %> <%= filteredProducts.length === 1 ? 'result' : 'results' %></p>
       <% } %>
     </div>
 
-    <span class="section-title">
-      Search Results for: "<%= searchTerm %>"
-    </span>
-  </div>
-
-    <% if (filteredProducts.length> 0) { %>
-    <!-- If filteredProducts are found -->
-    <% filteredProducts.forEach(product=> { %>
-    <!-- Loop through the products -->
-    <div class="product">
-      <img src="<%= product.image_path %>" class="shop-product-img" alt="<%= product.name %>">
-
-
-      <div class="shop-product-fields">
-        <!-- Product -->
-        <span class="product-name ">
-          <%= product.name %>
-        </span>
-
-
-        <div class="shop-product-prices">
-          <!--Display on sale data if sale price is less than retail price in database-->
-          <%if (product.sale_price < product.price) { %>
-          <!--* if sale price is 30% less than the original price, display a special offer message -->
-          <%if(product.sale_price < product.price * 0.7) { %>
-          <p class="hot-deal-text clamp">Hot Deal</p>
-          <% } else { %>
-          <br />
-          <% } %>
-          <div class="product-sale-price">
-            <p>
-              $<%= product.sale_price %>
-            </p>
-          </div>
-
-          <!-- Display the original price and the amount saved -->
-
-          <p>
-            <!--always show the decimal places for amount saved ($1 becomes $1.00)-->
-            Save $<%= (product.price - product.sale_price).toFixed(2) %>
-          </p>
-          <p>
-            Was $<%= product.price %>
-          </p>
-
-          <!--Display normal price data-->
-          <% } else { %>
-          <span class="product-price">
-            <p>
-              $<%= product.price %>
-            </p>
-          </span>
-          <% } %>
-        </div>
-
-
-
-        <p>
-          Description: <%= product.description %>
-        </p>
-
-        <% // Get the delivery date from the product let deliveryDate=product.delivery_date; const
-                    deliveryDate=product.delivery_date; 
-                    const options={ weekday: 'short' , year: 'numeric' ,
-                    month: 'short' , day: 'numeric' , hour: '2-digit' , minute: '2-digit' , hour12: true, }; 
-                   const formattedDate=deliveryDate.toLocaleString(undefined, options); 
-                     %>
-
-        <div class="shop-product-del-date-text-box">
-          <div class="shop-product-delivery-date">
-            <p>
-              Delivery as soon as <%= formattedDate %>
-            </p>
-          </div>
-        </div>
-
-
-
-        <% if(product.stock===0) { %>
-        <!-- If out of stock -->
-        <p>Out of Stock</p>
-
-        <% } else { %>
-        <!-- If in stock, display the add to cart form -->
-        <p>Stock: <%= product.stock %>
-        </p>
-        <form class="add-to-cart-form">
-
-          <div class="input-container">
-            <div class="entryarea" style="scale: 0.7;">
-              <input type="number" class="quantity-input input-wb" value="1" id="quantity-<%= product.id %>" step="1" min="1">
-              <div class="labelline">Quantity</div>
-            </div>
-
-            <button type="submit" class="add-to-cart-button" data-name="<%= product.name %>" data-product-id="<%= product.id %>" data-price="<%= product.sale_price %>" data-image_path="<%= product.image_path %>" data-delivery_date="<%= product.delivery_date  %>">
-              Add to Cart
-            </button>
-          </div>
-          <p id="add-to-cart-form-error-<%= product.id %>" class="hidden"></p>
-        </form>
-        <% } %>
-
-      </div>
-
+    <% if (error != null) { %>
+      <p class="store-empty"><%= error %></p>
+    <% } else { %>
       <% if (you && you.is_admin) { %>
-      <div class="edit-product">
-        <!-- Form for editing the product -->
-        <form class="edit-product-form" enctype="multipart/form-data">
-          <br>
-          <span class="section-title">ADMIN FIELDS</span>
-          <input type="hidden" class="current-product-id" value="<%= product.id %>">
-          <div class="input-container">
-            <div class="entryarea">
-              <input type="number" class="updated-product-id input-wb" value="<%= product.id %>" step="1" min="1">
-              <div class="labelline">Edit Product ID</div>
+        <details class="store-admin">
+          <summary>Add Product</summary>
+          <form class="store-form add-product-form" enctype="multipart/form-data">
+            <div class="store-field-grid">
+              <label class="store-field">
+                <span>Product ID</span>
+                <input class="new-product-id-input" name="id" type="number" step="1" min="1" required>
+              </label>
+              <label class="store-field">
+                <span>Product name</span>
+                <input class="new-product-name-input" name="name" type="text" required>
+              </label>
+              <label class="store-field">
+                <span>Retail price</span>
+                <input class="new-product-price-input" name="price" type="number" step="0.01" min="0" required>
+              </label>
+              <label class="store-field">
+                <span>Sale price</span>
+                <input class="new-product-sale-price-input" name="sale_price" type="number" step="0.01" min="0">
+              </label>
+              <label class="store-field">
+                <span>Stock quantity</span>
+                <input class="new-product-stock-input" name="stock" type="number" step="1" min="0" required>
+              </label>
+              <label class="store-field">
+                <span>Delivery date</span>
+                <input class="new-product-delivery-date-input" name="delivery_date" type="datetime-local" required>
+              </label>
+              <label class="store-field">
+                <span>Product image</span>
+                <input class="new-product-image-input" name="productImage" type="file" accept="image/*">
+              </label>
+              <label class="store-field store-field-wide">
+                <span>Description</span>
+                <textarea class="new-product-description-input" name="description"></textarea>
+              </label>
             </div>
-          </div>
-          <div class="input-container">
-            <div class="entryarea">
-              <input type="text" class="edit-product-name-input input-wb" value="<%= product.name %>">
-              <div class="labelline">Edit Product Name</div>
+            <p id="new-product-form-error" class="store-notice store-notice-error hidden" role="alert"></p>
+            <div class="store-form-actions">
+              <button type="submit" class="store-action add-product-button">Add Product</button>
             </div>
-          </div>
-          <div class="input-container">
-            <div class="entryarea">
-              <input type="number" class="edit-product-price-input input-wb" value="<%= product.price %>" step="0.01" min="0">
-              <div class="labelline">Edit Retail Price</div>
-            </div>
-          </div>
-          <div class="input-container">
-            <div class="entryarea">
-              <input type="number" class="edit-product-sale-price-input input-wb" value="<%= product.sale_price %>" step="0.01" min="0">
-              <div class="labelline">Edit Sale Price</div>
-            </div>
-          </div>
-          <div class="input-container">
-            <div class="entryarea">
-              <input type="textarea" class="edit-product-description-input input-wb" value="<%= product.description %>">
-              <div class="labelline">Edit Product Description</div>
-            </div>
-          </div>
-          <div class="input-container">
-            <div class="entryarea">
-              <input type="number" class="edit-product-stock-input input-wb" value="<%= product.stock %>" step="1" min="0">
-              <div class="labelline">Edit Product Stock</div>
-            </div>
-          </div>
-          <div class="input-container">
-            <div class="entryarea">
-              <input type="file" class="edit-product-image-input input-wb" name="productImage" accept="image/*">
-              <div class="labelline">Edit Product Image</div>
-            </div>
-          </div>
-          <label>Edit Product Delivery Date</label>
-          <% const deliveryDate=product.delivery_date; // Get the local components of the delivery date
-                        const localYear=deliveryDate.getFullYear(); 
-                        const localMonth=String(deliveryDate.getMonth() + 1).padStart(2, '0' ); // Month is 0-based const
-                        const localDay=String(deliveryDate.getDate()).padStart(2, '0' ); 
-                        const localHours=String(deliveryDate.getHours()).padStart(2, '0' ); 
-                        const localMinutes=String(deliveryDate.getMinutes()).padStart(2, '0' ); %>
+          </form>
+        </details>
+      <% } %>
 
-          <!-- Set the value as an ISO string we created by concatenating the delivery date components converted to local time -->
-          <div class="input-container">
-            <div class="entryarea">
-              <input type="datetime-local" class="edit-product-delivery-date-input input-wb" value="<%= `${localYear}-${localMonth}-${localDay}T${localHours}:${localMinutes}`.trim() %>">
-            </div>
-          </div>
-          <button type="submit" class="update-product-button">Update
-            Product</button>
-          <br> <br>
-          <p id="edit-product-form-error-<%= product.id %>" class="hidden">
-        </form>
-
-        <!-- Form for deleting the product -->
-        <form class="delete-product-form">
-          <h3>Delete This Product</h3>
-          <button type="submit" class="delete-product-button" value="<%= product.id %>">Delete
-            Product</button>
-          <p id="delete-product-form-error-<%= product.id %>" class="hidden" style="color: red;">
-          </p>
-        </form>
-      </div>
-      <div class="vertical-padding" style="padding-bottom: 70px;"></div>
+      <% if (filteredProducts.length) { %>
+        <div class="store-results">
+          <% filteredProducts.forEach(product => {
+            const onSale = product.sale_price != null && Number(product.sale_price) < Number(product.price);
+            const price = onSale ? product.sale_price : product.price;
+            const formattedDate = product.delivery_date?.toLocaleDateString(undefined, {
+              weekday: 'short', month: 'short', day: 'numeric', year: 'numeric',
+            });
+          %>
+            <article class="store-result">
+              <img class="store-result-photo" src="<%= product.image_path || '/assets/uploads/default_image.png' %>" alt="" loading="lazy">
+              <div class="store-result-details">
+                <h2><%= product.name %></h2>
+                <% if (product.description) { %><p><%= product.description %></p><% } %>
+                <% if (formattedDate && product.stock > 0) { %>
+                  <p class="store-stock">Delivery as soon as <%= formattedDate %></p>
+                <% } %>
+              </div>
+              <div class="store-result-buy">
+                <% if (onSale && product.sale_price < product.price * 0.7) { %>
+                  <p class="store-deal-label">Hot Deal</p>
+                <% } %>
+                <p class="store-prices">
+                  <strong class="<%= onSale ? 'store-sale-price' : '' %>">$<%= Number(price).toFixed(2) %></strong>
+                  <% if (onSale) { %><del>$<%= Number(product.price).toFixed(2) %></del><% } %>
+                </p>
+                <% if (onSale) { %><p class="store-sale-price">Save $<%= (product.price - price).toFixed(2) %></p><% } %>
+                <p class="store-stock"><%= product.stock === 0 ? 'Out of stock' : product.stock + ' in stock' %></p>
+                <% if (product.stock > 0) { %>
+                  <form class="add-to-cart-form">
+                    <div class="store-quantity-row">
+                      <label for="quantity-<%= product.id %>">Quantity</label>
+                      <input type="number" class="quantity-input store-quantity" id="quantity-<%= product.id %>"
+                        value="1" step="1" min="1" required>
+                    </div>
+                    <button type="submit" class="store-action add-to-cart-button" data-name="<%= product.name %>"
+                      data-product-id="<%= product.id %>" data-price="<%= price %>" data-image_path="<%= product.image_path %>"
+                      data-delivery_date="<%= product.delivery_date %>">Add to Cart</button>
+                    <p id="add-to-cart-form-error-<%= product.id %>" class="hidden"></p>
+                  </form>
+                <% } %>
+              </div>
+              <% if (you && you.is_admin) { %>
+                <details class="store-admin">
+                  <summary>Manage Product</summary>
+                  <%
+                    const deliveryDate = product.delivery_date;
+                    const localDeliveryDate = deliveryDate
+                      ? new Date(deliveryDate.getTime() - deliveryDate.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
+                      : '';
+                  %>
+                  <form class="store-form edit-product-form" enctype="multipart/form-data">
+                    <input type="hidden" class="current-product-id" value="<%= product.id %>">
+                    <div class="store-field-grid">
+                      <label class="store-field">
+                        <span>Product ID</span>
+                        <input class="updated-product-id" name="id" type="number" step="1" min="1" required value="<%= product.id %>">
+                      </label>
+                      <label class="store-field">
+                        <span>Product name</span>
+                        <input class="edit-product-name-input" name="name" type="text" required value="<%= product.name %>">
+                      </label>
+                      <label class="store-field">
+                        <span>Retail price</span>
+                        <input class="edit-product-price-input" name="price" type="number" step="0.01" min="0" required value="<%= product.price %>">
+                      </label>
+                      <label class="store-field">
+                        <span>Sale price</span>
+                        <input class="edit-product-sale-price-input" name="sale_price" type="number" step="0.01" min="0" value="<%= product.sale_price %>">
+                      </label>
+                      <label class="store-field">
+                        <span>Stock quantity</span>
+                        <input class="edit-product-stock-input" name="stock" type="number" step="1" min="0" required value="<%= product.stock %>">
+                      </label>
+                      <label class="store-field">
+                        <span>Delivery date</span>
+                        <input class="edit-product-delivery-date-input" name="delivery_date" type="datetime-local" required value="<%= localDeliveryDate %>">
+                      </label>
+                      <label class="store-field">
+                        <span>Product image</span>
+                        <input class="edit-product-image-input" name="productImage" type="file" accept="image/*">
+                      </label>
+                      <label class="store-field store-field-wide">
+                        <span>Description</span>
+                        <textarea class="edit-product-description-input" name="description"><%= product.description %></textarea>
+                      </label>
+                    </div>
+                    <p id="edit-product-form-error-<%= product.id %>" class="store-notice store-notice-error hidden" role="alert"></p>
+                    <div class="store-form-actions">
+                      <button type="submit" class="store-action update-product-button">Save Changes</button>
+                    </div>
+                  </form>
+                  <form class="delete-product-form">
+                    <button type="submit" class="store-text-link delete-product-button" value="<%= product.id %>">Delete Product</button>
+                    <p id="delete-product-form-error-<%= product.id %>" class="store-notice store-notice-error hidden" role="alert"></p>
+                  </form>
+                </details>
+              <% } %>
+            </article>
+          <% }); %>
+        </div>
       <% } else { %>
-      <div class="vertical-padding" style="padding-top: 200px;"></div>
+        <section class="store-empty">
+          <p><%= searchTerm ? 'No products match your search.' : 'No products are available yet.' %></p>
+          <% if (searchTerm) { %><a class="store-action" href="/search_page">Browse All Products</a><% } %>
+        </section>
       <% } %>
-
-    </div>
-
-    <% }) %>
-    <% } else { %>
-    <p>No products found for your search.</p>
     <% } %>
-    <% } %>
-
-
-    <footer>
-      <p>© 2024 Worst Buy</p>
-    </footer>
   </main>
+  <%- include('../partials/storeFooter') %>
+  <script src="/assets/js/shopping/searchPage.js"></script>
 </body>
-
-<script src="/assets/js/shopping/searchPage.js"></script>
-
-
-
 </html>

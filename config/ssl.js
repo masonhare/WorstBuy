@@ -26,6 +26,13 @@ const path = require('path');
 
 
 function getSSL() {
+  const { TLS_KEY_PATH, TLS_CERT_PATH } = process.env;
+  if (TLS_KEY_PATH || TLS_CERT_PATH) {
+    if (!TLS_KEY_PATH || !TLS_CERT_PATH) {
+      throw new Error('Set both TLS_KEY_PATH and TLS_CERT_PATH.');
+    }
+    return { key: fs.readFileSync(TLS_KEY_PATH), cert: fs.readFileSync(TLS_CERT_PATH) };
+  }
   let ssl;
   try {
     ssl = {

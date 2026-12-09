@@ -10,6 +10,7 @@ const { Op } = require("sequelize");
 
 //imported utils
 const updateCart = require("../utils/updateCart.js");
+const { paymentMethods, lineTotalCents, formatUsd, getCheckoutSummary } = require("../utils/checkoutPricing.js");
 
 
 // for GET / route
@@ -24,7 +25,9 @@ exports.homePage = async (req, res) => {
     const products = await Product.findAll();
 
     //* get on sale products by filtering if the sale price is less than the original price
-    const onSaleProducts = products.filter((product) => product.sale_price < product.price);
+    const onSaleProducts = products.filter((product) =>
+        product.sale_price != null && Number(product.sale_price) < Number(product.price)
+    );
 
     //* get at most top 30 products that have have the highest bought_count
     // sort by bought_count in descending order
@@ -249,6 +252,10 @@ exports.checkoutPage = async (req, res) => {
 
         res.render("shopping/checkout", {
             cartData,
+            paymentMethods,
+            lineTotalCents,
+            formatUsd,
+            summary: getCheckoutSummary(cartData),
             siteName: "Worst Buy",
         });
     } catch (error) {
@@ -306,8 +313,8 @@ exports.searchPage = async (req, res) => {
     const totalItems = cartData.reduce((sum, item) => sum + item.quantity, 0); // Calculate total items in cart
 
     // Get the search term from the query string
-    const searchTerm = req.query.shopSearch || "";
-    //put new search term in the search bar
+    const searchTerm = typeof req.query.shopSearch === "string" ? req.query.shopSearch.trim() : "";
+    let you;
 
     try {
         // Fetch products from database
@@ -315,12 +322,11 @@ exports.searchPage = async (req, res) => {
         const products = await Product.findAll();
 
         // Filter products based on the search term
+        const query = searchTerm.toLowerCase();
         const filteredProducts = products.filter((product) =>
-            product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            product.description.toLowerCase().includes(searchTerm.toLowerCase())
+            product.name.toLowerCase().includes(query) ||
+            (product.description || "").toLowerCase().includes(query)
         );
-
-        let you;
         if (loggedIn) {
             // Get user data from the request object (added by verifyLogin middleware)
             const userData = req.userData;
@@ -342,7 +348,7 @@ exports.searchPage = async (req, res) => {
         })
     } catch (error) {
         console.error("Error fetching products:", error);
-        res.render("shopping/shop", {
+        res.render("shopping/searchPage", {
             title: "Shop",
             siteName: "Worst Buy",
             filteredProducts: [],

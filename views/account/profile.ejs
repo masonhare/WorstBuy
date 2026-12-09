@@ -1,74 +1,53 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Account | Worst Buy</title>
   <link rel="stylesheet" href="/assets/css/style.css">
-  <title>
-    <%= title %>
-  </title>
 </head>
+<body class="store-flow">
+  <%- include('../partials/header') %>
 
-<body>
-  <%- include('../partials/header.ejs') %> <!-- Include the header partial -->
+  <main class="store-page store-width">
+    <div class="store-page-heading">
+      <a href="/" class="store-text-link">Home</a>
+      <h1>My Account</h1>
+    </div>
 
-    <main>
-      <div id="profile-header">
-        <h1>Hello, <%= you.name  %></h1>        
-        <p>Email: <%= you.email %>
-        </p> <!-- Display user's email here -->
-      </div>
+    <div class="store-profile-layout">
+      <section class="store-panel store-panel-stack" aria-labelledby="profile-title">
+        <h2 id="profile-title">Account Details</h2>
+        <dl class="store-profile-details">
+          <dt>Name</dt><dd><%= you.name %></dd>
+          <dt>Email address</dt><dd><%= you.email %></dd>
+        </dl>
+      </section>
 
-      <div id="profile-data">
+      <section class="store-panel store-panel-stack" aria-labelledby="security-title">
+        <h2 id="security-title">Password &amp; Security</h2>
+        <p>We’ll email you a link to change your password.</p>
+        <button class="store-action store-action-outline" type="button" id="reset-password-button">Send Password Link</button>
+        <p id="profile-password-message" class="store-notice" role="status" hidden></p>
+      </section>
 
+      <% if (you.is_admin) { %>
+        <section class="store-panel store-panel-stack" aria-labelledby="admin-title">
+          <h2 id="admin-title">Administration</h2>
+          <a href="/admin/view_users" class="store-action store-action-outline">Manage Users</a>
+          <a href="/search_page" class="store-text-link">Manage Products</a>
+        </section>
+      <% } %>
 
-      <div id="profile-data">
-          <h2>Account Options</h2>
-
-
-          <h3>Reset password</h3>
-          <button id="reset-password-button">Change Password</button>
-
-          <h3>Delete your account.</h3>
-          <button id="delete-account-button">Delete Account</button>
-      </div>
-
-
-        <% if (you.is_admin) { %>
-
-          <!--admin UI-->
-          <h2>Congratulations, you are an admin!</h2>
-          <br>
-          <br>
-
-          <!--view users button-->
-          <a href="/admin/view_users" style="text-decoration: none;">Manage Worst Buy Users</a>
-          <br>
-          <br>
-          <br>
-          <br>
-
-
-
-          <% } else { %>
-            <!--client UI-->
-            <h2>Client Specific Profile Data Goes here</h2>
-
-
-            <% } %>
-
-
-      </div>
-
-      <footer>
-        <p>© 2024 Worst Buy</p>
-      </footer>
-    </main>
-
-    <script src="/assets/js/account/profile.js"></script>
-    
-
+      <section class="store-panel store-panel-stack" aria-labelledby="delete-title">
+        <h2 id="delete-title">Delete Account</h2>
+        <p>Permanently remove your Worst Buy account.</p>
+        <button class="store-action store-action-outline" type="button" id="delete-account-button">Delete Account</button>
+        <p id="profile-delete-message" class="store-notice store-notice-error" role="alert" hidden></p>
+      </section>
+    </div>
+  </main>
+  <%- include('../partials/storeFooter') %>
+  <script src="/assets/js/account/profile.js"></script>
 </body>
-
 </html>

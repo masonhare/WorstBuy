@@ -14,9 +14,18 @@ require("dotenv").config();
  * @description Sequelize instance to interact with the database.
  * @global
  */
-const sequelize = new Sequelize(
+const sqlitePath = process.env.SQLITE_PATH;
+const sequelize = sqlitePath
+    ? new Sequelize({
+        dialect: 'sqlite',
+        storage: sqlitePath,
+        dialectModule: require('./node-sqlite'),
+        logging: false,
+    })
+    : new Sequelize(
     {
         host: process.env.DB_HOST,
+        port: Number(process.env.DB_PORT || 3306),
         database: process.env.DB_NAME,
         username: process.env.DB_USER,
         password: process.env.DB_PASS,
@@ -49,13 +58,8 @@ async function syncModels() {
  * @returns {Promise<void>}
  */
 async function checkConnectionToDB() {
-    try {
-        await sequelize.authenticate();
-        console.log("Connection between sequelize instance and database has been established successfully.");
-    } catch (error) {
-        console.error("Unable to connect to the database:", error);
-        throw error; //propagate the error back to the caller
-    }
+    await sequelize.authenticate();
+    console.log("Connection between sequelize instance and database has been established successfully.");
 }
 
 

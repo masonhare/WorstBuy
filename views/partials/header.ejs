@@ -1,51 +1,39 @@
-<!-- Top Header (Fixed) -->
 <div class="header-container">
+  <header class="store-header">
+    <div class="store-masthead store-width">
+      <a id="home-button" class="store-logo" href="/" aria-label="Worst Buy home">
+        <span>WORST<br>BUY</span>
+      </a>
 
-  <head>
-    <!-- Add FontAwesome CDN link for search button icon -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
-  </head>
-
-  <header>
-    <div class="top-fluid-container">
-
-
+      <form id="shop-search-form" class="store-search" role="search" action="/search_page">
         <shop-search>
-          <input type="text" id="shop-search-bar" placeholder="Search everything at Worst Buy" />
-          <i id="shop-search-button" class="fas fa-search" ></i>
+          <button type="submit" id="shop-search-button" aria-label="Search"></button>
+          <input type="text" id="shop-search-bar" name="shopSearch" aria-label="Search products"
+            placeholder="Search everything at Worst Buy"
+            value="<%= typeof searchTerm === 'string' ? searchTerm : '' %>">
         </shop-search>
+      </form>
 
-        <!--* text-decoration: none; removes the underline from the link -->
-        <a id="home-button" href="/" style="text-decoration: none;"></a>
-        <a id="cart-button" href="/cart" style="text-decoration: none;">
-          Cart 
-          <span id="cart-count" class="cart-count">
-            <%= totalItems %>
-          </span>
+      <div class="store-account">
+        <% if (loggedIn && you) { %>
+          <a id="profile-button" href="/profile" title="<%= you.name %>"><span><%= you.name %></span></a>
+          <button type="button" id="signout-button">Logout</button>
+        <% } else { %>
+          <a id="signin-button" href="/auth">Account</a>
+        <% } %>
+        <a id="cart-button" href="/cart">
+          Cart <span id="cart-count" class="cart-count"><%= totalItems %></span>
         </a>
-
+      </div>
     </div>
 
-
-    <!-- Bottom Header (Collapsing on Scroll) -->
-    <div class="bottom-fluid-container">
-      <% if (loggedIn) { %>
-
-          <a id="profile-button" href="/profile" style="text-decoration: none;">
-            <span><%= you.name %></span>
-          </a>
-
-
-          <a id="signout-button" class="signout-button">Logout</a>
-
-      <% } else { %>
-
-          <a id="signin-button" href="/auth" style="text-decoration: none;" >Account</a>
-
-      <% } %>
+    <div class="store-nav-band">
+      <nav class="store-nav store-width" aria-label="Shop navigation">
+        <a href="/search_page">Shop All</a>
+        <a href="/#deals">Deals</a>
+        <a href="/#popular">Popular Products</a>
+      </nav>
     </div>
   </header>
+  <script src="/assets/js/partials/header.js"></script>
 </div>
-
-<script src="/assets/js/partials/header.js"></script>
-

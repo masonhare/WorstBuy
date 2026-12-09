@@ -1,0 +1,51 @@
+<section class="store-section" id="<%= id %>" aria-labelledby="<%= id %>-title">
+  <div class="store-section-heading">
+    <h2 id="<%= id %>-title"><%= heading %></h2>
+    <% if (products.length > 1) { %>
+      <div class="store-rail-controls">
+        <button type="button" class="store-rail-arrow" data-direction="-1" aria-label="Previous <%= heading %>"
+          aria-controls="<%= id %>-products" disabled>
+          <img src="/assets/images/left_arrow.png" alt="">
+        </button>
+        <button type="button" class="store-rail-arrow" data-direction="1" aria-label="Next <%= heading %>"
+          aria-controls="<%= id %>-products">
+          <img src="/assets/images/right_arrow.png" alt="">
+        </button>
+      </div>
+    <% } %>
+  </div>
+  <% if (products.length) { %>
+    <div class="store-rail" id="<%= id %>-products" data-count="<%= Math.min(products.length, 4) %>">
+      <% products.forEach(product => {
+        const onSale = product.sale_price != null && Number(product.sale_price) < Number(product.price);
+        const price = onSale ? product.sale_price : product.price;
+      %>
+        <article class="store-card">
+          <img class="store-card-photo" src="<%= product.image_path || '/assets/uploads/default_image.png' %>" alt="" loading="lazy">
+          <div class="store-card-details">
+            <h3><%= product.name %></h3>
+            <% if (products.length === 1 && product.description) { %>
+              <p class="store-card-description"><%= product.description %></p>
+            <% } %>
+            <% if (onSale && product.sale_price < product.price * 0.7) { %>
+              <p class="store-deal-label">Hot Deal</p>
+            <% } %>
+            <p class="store-prices">
+              <strong class="<%= onSale ? 'store-sale-price' : '' %>">$<%= Number(price).toFixed(2) %></strong>
+              <% if (onSale) { %><del>$<%= Number(product.price).toFixed(2) %></del><% } %>
+            </p>
+            <p class="store-stock"><%= product.stock === 0 ? 'Out of stock' : `${product.stock} in stock` %></p>
+          </div>
+          <% if (product.stock > 0) { %>
+            <button type="button" class="store-action add-to-cart-btn" data-name="<%= product.name %>"
+              data-product-id="<%= product.id %>" data-price="<%= price %>" data-image_path="<%= product.image_path %>">
+              Add to Cart
+            </button>
+          <% } %>
+        </article>
+      <% }); %>
+    </div>
+  <% } else { %>
+    <p class="store-empty"><%= emptyMessage %></p>
+  <% } %>
+</section>

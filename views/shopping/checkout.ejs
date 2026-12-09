@@ -1,196 +1,107 @@
-<!--checkout.ejs-->
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Checkout</title>
-  <link rel="stylesheet" href="/assets/css/style.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout | Worst Buy</title>
+  <link rel="stylesheet" href="/assets/css/style.css">
 </head>
+<body class="store-flow">
+  <%- include('../partials/flowHeader', { backHref: '/cart' }) %>
 
-<body>
-
-  <!-- custom header for checkout page specifically or make partials/checkoutHeader.ejs-->
-  <header>
-    <div class="top-fluid-container">
-      <a id="home-button" href="/" style="text-decoration: none;"></a>
-      <span class="section-big-title" style="color: white; padding-left: 100px;">
-        Checkout
-      </span>
+  <main class="store-page store-width">
+    <div class="store-page-heading">
+      <h1>Checkout</h1>
     </div>
 
-  </header>
+    <div class="store-checkout-layout" id="checkout-details">
+      <form id="checkout-form" class="store-checkout-form">
+        <section class="store-panel store-panel-stack" aria-labelledby="shipping-title">
+          <h2 id="shipping-title">Shipping Information</h2>
+          <div class="store-field-grid">
+            <label class="store-field" for="name">
+              <span>Full name</span>
+              <input id="name" type="text" name="name" autocomplete="shipping name" required>
+            </label>
+            <label class="store-field" for="email">
+              <span>Email address</span>
+              <input id="email" type="email" name="email" autocomplete="email" required>
+            </label>
+            <label class="store-field store-field-wide" for="address">
+              <span>Street address</span>
+              <input id="address" type="text" name="address" autocomplete="shipping street-address" required>
+            </label>
+            <label class="store-field" for="city">
+              <span>City</span>
+              <input id="city" type="text" name="city" autocomplete="shipping address-level2" required>
+            </label>
+            <label class="store-field" for="state">
+              <span>State</span>
+              <input id="state" type="text" name="state" autocomplete="shipping address-level1" required>
+            </label>
+            <label class="store-field" for="zip">
+              <span>ZIP code</span>
+              <input id="zip" type="text" name="zip" autocomplete="shipping postal-code" required>
+            </label>
+            <label class="store-field" for="shipping-method">
+              <span>Shipping method</span>
+              <select id="shipping-method" name="shipping-method" required>
+                <option value="ups">UPS</option>
+                <option value="fedex">FedEx</option>
+                <option value="usps">USPS</option>
+              </select>
+            </label>
+          </div>
+        </section>
 
+        <section class="store-panel store-panel-stack store-payment" aria-labelledby="payment-title">
+          <h2 id="payment-title">Payment Method</h2>
+          <p id="demo-payment-note">Demo checkout. These payment options use sample details.</p>
+          <div class="store-payment-options" role="radiogroup" aria-labelledby="payment-title" aria-describedby="demo-payment-note">
+            <% paymentMethods.forEach((method, index) => { %>
+              <label class="store-payment-option">
+                <input type="radio" name="payment-method" value="<%= method.id %>" <%= index === 0 ? 'checked' : '' %> required>
+                <span class="store-payment-mark" aria-hidden="true"><%= method.mark %></span>
+                <span class="store-payment-details">
+                  <strong><%= method.label %></strong>
+                  <span><%= method.example %></span>
+                </span>
+              </label>
+            <% }); %>
+          </div>
+        </section>
 
-  <main>
+        <p id="message" class="store-notice store-notice-error" role="alert" hidden></p>
+        <button class="store-action" type="submit">Place Demo Order</button>
+      </form>
 
-    <div id="cart-summary">
-      <h1>Your Cart</h1>
-      <table>
-        <thead>
-          <tr>
-            <th>Item</th>
-            <th>Quantity</th>
-            <th>Price</th>
-            <th>Total</th>
-          </tr>
-        </thead>
-        <tbody id="cart-items">
-          <% if (cartData && cartData.length> 0) { %>
-          <% cartData.forEach(item=> { %>
-          <tr>
-            <td>
-              <img src="<%= item.image_path %>" alt="<%= item.name %>" width="30" />
-              <%= item.name %>
-            </td>
-            <td>
-              <%= item.quantity %>
-            </td>
-            <td>$<%= parseFloat(item.price).toFixed(2) %>
-            </td>
-            <td>
-              $<%= (item.quantity * parseFloat(item.price)).toFixed(2) %>
-            </td>
-          </tr>
-          <% }) %>
-          <% } else { %>
-          <tr>
-            <td colspan="4">No items in the cart.</td>
-          </tr>
-          <% } %>
-        </tbody>
-      </table>
-      <p id="total-price">
-        Total Price: $<%= cartData.reduce((sum, item)=> sum + item.quantity *
-          parseFloat(item.price), 0).toFixed(2) %>
-      </p>
+      <aside id="cart-summary" class="store-order-summary" aria-labelledby="checkout-summary-title">
+        <h2 id="checkout-summary-title">Order Summary</h2>
+        <ul class="store-checkout-items">
+          <% cartData.forEach(item => { %>
+            <li>
+              <img src="<%= item.image_path || '/assets/uploads/default_image.png' %>" alt="">
+              <div><strong><%= item.name %></strong><span>Qty <%= item.quantity %></span></div>
+              <strong><%= formatUsd(lineTotalCents(item)) %></strong>
+            </li>
+          <% }); %>
+        </ul>
+        <dl class="store-checkout-totals">
+          <div><dt>Subtotal</dt><dd id="order-subtotal"><%= formatUsd(summary.subtotalCents) %></dd></div>
+          <div><dt>Shipping</dt><dd>Free</dd></div>
+          <div><dt>Estimated tax (<%= summary.taxPercent %>% demo rate)</dt><dd id="order-tax"><%= formatUsd(summary.taxCents) %></dd></div>
+          <div id="total-price"><dt>Order total</dt><dd><%= formatUsd(summary.totalCents) %></dd></div>
+        </dl>
+      </aside>
     </div>
 
-    <h2>Shipping Information</h2>
-    <form id="checkout-form">
-      <div class="input-container">
-        <div class="entryarea">
-          <input type="text" id="name" name="name" class="input-wb" value="Alexia" required /><br />
-          <div class="labelline">Name:</div>
-        </div>
-      </div>
-      
-      <div class="input-container">
-        <div class="entryarea">
-          <input type="text" id="address" name="address" class="input-wb" value="209 Redwood Shores Parkway" required /><br />
-          <div class="labelline">Address:</div>
-        </div>
-      </div>
-      <div class="input-container">
-        <div class="entryarea">
-          <input type="text" id="city" name="city" class="input-wb" value="Redwood City" required /><br />
-          <div class="labelline">City:</div>
-        </div>
-      </div>
-      <div class="input-container">
-        <div class="entryarea">
-          <input type="text" id="state" name="state" class="input-wb" value="CA" required /><br />
-          <div class="labelline">State:</div>
-        </div>
-      </div>
-      <div class="input-container">
-        <div class="entryarea">
-          <input type="text" id="zip" name="zip" value="94065" class="input-wb" required /><br />
-          <div class="labelline">Zip:</div>
-        </div>
-      </div>
-      <div class="input-container">
-        <div class="entryarea">
-          <input type="email" id="email" name="email" class="input-wb" value="example@example.com" required /><br />
-          <div class="labelline">Email:</div>
-        </div>
-      </div>
-      <label for="shipping-method">Shipping Method:</label>
-      <div class="input-container">
-        <div class="entryarea">
-          <select id="shipping-method" name="shipping-method" required>
-            <option value="ups">UPS</option>
-            <option value="fedex">FedEx</option>
-            <option value="usps">USPS</option>
-          </select><br /><br />
-        </div>
-      </div>
-      <label for="payment-method">Payment Method:</label>
-      <div class="input-container">
-        <div class="entryarea">
-          <select id="payment-method" name="payment-method" required>
-            <option value="">Select Payment Method</option>
-            <option value="credit-card">Credit Card</option>
-            <option value="paypal">PayPal</option>
-            <option value="bank-transfer">Bank Transfer</option>
-          </select><br /><br />
-        </div>
-      </div>
-      <div id="payment-fields" style="display: none">
-        <div id="credit-card-fields" style="display: none">
-          <div class="input-container">
-            <div class="entryarea">
-              <input type="text" id="card-number" name="card-number" class="input-wb" placeholder="XXXX-XXXX-XXXX-XXXX" /><br />
-              <div class="labelline">Card Number:</div>
-            </div>
-          </div>
-          <div class="input-container">
-            <div class="entryarea">
-              <input type="text" id="card-expiry" name="card-expiry" class="input-wb" placeholder="MM/YY" /><br />
-              <div class="labelline">Expiry Date:</div>
-            </div>
-          </div>
-          <div class="input-container">
-            <div class="entryarea">
-              <input type="text" id="card-cvc" name="card-cvc" class="input-wb" placeholder="CVC" /><br />
-              <div class="labelline">CVC:</div>
-            </div>
-          </div>
-        </div>
-
-        <div id="paypal-fields" style="display: none">
-          <div class="input-container">
-            <div class="entryarea">
-              <input type="email" id="paypal-email" name="paypal-email" class="input-wb" placeholder="example@paypal.com" /><br />
-              <div class="labelline">PayPal Email:</div>
-            </div>
-          </div>
-        </div>
-
-        <div id="bank-transfer-fields" style="display: none">
-          <div class="input-container">
-            <div class="entryarea">
-              <input type="text" id="bank-name" name="bank-name" class="input-wb" /><br />
-              <div class="labelline">Bank Name:</div>
-            </div>
-          </div>
-
-          <div class="input-container">
-            <div class="entryarea">
-              <input type="text" id="account-number" name="account-number" class="input-wb" /><br />
-              <div class="labelline">Account Number:</div>
-            </div>
-          </div>
-
-          <div class="input-container">
-            <div class="entryarea">
-              <input type="text" id="routing-number" name="routing-number" class="input-wb" /><br />
-              <div class="labelline">Routing Number:</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <button type="submit">Complete Checkout</button>
-    </form>
-
-    <p id="message"></p>
-    <!--message will be populated here dynamically-->
+    <section id="checkout-success" class="store-panel store-status" aria-labelledby="checkout-success-title" hidden>
+      <h2 id="checkout-success-title" tabindex="-1">Demo Order Placed</h2>
+      <p id="checkout-confirmation"></p>
+      <a class="store-action" href="/search_page">Continue Shopping</a>
+    </section>
   </main>
-
+  <%- include('../partials/storeFooter') %>
   <script src="/assets/js/shopping/checkout.js"></script>
-
 </body>
-
 </html>

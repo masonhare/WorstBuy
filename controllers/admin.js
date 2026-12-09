@@ -111,7 +111,9 @@ exports.editUser = async (req, res) => {
             return res.status(400).json({ message: "User with new email already exists. Not updating user." });
         }
 
-        await User.prototype.modifyUser(id, { id: newId, name, email, password, is_admin });
+        const updates = { id: newId, name, email, is_admin };
+        if (password !== undefined) updates.password = password;
+        await User.prototype.modifyUser(id, updates);
         // return  success message. in frontend, redirect back to /admin/view_users
         return res.status(200).json({ message: "User updated successfully." });
 

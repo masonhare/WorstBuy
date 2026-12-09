@@ -1,247 +1,128 @@
-// checkout controller
-require("dotenv").config();
-// for Luxon date-time library
-const { DateTime } = require('luxon');
-// import send function from mailer.js
-const { send } = require("../utils/mailer.js");
-// import product model
+const { DateTime } = require("luxon");
+const { Transaction } = require("sequelize");
 const { Product } = require("../models/index.js");
-
-// import updateCart function
+const { send } = require("../utils/mailer.js");
 const updateCart = require("../utils/updateCart.js");
+const { paymentMethods, getCheckoutSummary, lineTotalCents, formatUsd, getProductPrice } = require("../utils/checkoutPricing.js");
 
-
-// for POST / route
 exports.checkout = async (req, res) => {
+    const { data: checkoutData, paymentInfo } = req.body;
+    const method = paymentMethods.find(option => option.id === paymentInfo?.method);
+    const cartData = req.cartData;
+
+    if (!cartData.length) return res.status(400).json({ message: "Your cart is empty." });
+    if (!method) return res.status(400).json({ message: "Choose a demo payment method." });
+
+    const shippingFields = ["name", "email", "address", "city", "state", "zip", "shipping-method"];
+    if (shippingFields.some(field => typeof checkoutData?.[field] !== "string" || !checkoutData[field].trim())) {
+        return res.status(400).json({ message: "Complete the shipping information." });
+    }
+
     try {
-
-        const checkoutData = req.body.data;
-        const paymentData = req.body.paymentInfo;
-        const cartData = req.cartData;
-
-        // checkout process
-
-        // Check if cart is empty
-        if (cartData.length === 0) {
-            return res.status(400).json({ message: "Cart is empty!" });
+        const order = await processOrder(cartData);
+        if (order.message) {
+            req.session.cart = await updateCart(cartData);
+            return res.status(400).json({ message: order.message });
         }
 
-        // Calculate total price for checkout; sum is accumulated by multiplying quantity and price of each item and updating the sum
-        const totalPrice = cartData.reduce(
-            (sum, item) => sum + item.quantity * parseFloat(item.price),
-            0
-        );
-
-        //get delivery dates and find the most future date
-        //* get most future delivery date from all products in cart
-        const deliveryDates = cartData.map(item => item.delivery_date);
-
-        let deliveryDate = deliveryDates.reduce((latest, current) =>
-            current > latest ? current : latest
-        );
-
-        // Get the timezone using date object
-        const now = new Date();
-        const timezone = now.toLocaleTimeString(undefined, { timeZoneName: "short" }).split(" ")[2];
-
-
-        if (!timezone) {
-            console.error("Timezone not found in session. Checkout ABORTED");
-            return res.status(400).json({ message: "Timezone not found in session. Checkout ABORTED" });
-        }
-
-        deliveryDate = new Date(deliveryDate); // Convert delivery date to date object from string
-
-        //* convert delivery date to local date time
-        deliveryDate = toLocalDatetime(deliveryDate, timezone);
-
-
-
-        //* Process the order (which includes checking stock and updating the database)
-        const orderResult = await processOrder(cartData);
-
-        //* Check if the order was successful
-        if (!orderResult.success) {
-            let updatedCartData = orderResult.cartData; //retrieve the cart data (only changed if stock was insufficient for one or more products)
-            //make sure cart data reflects current state of database
-            updatedCartData = await updateCart(updatedCartData);
-
-            req.session.cart = updatedCartData; // Update the cart data in the session
-
-            console.error(orderResult.message);
-            return res.status(400).json({ message: orderResult.message });
-        }
-
-        // Log the successful result of the order processing
-        console.log(orderResult.message);
-
-        //* Clear the cart after successful checkout
         req.session.cart = [];
+        const summary = getCheckoutSummary(order.items);
+        const displayTotal = formatUsd(summary.totalCents);
+        const displayTax = formatUsd(summary.taxCents);
+        const deliveryDate = DateTime.fromMillis(Math.max(...order.items.map(item => +item.delivery_date)))
+            .toFormat("M/d 'at about' h:mm a");
 
-        // Prepare email data
-        const emailData = {
-            sender: process.env.EMAIL_USER,
-            to: [checkoutData.email],
-            subject: "Worst Buy Checkout Successful!",
-            htmlContent: `
-              <h1>Your checkout was successful!</h1>
-              <p>Total price: $${totalPrice.toFixed(2)}</p>
-              <h2>Order details:</h2>
-              <ul>
-                ${cartData
-                    .map(
-                        (item) => `
-                  <li>${item.name} x${item.quantity} - $${(
-                                item.quantity * parseFloat(item.price)
-                            ).toFixed(2)}</li>
-                `
-                    )
-                    .join("")}
-              </ul>
-              <h2>Shipping Information</h2>
-              
-              <p>Name: ${checkoutData.name} </p>
-              <p>Address: ${checkoutData.address} </p>
-              <p>City: ${checkoutData.city}</p>
-              <p>State: ${checkoutData.state}</p>
-              <p>Zip: ${checkoutData.zip}</p>
-              <p>Shipping method: ${checkoutData["shipping-method"]}</p>
-              <p>Payment method: ${paymentData.method}</p>
-              <p>Total Price: $${totalPrice.toFixed(2)}</p>
-              
+        if (["EMAIL_HOST", "EMAIL_PORT", "EMAIL_USER", "EMAIL_PASS"].every(key => process.env[key])) {
+            const safe = value => String(value).replace(/[&<>"']/g, char =>
+                ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]
+            );
 
-              <strong> Your order is expected to arrive by ${deliveryDate}.</strong>
-            `,
-        };
+            try {
+                await send({
+                    sender: process.env.EMAIL_USER,
+                    to: [checkoutData.email],
+                    subject: "Worst Buy demo order confirmation",
+                    htmlContent: `
+                        <h1>Your demo order was placed</h1>
+                        <ul>${order.items.map(item =>
+                            `<li>${safe(item.name)} × ${item.quantity} · ${formatUsd(lineTotalCents(item))}</li>`
+                        ).join("")}</ul>
+                        <p>Subtotal ${formatUsd(summary.subtotalCents)}<br>
+                        Shipping: Free<br>
+                        Estimated tax (${summary.taxPercent}% demo rate) ${displayTax}<br>
+                        <strong>Order total ${displayTotal}</strong></p>
+                        <h2>Shipping Information</h2>
+                        <p>${safe(checkoutData.name)}<br>
+                        ${safe(checkoutData.address)}<br>
+                        ${safe(checkoutData.city)}, ${safe(checkoutData.state)} ${safe(checkoutData.zip)}</p>
+                        <p>Shipping method: ${safe(checkoutData["shipping-method"])}<br>
+                        Demo payment: ${method.label}<br>
+                        Estimated delivery: ${deliveryDate}</p>
+                    `,
+                });
+            } catch (error) {
+                console.error("Demo order was placed, but its confirmation email could not be sent:", error.message);
+            }
+        }
 
-        // Send the email using the email controller
-        await send(emailData);
-        console.log("Email sent successfully");
-
-        res.status(200).json({
-            message: "Checkout successful!",
-            price: totalPrice.toFixed(2),
-            cartData,
+        return res.status(200).json({
+            message: "Demo order placed.",
+            price: (summary.totalCents / 100).toFixed(2),
+            summary,
+            displayTotal,
+            displayTax,
+            cartData: order.items,
             checkoutData,
-            paymentData,
+            paymentData: { method: method.id },
             deliveryDate,
         });
     } catch (error) {
-        console.error("ERROR DURING CHECKOUT: ", error);
-        return res.status(500).json({ message: "Error during checkout. Purchase cancelled." });
+        console.error("Error during checkout:", error);
+        return res.status(500).json({ message: "Unable to complete your demo order. Please try again." });
     }
-}
+};
 
-
-//* utility function to convert dateobj -> luxon datetime obj (with input timezone) -> datetime string
-function toLocalDatetime(date, timezone) {
-    try {
-        console.log(" date obj before conversion to luxon obj with timezone input: ", date);
-        console.log("Timezone input: ", timezone);
-
-        const originalDate = date;
-
-        // convert to luxon DateTime object that has the input timezone set
-        date = DateTime.fromJSDate(date, { zone: timezone });
-        console.log(`datetime in ${timezone}: ${date}. Original datetime: ${originalDate.toISOString()}`);
-
-        // Convert the date to a string in the format /m/d at about h:MM XM 
-        date = date.toFormat("M/d 'at about' h:mm a");
-
-        console.log("Delivery date formatted for email: ", date);
-        return date;
-    } catch (error) {
-        console.error("Error converting date to local datetime: ", error);
-        throw new Error("Error converting date to local datetime: ", error);
-    }
-}
-
-//* utility function for verifying integrity of cart items and their corresponding status in the database
 async function processOrder(cartData) {
-    try {
+    const quantities = new Map();
+    for (const item of cartData) {
+        const id = Number(item.productId);
+        const quantity = Number(item.quantity);
+        if (!Number.isSafeInteger(quantity) || quantity < 1 || quantities.has(id)) {
+            return { message: "Your cart has an invalid item quantity. Review your cart and try again." };
+        }
+        quantities.set(id, quantity);
+    }
 
-        //* Get the product IDs from the cart data to retrieve their respective products from the database
-        const productIds = cartData.map((item) => item.productId);
+    const sequelize = Product.sequelize;
+    const options = sequelize.getDialect() === "sqlite" ? { type: Transaction.TYPES.IMMEDIATE } : {};
+    return sequelize.transaction(options, async transaction => {
+        const products = await Product.findAll({
+            where: { id: [...quantities.keys()] },
+            order: [["id", "ASC"]],
+            lock: transaction.LOCK.UPDATE,
+            transaction,
+        });
 
-        //* Get all products from db that are in the cart
-        const products = await Product.findAll({ where: { id: productIds } });
-
-        // check if all products in cart were found in the database
-        for (const productId of productIds) {
-            if (!products.some((product) => product.id === parseInt(productId))) {
-                console.error(`Product ID ${productId} not found in database.`);
-                return {
-                    message: "One or more products in cart not found in database. Checkout ABORTED",
-                    success: false,
-                    cartData,
-                };
-            }
+        if (products.length !== quantities.size || products.some(product => product.stock < quantities.get(product.id))) {
+            return { message: "Availability changed. Review the quantities in your cart and try again." };
         }
 
-        //* reorder cart data to match the order of products in the database
-        //* because if they don't match, the parallel arrays will not match up
-        // Sort products by their IDs in ascending order
-        products.sort((a, b) => a.id - b.id);
-
-        // Sort cartData by their productId in ascending order
-        cartData.sort((a, b) => parseInt(a.productId) - parseInt(b.productId));
-
-        for (let i = 0; i < cartData.length; i++) {
-            console.log(`Cart item ${i}: ${cartData[i].name} x${cartData[i].quantity}`);
-        }
-        for (let i = 0; i < products.length; i++) {
-            console.log(`Product ${i}: ${products[i].name} Stock:${products[i].stock}`);
-        }
-
-        let sufficientStock = true;
-        let msg = "";
-        //* verify if the stock of each product in the cart is sufficient for the quantity to purchase
-        //* this is where we use the parallel arrays of products in db and quantities in cart
-        for (let i = 0; i < products.length; i++) {
-            const product = products[i];
-            // check if the stock of this item is less than the quantity to purchase
-            if (product.stock < cartData[i].quantity) {
-                console.error(
-                    `Insufficient stock for product ${product.name}. Stock: ${product.stock}, Quantity: ${cartData[i].quantity}`
-                );
-                msg = msg + `Stock is now insufficient for product ${product.name}. \n`;
-                sufficientStock = false;
-            }
-        }
-
-        if (!sufficientStock) {
-            console.error(
-                "One or more products have insufficient stock. Checkout ABORTED"
-            );
-            return { message: msg, success: false, cartData };
-        }
-
-        //* loop through all products used in checkout in db and update their stocks to account for the quantity purchased
-        //* also update the bought_count of each product, which is the total amount of the product bought by all customers
-        for (let i = 0; i < products.length; i++) {
-            const product = products[i]; // Get the product
-            const updatedStock = product.stock - cartData[i].quantity; // Calculate the updated stock
-            const updatedBoughtCount = product.bought_count + cartData[i].quantity; // Calculate the updated amount this product has been bought by all customers
-
-            console.log(
-                `Updating stock for product ID ${product.id}. Current stock: ${product.stock}, Quantity to remove: ${cartData[i].quantity}, Updated stock: ${updatedStock}`
-            );
-            // Update the stock of the product in the database
-            await Product.prototype.modifyProduct(product.id, {
-                stock: updatedStock,
-                bought_count: updatedBoughtCount,
+        const items = [];
+        for (const product of products) {
+            const quantity = quantities.get(product.id);
+            await product.update({
+                stock: product.stock - quantity,
+                bought_count: product.bought_count + quantity,
+            }, { transaction });
+            items.push({
+                productId: String(product.id),
+                name: product.name,
+                price: getProductPrice(product),
+                image_path: product.image_path,
+                delivery_date: product.delivery_date,
+                quantity,
             });
         }
-
-        // Return the object that contains the message and the result flag
-        const message = "Products in database updated to account for your order!";
-        return { message, success: true };
-    } catch (error) {
-        console.error("Error processing order:", error);
-        return {
-            message: "Error processing order. Checkout ABORTED",
-            success: false,
-            cartData,
-        };
-    }
+        return { items };
+    });
 }

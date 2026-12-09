@@ -1,79 +1,59 @@
-<!--cart.ejs-->
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Your Cart</title>
-  <link rel="stylesheet" href="/assets/css/style.css" />
+  <link rel="stylesheet" href="/assets/css/style.css">
 </head>
-
 <body>
-  <%- include('../partials/header.ejs') %>
-    <!-- Include the header partial -->
+  <%- include('../partials/header') %>
 
-    <main>
-      <a href="/search_page" style="text-decoration: none;">Return to Shop</a>
-      <br />
+  <main class="store-page store-width">
+    <div class="store-page-heading">
+      <a class="store-text-link" href="/search_page">Continue Shopping</a>
       <h1>Your Cart</h1>
+    </div>
 
-      <% if (cartData.length===0) { %>
+    <% if (!cartData.length) { %>
+      <section class="store-empty">
         <p>Your cart is empty.</p>
-        <% } else { %>
-          <table>
-            <tbody <% cartData.forEach(item=> { %> <!--** loop through each item in the cart-->
-              <tr>
-                <td>
-                  <form class="product-form">
-                    <%= item.name %>
-                      <br />
-                      <img src="<%= item.image_path %>" alt="<%= item.name %>" width="50" />
-                      <br />
-                      <!--** update product quantity in cart-->
-                      Quantity:
-                      <input type="number" id="quantity-<%= item.productId %>" value="<%= item.quantity %>" min="1"
-                        step="1" />
-                      <button type="submit" class="update-cart" data-product-id="<%= item.productId %>">
-                        Update
-                      </button>
-
-                      <br>
-                      Price per item: $<%= parseFloat(item.price).toFixed(2) %>
-                        <br />
-                        <br>
-
-                        <!--** remove all of specific product from cart-->
-                        <button type="submit" class="remove-from-cart" data-product-id="<%= item.productId %>">
-                          Remove
-                        </button>
-                        <br /><br />
-
-                  </form>
-                </td>
-              </tr>
-              <% }) %>
-            </tbody>
-          </table>
-
-
-          <p>Total $<%= totalPrice ? totalPrice.toFixed(2) : 0 %>
-          </p>
-          <br>
-          <br>
-          <button type="button" class="clear-cart-button">Clear Cart</button>
-
-
-
-
-          <!--** checkoutbutton-->
-
-          <a href="/checkout" style="text-decoration: none;">Proceed to Checkout</a>
-          <% } %>
-
-    </main>
-
-    <script src="/assets/js/shopping/cart.js"></script>
-    </body>
-
+        <a class="store-action" href="/search_page">Browse Products</a>
+      </section>
+    <% } else { %>
+      <div class="store-cart-layout">
+        <div class="store-results">
+          <% cartData.forEach(item => { %>
+            <form class="product-form store-cart-item">
+              <img src="<%= item.image_path || '/assets/uploads/default_image.png' %>" alt="">
+              <div class="store-cart-details">
+                <h2><%= item.name %></h2>
+                <p>$<%= Number(item.price).toFixed(2) %> each</p>
+                <div class="store-quantity-row">
+                  <label for="quantity-<%= item.productId %>">Quantity</label>
+                  <input type="number" class="store-quantity" id="quantity-<%= item.productId %>"
+                    value="<%= item.quantity %>" min="1" step="1" required>
+                  <button type="submit" class="store-action store-action-outline update-cart" data-product-id="<%= item.productId %>">
+                    Update
+                  </button>
+                  <button type="submit" class="store-text-link remove-from-cart" data-product-id="<%= item.productId %>" formnovalidate>
+                    Remove
+                  </button>
+                </div>
+              </div>
+            </form>
+          <% }); %>
+          <button type="button" class="store-text-link clear-cart-button">Clear Cart</button>
+        </div>
+        <aside class="store-order-summary" aria-labelledby="order-summary-title">
+          <h2 id="order-summary-title">Order Summary</h2>
+          <p><span>Cart total</span><strong>$<%= Number(totalPrice || 0).toFixed(2) %></strong></p>
+          <a class="store-action" href="/checkout">Proceed to Checkout</a>
+        </aside>
+      </div>
+    <% } %>
+  </main>
+  <%- include('../partials/storeFooter') %>
+  <script src="/assets/js/shopping/cart.js"></script>
+</body>
 </html>

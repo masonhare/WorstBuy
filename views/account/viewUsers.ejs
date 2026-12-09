@@ -1,121 +1,96 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="/assets/css/style.css" />
-    <title>
-        <%= title %>
-    </title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Users | Worst Buy</title>
+  <link rel="stylesheet" href="/assets/css/style.css">
 </head>
+<body class="store-flow">
+  <%- include('../partials/header') %>
 
-<body>
+  <main class="store-page store-width">
+    <div class="store-page-heading">
+      <a href="/profile" class="store-text-link">My Account</a>
+      <h1>Manage Users</h1>
+    </div>
+    <% if (!you.is_admin) { %>
+      <p class="store-empty">Only Worst Buy administrators can view this page.</p>
+    <% } else { %>
+      <div class="store-admin-layout">
+        <section class="store-panel store-panel-stack" aria-labelledby="directory-title">
+          <h2 id="directory-title">User Directory</h2>
+          <form class="store-inline-form" role="search" action="/admin/view_users">
+            <label class="store-field" for="user-search-bar">
+              <span>Search by email</span>
+              <input type="search" id="user-search-bar" name="userSearch" value="<%= search %>" placeholder="Enter an email address">
+            </label>
+            <button type="submit" class="store-action">Search</button>
+          </form>
+          <% if (users.length) { %>
+            <div class="store-table-wrap" tabindex="0" role="region" aria-label="User search results">
+              <table class="store-table">
+                <thead>
+                  <tr><th scope="col">ID</th><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Actions</th></tr>
+                </thead>
+                <tbody>
+                  <% users.forEach(user => { %>
+                    <tr>
+                      <td><%= user.id %></td>
+                      <td><%= user.name %></td>
+                      <td><%= user.email %><% if (user.id === you.id) { %> <strong>(You)</strong><% } %></td>
+                      <td><%= user.is_admin ? 'Admin' : 'Client' %></td>
+                      <td>
+                        <div class="store-form-actions">
+                          <a href="/admin/edit_user/<%= user.id %>" class="store-text-link">Edit</a>
+                          <button type="button" class="store-text-link delete-user-button" value="<%= user.id %>">Delete</button>
+                        </div>
+                      </td>
+                    </tr>
+                  <% }); %>
+                </tbody>
+              </table>
+            </div>
+          <% } else { %>
+            <p class="store-empty"><%= search ? 'No users match that email.' : 'Enter all or part of an email address to find a user.' %></p>
+          <% } %>
+          <p id="user-directory-message" class="store-notice" role="status" hidden></p>
+        </section>
 
-    <%- include('../partials/header.ejs') %> <!-- Include the header partial -->
-
-        <main>
-            <% if (!you.is_admin) { %>
-                <h1>Access Denied</h1>
-                <p>Only Worst Buy administrators can view this page.</p>
-                <% } else { %>
-                    <h1>
-                        <%= title %>
-                    </h1>
-
-                    <!-- user Search bar -->
-                    <user-search>
-                        <input type="text" id="user-search-bar" placeholder="Enter email or part of email..." />
-                        <button id="user-search-button">Search</button>
-                    </user-search>
-
-
-                    <!-- Add User Form -->
-                    <h2>Add New User</h2>
-                    <form class="add-user-form">
-
-                        <label for="id">ID:</label>
-                        <input type="number" id="id" class="id" name="id" step="1" min="1" required />
-                        
-                        <label for="name">Name:</label>
-                        <input type="text" id="name" class="name" name="name" required>
-                        
-                        <label for="email">Email:</label>
-                        <input type="email" id="email" class="email" name="email" required>
-
-                        <label for="password">Password:</label>
-                        <input type="password" id="password" class="password" name="password" required>
-
-                        <label for="role">Role:</label>
-                        <select id="role" class="is_admin" name="is_admin">
-                            <option value="0">Client</option>
-                            <option value="1">Admin</option>
-                        </select>
-
-                        <button type="submit">Add User</button>
-                    </form>
-
-
-                    <!-- User Table -->
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Name</th>
-                                <th>Email</th>
-                                <th>Role</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <% if (users.length> 0) { %>
-                                <% users.forEach(user=> { %>
-                                    <tr>
-                                        <td>
-                                            <%= user.id %>
-                                        </td>
-                                        <td>
-                                            <%= user.name %>
-                                        </td>
-                                        <td>
-                                            <!-- if this user in table is you show "you" next to email-->
-                                            <% if(user.email === you.email) { %>
-                                                <strong>
-                                                    <%= user.email %> (You)
-                                                </strong>
-                                                <% } else { %>
-                                                    <%= user.email %>
-                                                <% } %>
-                                        </td>
-                                        <td>
-                                            <%= user.is_admin ? 'Admin' : 'Client' %>
-                                        </td>
-                                        <td>
-                                            <button type="click" class="edit-user-button" value="<%= user.id %>">
-                                                Edit</button>
-                                            <button type="click" class="delete-user-button" value="<%= user.id %>">
-                                                Delete</button>
-
-                                        </td>
-                                    </tr>
-                                    <% }) %>
-                                        <% } else { %>
-                                            <tr>
-                                                <td colspan="4">No users found. Try searching '@' to see all emails</td>
-                                            </tr>
-                                            <% } %>
-                        </tbody>
-                    </table>
-                    <% } %>
-
-
-                        <footer>
-                            <p>© 2024 Worst Buy</p>
-                        </footer>
-        </main>
-
-                <script src="/assets/js/account/viewUsers.js"></script>
+        <section class="store-panel store-panel-stack" aria-labelledby="add-user-title">
+          <h2 id="add-user-title">Add a User</h2>
+          <form class="store-form add-user-form">
+            <label class="store-field" for="id">
+              <span>User ID</span>
+              <input id="id" type="number" class="id" name="id" min="1" step="1" required>
+            </label>
+            <label class="store-field" for="name">
+              <span>Full name</span>
+              <input id="name" type="text" class="name" name="name" required>
+            </label>
+            <label class="store-field" for="email">
+              <span>Email address</span>
+              <input id="email" type="email" class="email" name="email" required>
+            </label>
+            <label class="store-field" for="password">
+              <span>Password</span>
+              <input id="password" type="password" class="password" name="password" autocomplete="new-password" required>
+            </label>
+            <label class="store-field" for="role">
+              <span>Role</span>
+              <select id="role" class="is_admin" name="is_admin">
+                <option value="0">Client</option>
+                <option value="1">Admin</option>
+              </select>
+            </label>
+            <p id="add-user-message" class="store-notice" role="status" hidden></p>
+            <button type="submit" class="store-action">Add User</button>
+          </form>
+        </section>
+      </div>
+    <% } %>
+  </main>
+  <%- include('../partials/storeFooter') %>
+  <script src="/assets/js/account/viewUsers.js"></script>
 </body>
-
-
 </html>

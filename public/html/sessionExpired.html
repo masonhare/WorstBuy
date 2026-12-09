@@ -1,29 +1,30 @@
-<!-- This is a static html screen for displaying session expired -->
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="../assets/css/style.css" />
-    <title>Session Expired</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Session Expired | Worst Buy</title>
+  <link rel="stylesheet" href="/assets/css/style.css">
 </head>
-
-<body>
-
-    <main>
-        <h3>Session Expired</h3>
-        <p>Redirecting to home page in 3 seconds </p>
-
-    </main>
-
-    <footer>
-        <p>© 2024 Worst Buy</p>
-    </footer>
-
+<body class="store-flow">
+  <header class="store-header store-flow-header">
+    <div class="store-width">
+      <a class="store-logo" href="/" aria-label="Worst Buy home"><span>WORST<br>BUY</span></a>
+    </div>
+  </header>
+  <main class="store-page store-width store-centered">
+    <section class="store-panel store-status" aria-labelledby="status-title">
+      <h1 id="status-title">Session Expired</h1>
+      <p>You’ll return to the homepage in a moment to start a new session.</p>
+      <a class="store-action" href="/">Return to Home</a>
+    </section>
+  </main>
+  <footer class="store-footer">
+    <div class="store-width">
+      <span>© Worst Buy</span>
+      <a href="mailto:jasonclone@masonworstbuy.com">Contact Us</a>
+    </div>
+  </footer>
+  <script src="/assets/js/sessionExpired.js"></script>
 </body>
-
-<script src="../assets/js/sessionExpired.js"></script>
-
 </html>

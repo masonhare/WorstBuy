@@ -2,7 +2,7 @@
 
 <h1 align="center">WorstBuy</h1>
 
-<p align="center">A full-stack e-commerce demo built with Node.js, Express, EJS, and Sequelize. Runs with MySQL or SQLite.</p>
+<p align="center">A full-stack e-commerce web application built with Node.js, Express, EJS, and Sequelize. Runs with MySQL or SQLite.</p>
 
 <p align="center">
   <a href="#run-locally">Run locally</a> ·
